@@ -50,7 +50,7 @@ log. Update the row in the same pull request as the work. Evidence is a path, co
 | T-038 | D6 | Draft Chapter 7 (four subsections) | N | N | [ ] | `docs/report/07-discussion.md` | — |
 | T-039 | D6 | Draft Chapter 8 (three subsections) | Y | Y | [ ] | `docs/report/08-conclusion.md` | — |
 | T-040 | D6 | Abstract, keywords, title page, abbreviations | Y | Y | [ ] | `docs/report/00-front-matter.md` | — |
-| T-041 | D6 | Generate Figures 1–8 from processed data | N | N | [ ] | `figures/` + `scripts/make_figures.py` | — |
+| T-041 | D6 | Generate Figures 1–8 from processed data | N | N | [~] | `figures/` + `scripts/make_figures.py` | script ready for Figs 5, 5b, 6, 7; blocked until `results/processed/main.csv` has real runs. Figs 1–4, 8 are chapter diagrams |
 | T-042 | D6 | Reference check: every citation resolves, every source cited | H | H | [ ] | V rows complete | `sources/verification-log.md` |
 | T-043 | D6 | Appendices A–D (config, results, queries, code map) | B | B | [ ] | `docs/report/09-appendices.md` | — |
 | T-044 | D6 | Appendix E: contribution table and AI-use statement | Y | Y | [ ] | `docs/report/09-appendices.md` §E | — |
