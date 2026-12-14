@@ -14,7 +14,7 @@ row supports, add a row or narrow the sentence.
 | ID | Claim | Evidence | Tier | Where |
 |---|---|---|---|---|
 | C-001 | As dimensionality grows, the ratio between nearest and farthest distances tends to 1, so distance-based indexing loses discriminating power. | [1] | E1 | §2.2 |
-| C-002 | Exact nearest-neighbour search requires comparing the query with every base vector, i.e. Θ(N·d) distance computations per query. | [1], [3] | E1 | §4.1 |
+| C-002 | Exact nearest-neighbour search requires comparing the query with every base vector, i.e. Θ(N·d) distance computations per query. | [1], [3] | E1 | §2.2, §4.1 |
 | C-003 | LSH answers approximate nearest-neighbour queries by hashing close points into the same bucket with higher probability than distant points. | [2] | E1 | §4.4 |
 | C-004 | HNSW builds a multi-layer proximity graph and answers queries by greedy traversal from the top layer; `M`, `efConstruction` and `efSearch` control the recall/latency/memory trade-off. | [3] | E1 | §4.2 |
 | C-005 | Product quantization splits a vector into sub-vectors and encodes each by the nearest centroid from a learned codebook, reducing memory at the cost of approximation. | [4] | E1 | §4.3 |
@@ -68,6 +68,7 @@ row supports, add a row or narrow the sentence.
 | C-048 | PostgreSQL is released under the PostgreSQL License, a permissive licence similar to BSD or MIT. | [33] | E2 | §3.1, Table 1 |
 | C-049 | MongoDB publishes the Server Side Public License, whose section 13 governs offering the program as a service. | [34] | E2 | §3.2, Table 1 |
 | C-050 | Redis Open Source 8 and later is tri-licensed under RSALv2, SSPLv1 or AGPLv3; versions 7.2 and earlier were BSD-3-Clause. | [35] | E2 | §3.2, Table 1 |
+| C-051 | The distance-concentration effect does not hold for every high-dimensional workload; some workloads retain enough contrast for indexing to remain meaningful. | [1] | E1 | §2.2 |
 
 ## Claims that must wait for our own measurement (E4)
 

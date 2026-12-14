@@ -47,6 +47,13 @@ MongoDB 9.0.9 rejects `createSearchIndexes` without `"type": "vectorSearch"` (it
 is unavailable, the adapter stops with a clear message; record that for D-016 and do not substitute
 a cloud number on the local axis.
 
+Adapter checks — neither is a study result:
+
+```bash
+python benchmark/test_pgvector_adapter.py          # static: metric, literal, GUC cache, no server
+TRW_PGVECTOR_TEST=1 python benchmark/test_pgvector_integration.py   # live: drops trw_items
+```
+
 ## Config
 
 ```yaml

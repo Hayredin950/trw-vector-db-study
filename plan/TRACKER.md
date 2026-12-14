@@ -11,7 +11,7 @@ log. Update the row in the same pull request as the work. Evidence is a path, co
 | ID | Day | Task | Owner | Worker | Status | Deliverable | Evidence |
 |---|---|---|---|---|---|---|---|
 | T-001 | D1 | Repository foundation: layout, rules, tracker, sessions, checks | H | H | [x] | root files + `scripts/check_repo.py` | commit d269335; CI `check-repo` green; `main` protected |
-| T-002 | D1 | Confirm rubric: deadline, length, template, citation style, AI policy | Y | Y | [~] | answers to Q-001…Q-004 | `DECISIONS.md` Q rows |
+| T-002 | D1 | Confirm rubric: deadline, length, template, citation style, AI policy | Y | Y | [!] | answers to Q-001…Q-004 | `DECISIONS.md` Q rows |
 | T-003 | D1 | Freeze title, aim, RQ1–RQ4 and scope | Y | Y | [x] | §1.3 and scope table | `DECISIONS.md` D-020; `docs/report/01-introduction.md` §1.3 |
 | T-004 | D1 | Source list v1: papers, official docs, dataset pages | H | H | [x] | 31 sources with IEEE entries | `sources/references.md` |
 | T-005 | D1 | Start the verification log and evidence map | H | H | [x] | V-001…V-031, C-001…C-030 | `sources/verification-log.md` |
@@ -20,11 +20,11 @@ log. Update the row in the same pull request as the work. Evidence is a path, co
 | T-008 | D1 | Pin the Docker environment and record host facts | B | B | [ ] | `benchmark/docker-compose.yml`, `benchmark/env.lock` | — |
 | T-009 | D1 | Session tool, contribution ledger, check scripts | H | H | [x] | `scripts/session.py` + ledger | this commit |
 | T-010 | D2 | Draft Chapter 1 (five subsections) | Y | Y | [?] | `docs/report/01-introduction.md` | chapter draft; C-007, C-012–C-018, C-020–C-021, C-024–C-025, C-028–C-030, C-032, C-035, C-037, C-039–C-041, C-043–C-044; reviewer H |
-| T-011 | D2 | Draft Chapter 2 (four subsections) | H | H | [?] | `docs/report/02-background.md` | chapter draft; C-043..C-047; reviewer Y |
+| T-011 | D2 | Draft Chapter 2 (four subsections) | H | H | [?] | `docs/report/02-background.md` | chapter draft; C-043..C-047; reviewer Y reviewed 2026-12-14: pass with findings, six items in `docs/report/README.md` |
 | T-012 | D2 | Draft Chapter 3 (five subsections + Table 1) | H | H | [?] | `docs/report/03-database-technologies.md` | Table 1; C-048..C-050; reviewer N |
 | T-013 | D2 | Harness skeleton: datasets, metrics, run IDs, JSONL writer | B | B | [ ] | `benchmark/run.py`, `benchmark/common.py` | — |
 | T-014 | D2 | SIFT1M loader and exact L2 ground truth | B | B | [ ] | `benchmark/datasets.py`, `scripts/make_ground_truth.py` | — |
-| T-015 | D2 | PostgreSQL + pgvector service and adapter | Y | Y | [?] | `benchmark/adapters/pgvector_adapter.py` | adapter code complete; `python benchmark/test_pgvector_adapter.py` PASS; not executed against PostgreSQL (no Docker on this host); configs record `maintenance_work_mem` |
+| T-015 | D2 | PostgreSQL + pgvector service and adapter | Y | Y | [x] | `benchmark/adapters/pgvector_adapter.py` | service + adapter validated live in WSL Docker: `pgvector/pgvector:pg19` (PostgreSQL 19.0, pgvector 1.0.0), HNSW/IVFFlat/cosine smoke recall 1.000, `python benchmark/test_pgvector_integration.py` PASS; compose volume moved to `/var/lib/postgresql` for PG18+; not a study result |
 | T-016 | D2 | Qdrant service and adapter | B | B | [ ] | `benchmark/adapters/qdrant_adapter.py` | — |
 | T-017 | D2 | FAISS adapter and exact baseline | B | B | [ ] | `benchmark/adapters/faiss_adapter.py` | — |
 | T-018 | D2 | Draft Chapter 4 (seven subsections) | B | B | [ ] | `docs/report/04-algorithms.md` | — |

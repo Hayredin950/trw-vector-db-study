@@ -19,6 +19,7 @@ This file answers three questions only: what is **done**, what is **in progress*
 | Algorithm and metric dossiers drafted from primary papers | `docs/research/algorithms.md`, `docs/research/datasets-and-metrics.md` |
 | Benchmark protocol v1 drafted (not yet piloted) | `docs/methods/benchmark-protocol.md` |
 | Report chapter scaffolds created with the 61 components mapped | `docs/report/README.md` |
+| PostgreSQL + pgvector service and adapter validated live (PG 19.0, pgvector 1.0.0; HNSW, IVFFlat, cosine) | `benchmark/docker-compose.yml`; `benchmark/test_pgvector_integration.py` PASS |
 | Title, aim, objectives, RQ1–RQ4 and initial scope frozen for the sprint | `DECISIONS.md` D-020; `docs/report/01-introduction.md` §1.3 |
 | CI check and secret scan implemented | `scripts/check_repo.py`, `scripts/scan_secrets.py` |
 | Chapter 2 drafted (4 subsections, ~1,580 body words) and merged | `docs/report/02-background.md`; commit `0f7ea9b`; C-043…C-047 |
@@ -37,8 +38,7 @@ This file answers three questions only: what is **done**, what is **in progress*
 | System fact sheets | H | six systems drafted; Table 1 merged in Chapter 3 | add the functional comparison rows on D4 (T-026) |
 | Benchmark protocol | B | v1 drafted | pilot on SIFT10K on D3 |
 | Chapter 1 draft | Y | complete draft, source-mapped; no measured numbers | Hayredin review (T-010 `[?]`) |
-| Chapter 2 and 3 review | Y / N | drafts merged, `[?]` in the tracker | reviewer notes in the PR threads before D4 |
-| pgvector adapter | Y | code complete; static test PASS; not run against a server | `docker compose up pgvector` + 1K smoke test on a Docker host (T-015 `[?]`) |
+| Chapter 2 and 3 review | Y / N | drafts merged, `[?]` in the tracker; Y's six Chapter 2 findings are in `docs/report/README.md` | H applies the findings on D2/D3 |
 
 ## Blocked
 
