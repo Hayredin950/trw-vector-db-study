@@ -39,6 +39,13 @@ python benchmark/run.py --config benchmark/configs/sift1m-mongodb.yaml
 If the image or `$vectorSearch` is unavailable, the adapter stops with a clear message. Record that
 as the D-016 go/no-go evidence; do not substitute a cloud number on the local axis.
 
+Adapter checks — neither is a study result:
+
+```bash
+python benchmark/test_pgvector_adapter.py          # static: metric, literal, GUC cache, no server
+TRW_PGVECTOR_TEST=1 python benchmark/test_pgvector_integration.py   # live: drops trw_items
+```
+
 ## Config
 
 ```yaml
