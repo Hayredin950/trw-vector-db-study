@@ -153,7 +153,8 @@ figure as a vendor claim, never as our result.
 - FLAT, IVF, HNSW, ScaNN and DiskANN index types [24].
 - Standalone and distributed deployments; object storage and message queue in the distributed
   architecture [8], [24].
-- Scalar filtering and hybrid search in the current documentation [24].
+- Scalar filtering with predicate expressions [38].
+- Multi-vector hybrid search that fuses ANN searches over several vector fields [37].
 
 **Strengths.** Broad index coverage; designed for large scale; strong separation of storage and
 compute. **Limits.** The most operationally heavy option in this set; standalone Docker is feasible

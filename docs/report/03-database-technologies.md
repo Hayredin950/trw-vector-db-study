@@ -73,8 +73,8 @@ representations, indexes with HNSW and offers scalar, product and binary quantiz
 payload, and fuses hybrid results with reciprocal rank fusion (RRF) or distribution-based score fusion
 (DBSF) [19], [20]. Its documented 97 % memory reduction with quantization is a vendor claim (E3) and is
 not used as a result in this report [20]. Milvus 3.0.7 supports FLAT, IVF, HNSW, ScaNN and DiskANN
-indexes, scalar filtering and hybrid search, and can run standalone or distributed [23], [24]. Both are
-Apache-2.0.
+indexes, scalar filtering and hybrid search, and can run standalone or distributed [23], [24], [37],
+[38]. Both are Apache-2.0.
 
 **FAISS is not a database.** It is an in-process library for similarity search and clustering: it
 provides index objects and search routines, not a server, persistence layer, metadata filtering or
@@ -137,7 +137,8 @@ MongoDB stages, dimension limit, in-memory index, local deployment and SSPL [27]
 vector-set graph, quantization and filters [26], Redis Search index types, filters and `FT.HYBRID`
 [36], SQ8 and tri-licence [25], [35]; Qdrant representations,
 indexing, filtering, fusion and licence [19], [20]; Milvus index types, deployment and licence [23],
-[24]; FAISS index families, absence of database features and MIT licence [5], [6], [21], [22].
+[24], hybrid fusion [37] and scalar filters [38]; FAISS index families, absence of database features
+and MIT licence [5], [6], [21], [22].
 Transaction and scaling cells describe documented architecture; where a product does not document a
 property, the cell says `partial` or `no` rather than implying a measured absence of the capability.
 No latency, throughput or memory figure appears in this table.

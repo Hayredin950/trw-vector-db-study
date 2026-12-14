@@ -70,6 +70,8 @@ row supports, add a row or narrow the sentence.
 | C-050 | Redis Open Source 8 and later is tri-licensed under RSALv2, SSPLv1 or AGPLv3; versions 7.2 and earlier were BSD-3-Clause. | [35] | E2 | §3.2, Table 1 |
 | C-051 | Redis Search, the query engine in Redis Open Source, supports FLAT, HNSW and SVS-VAMANA vector indexes (SVS since 8.2), KNN and range queries, metadata filters and `FT.HYBRID` fusion. | [36] | E2 | §3.2, Table 1 |
 | C-052 | Redis vector sets and Redis Search are separate vector-search surfaces: the vector-set data type is HNSW-based, while Redis Search creates secondary indexes over hashes or JSON documents. | [26], [36] | E2 | §3.2, Table 1 |
+| C-053 | Milvus performs multi-vector hybrid search by running ANN searches on several vector fields and fusing the results with a reranking strategy. | [37] | E2 | §3.3, §4.7 |
+| C-054 | Milvus filters scalar fields with boolean predicate expressions using comparison, logical, term, JSON and array operators. | [38] | E2 | §3.3, Table 1 |
 
 ## Claims that must wait for our own measurement (E4)
 

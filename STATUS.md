@@ -14,11 +14,11 @@ This file answers three questions only: what is **done**, what is **in progress*
 | Root layout, rules, agent checklist, glossary, tracker, session system, conflict playbook and safe-sync tool | commit `d269335` |
 | CI `check-repo` green on `main`; `main` requires a PR, a green check, 0 approvals, no force-push, no deletion | run 49244950520; branch protection API |
 | Original 21-day plan and 61-component section list archived read-only | `sources/original-brief/` |
-| Core reference set opened and metadata checked (papers + official docs) | `sources/verification-log.md` V-001…V-036 |
+| Core reference set opened and metadata checked (papers + official docs) | `sources/verification-log.md` V-001…V-038 |
 | Technical fact sheets for the candidate systems drafted from official documentation | `docs/research/systems.md` |
 | Algorithm and metric dossiers drafted from primary papers | `docs/research/algorithms.md`, `docs/research/datasets-and-metrics.md` |
 | Benchmark protocol v1 drafted (not yet piloted) | `docs/methods/benchmark-protocol.md` |
-| Redis 8 and Milvus documented coverage checked; Redis vector sets separated from Redis Search; Chapter 3 peer review signed off | `docs/research/systems.md` §4, §6; `docs/report/03-database-technologies.md`; [36]; V-036; C-051–C-052 |
+| Redis 8 and Milvus documented coverage checked; Redis vector sets separated from Redis Search; Milvus filtering and hybrid search given their own citations; Chapter 3 peer review signed off | `docs/research/systems.md` §4, §6; `docs/report/03-database-technologies.md`; [36]–[38]; V-036–V-038; C-051–C-054 |
 | Report chapter scaffolds created with the 61 components mapped | `docs/report/README.md` |
 | Results pipeline upgraded to the promised tables: bootstrap query-level CIs, iso-recall at 0.90/0.95, scaling and filter aggregates, input-hash manifest; pure Python, no numpy | `scripts/process_results.py`; `results/README.md`; synthetic fixture outside the repo (14 runs covering valid, incomplete, failed and legacy headers) |
 | Figure script ready for data: Figs 5, 5b, 6 and 7 from processed tables; skips empty inputs and one-point concurrency series | `scripts/make_figures.py`; `figures/README.md` |
