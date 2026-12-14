@@ -25,11 +25,11 @@ log. Update the row in the same pull request as the work. Evidence is a path, co
 | T-013 | D2 | Harness skeleton: datasets, metrics, run IDs, JSONL writer | B | B | [ ] | `benchmark/run.py`, `benchmark/common.py` | — |
 | T-014 | D2 | SIFT1M loader and exact L2 ground truth | B | H | [x] | `benchmark/datasets.py`, `scripts/make_ground_truth.py` | loader reads the real SIFT1M (1,000,000x128); two pilots used the 10K subset with recomputed exact top-10 (helper run by H) |
 | T-015 | D2 | PostgreSQL + pgvector service and adapter | Y | Y | [x] | `benchmark/adapters/pgvector_adapter.py` | service + adapter validated live in WSL Docker: `pgvector/pgvector:pg19` (PostgreSQL 19.0, pgvector 1.0.0), HNSW/IVFFlat/cosine smoke recall 1.000, `python benchmark/test_pgvector_integration.py` PASS; compose volume moved to `/var/lib/postgresql` for PG18+; independently re-run by H on a second host 2026-12-14 with the same result; not a study result |
-| T-016 | D2 | Qdrant service and adapter | B | B | [ ] | `benchmark/adapters/qdrant_adapter.py` | — |
+| T-016 | D2 | Qdrant service and adapter | B | H | [x] | `benchmark/adapters/qdrant_adapter.py` | `qdrant/qdrant:v1.20.3` live on port 6333; adapter built and queried in pilot `2026-12-14T18-02_…_r1`; collection size not measured (0 B) |
 | T-017 | D2 | FAISS adapter and exact baseline | B | B | [ ] | `benchmark/adapters/faiss_adapter.py` | — |
 | T-018 | D2 | Draft Chapter 4 (seven subsections) | B | B | [ ] | `docs/report/04-algorithms.md` | — |
 | T-019 | D3 | MongoDB local deployment and adapter | H | H | [x] | `benchmark/adapters/mongodb_adapter.py` | MongoDB 9.0.9 local Atlas; `type: vectorSearch` fix; smoke 2,000x128 recall@10 0.995 |
-| T-020 | D3 | Pilot SIFT10K on pgvector, Qdrant, FAISS | B | H | [~] | pilot run IDs | FAISS `2026-12-14T17-57_…_r1` and pgvector `2026-12-14T17-58_…_r1` done (labels: plumbing, not study results); Qdrant pending T-016 |
+| T-020 | D3 | Pilot SIFT10K on pgvector, Qdrant, FAISS | B | H | [x] | pilot run IDs | all three done, labelled plumbing not study results: FAISS `…17-57…`, pgvector `…17-58…`, Qdrant `…18-02…`; Qdrant size reads 0 B (adapter gap) |
 | T-021 | D3 | Verify exact ground truth against brute force | B | H | [x] | ground-truth check output | `scripts/make_ground_truth.py --verify-sample 200`: 200/200 top-100 sets identical to the official file (helper run by H) |
 | T-022 | D3 | Draft Chapter 5 (six subsections) | B | B | [ ] | `docs/report/05-methodology.md` | — |
 | T-023 | D3 | MongoDB go/no-go decision | H | H | [x] | D-016 with reason | `DECISIONS.md` D-016: go, local Atlas MongoDB 9.0.9 |
