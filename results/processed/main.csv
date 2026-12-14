@@ -1,4 +1,5 @@
 dataset,n_base,system,index,k,params,concurrency,filter,runs,queries_ok,recall_mean,recall_ci95_low,recall_ci95_high,recall_min,recall_max,latency_p50_ms,latency_p95_ms,latency_p99_ms,qps_mean,index_build_s,index_size_bytes,peak_rss_bytes,status
 sift1m-10000,10000,faiss,hnsw,10,"{""M"":16,""efConstruction"":64,""efSearch"":160}",,,1,1000,1.0,1.0,1.0,1.0,1.0,0.215,0.26,0.282,4008.222,0.389,6560442,1063501824,ok
+sift1m-10000,10000,mongodb,vector,10,"{""numCandidates"":200}",,,1,1000,1.0,1.0,1.0,1.0,1.0,7.039,12.864,17.42,126.716,8.295,4096,1063481344,ok
 sift1m-10000,10000,pgvector,hnsw,10,"{""ef_construction"":64,""ef_search"":160,""m"":16,""maintenance_work_mem"":""1GB""}",,,1,1000,0.9997,0.9993,1.0,0.9997,0.9997,1.738,2.05,2.387,557.662,4.687,14458880,1063698432,ok
 sift1m-10000,10000,qdrant,hnsw,10,"{""ef_construct"":64,""hnsw_ef"":160,""m"":16}",,,1,1000,1.0,1.0,1.0,1.0,1.0,3.319,4.506,5.566,277.256,1.273,0,1063620608,ok

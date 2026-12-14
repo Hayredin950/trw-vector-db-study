@@ -31,7 +31,7 @@ This file answers three questions only: what is **done**, what is **in progress*
 | MongoDB local Atlas deployment tested: MongoDB 9.0.9, `$vectorSearch` works, adapter smoke test recall@10 0.995 on 2,000 synthetic vectors | D-016; `benchmark/adapters/mongodb_adapter.py`; T-019, T-023 |
 | SIFT1M downloaded and verified (1,000,000 × 128, 10,000 queries; archive and file SHA-256 recorded) | `data/README.md` checksum block; T-006 (helper run by H, owner B) |
 | Official SIFT1M ground truth cross-checked against brute force: 200/200 queries identical top-100 | `scripts/make_ground_truth.py --verify-sample 200`; T-021 |
-| Three-system pilot on a 10K subset through the full harness → processed tables (plumbing only, not study results) | `results/raw/2026-12-14T17-57_faiss…`, `…17-58_pgvector…`, `…18-02_qdrant…`; `results/processed/`; T-016, T-020 |
+| Four-system pilot on a 10K subset through the full harness → processed tables (plumbing only, not study results) | `results/raw/2026-12-14T17-57_faiss…`, `…17-58_pgvector…`, `…18-02_qdrant…`, `…18-05_mongodb…`; `results/processed/`; T-016, T-020, T-032 partial |
 | Qdrant 1.20.3 service and adapter validated live (HNSW pilot, recall@10 1.000) | `benchmark/adapters/qdrant_adapter.py`; T-016 |
 | Chapter 3 reviewer corrections merged and chapter marked `final` | commit `31dd88f`; `docs/report/README.md` |
 
@@ -44,7 +44,7 @@ This file answers three questions only: what is **done**, what is **in progress*
 |---|---|---|---|
 | Reference verification | H | 38 sources logged, 55 claim rows | finish the V rows on D2, then re-check every citation in the draft chapters (T-042) |
 | System fact sheets | H | six systems drafted; Table 1 merged in Chapter 3 | add the functional comparison rows on D4 (T-026) |
-| Benchmark protocol | B | v1 drafted; three-system 10K pilot done | fix the Qdrant size gap, then the D5 core runs |
+| Benchmark protocol | B | v1 drafted; four-system 10K pilot done | fix the two size gaps, then the D5 core runs |
 | Chapter 1 draft | Y | complete draft, source-mapped; no measured numbers | Hayredin review (T-010 `[?]`) |
 | Chapter 2 and 3 review | Y / N | Y's six Chapter 2 findings are applied; Chapter 3 corrections merged with N's sign-off | Y re-checks Chapter 2, then both chapters can move to `final` |
 | Figures | N | script ready for Figs 5–7 | generate once `results/processed/main.csv` has real runs (T-041) |

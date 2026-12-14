@@ -1,8 +1,8 @@
 {
   "script": "process_results.py v2",
-  "generated_utc": "2026-12-14T18:02:20Z",
-  "raw_files": 3,
-  "valid_runs": 3,
+  "generated_utc": "2026-12-14T18:05:58Z",
+  "raw_files": 4,
+  "valid_runs": 4,
   "incomplete_runs": 0,
   "invalid_runs": 0,
   "failed_runs": 0,
@@ -20,14 +20,15 @@
     "method": "linear interpolation in recall between adjacent configurations"
   },
   "rows": {
-    "main": 3,
-    "scaling": 3,
-    "filters": 3,
-    "iso_recall": 6
+    "main": 4,
+    "scaling": 4,
+    "filters": 4,
+    "iso_recall": 8
   },
   "inputs": {
     "2026-12-14T17-57_faiss_sift1m-10000_hnsw_r1.jsonl": "c3a918cc08ad1188afe3130d1f6e2050efa8a8abcff9bdb7d835e32893016b1c",
     "2026-12-14T17-58_pgvector_sift1m-10000_hnsw_r1.jsonl": "e9ff1584d7a0a8ca1e21134db38a19704e62a681db298d84beb38340084278c2",
-    "2026-12-14T18-02_qdrant_sift1m-10000_hnsw_r1.jsonl": "6cc61e650693010a927521698989b515f36e89835faa039f564255f2360c2262"
+    "2026-12-14T18-02_qdrant_sift1m-10000_hnsw_r1.jsonl": "6cc61e650693010a927521698989b515f36e89835faa039f564255f2360c2262",
+    "2026-12-14T18-05_mongodb_sift1m-10000_vector_r1.jsonl": "c5540d2030b4cef5bc5d763c13b3ccfe016af1364016703b8af2b270401c9cdc"
   }
 }

@@ -1,6 +1,8 @@
 dataset,n_base,system,index,k,concurrency,filter,target_recall,status,points,recall_min,recall_max,latency_p50_ms,latency_p95_ms,params_low,params_high
 sift1m-10000,10000,faiss,hnsw,10,,,0.9,not_bracketed,1,1.0,1.0,,,,
 sift1m-10000,10000,faiss,hnsw,10,,,0.95,not_bracketed,1,1.0,1.0,,,,
+sift1m-10000,10000,mongodb,vector,10,,,0.9,not_bracketed,1,1.0,1.0,,,,
+sift1m-10000,10000,mongodb,vector,10,,,0.95,not_bracketed,1,1.0,1.0,,,,
 sift1m-10000,10000,pgvector,hnsw,10,,,0.9,not_bracketed,1,0.9997,0.9997,,,,
 sift1m-10000,10000,pgvector,hnsw,10,,,0.95,not_bracketed,1,0.9997,0.9997,,,,
 sift1m-10000,10000,qdrant,hnsw,10,,,0.9,not_bracketed,1,1.0,1.0,,,,

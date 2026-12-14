@@ -39,12 +39,14 @@ Every run gets a row **before** it is used in the report.
 | `2026-12-14T17-57_faiss_sift1m-10000_hnsw_r1` | FAISS 1.16.1 | SIFT1M 10K subset | HNSW | M=16, efConstruction=64, efSearch=160 | valid | pilot: plumbing and correctness, 1 extension, not a study result |
 | `2026-12-14T17-58_pgvector_sift1m-10000_hnsw_r1` | PostgreSQL 19.0 / pgvector 1.0.0 | SIFT1M 10K subset | HNSW | m=16, ef_construction=64, ef_search=160 | valid | pilot: plumbing and correctness, 1 repetition, not a study result |
 | `2026-12-14T18-02_qdrant_sift1m-10000_hnsw_r1` | Qdrant 1.20.3 | SIFT1M 10K subset | HNSW | m=16, ef_construct=64, hnsw_ef=160 | valid | pilot: plumbing and correctness, 1 repetition, not a study result; collection size reported as 0 B (not measured by the adapter yet) |
+| `2026-12-14T18-05_mongodb_sift1m-10000_vector_r1` | MongoDB 9.0.9 (local Atlas) | SIFT1M 10K subset | vectorSearch | numCandidates=200 | valid | pilot: plumbing and correctness, 1 repetition, not a study result; size 4096 B is collection storage only, not the search index |
 
 Both pilot runs use the first 10,000 base vectors and 1,000 queries with newly computed exact
 top-10 ground truth; they exist to prove the harness, adapter, timing and JSONL path before the D5
-runs. Their numbers appear in `processed/` and must not be cited as study results. All three measured-core
-systems (FAISS, pgvector, Qdrant) have now completed the pilot; Qdrant's collection size is not yet
-measured by the adapter (0 B in the footer), which is recorded here rather than hidden.
+runs. Their numbers appear in `processed/` and must not be cited as study results. All four systems that can be
+measured locally (FAISS, pgvector, Qdrant, MongoDB) have now completed the pilot. Two measurement
+gaps are recorded rather than hidden: Qdrant reports collection size as 0 B, and MongoDB's 4096 B is
+collection storage only, not the vector index.
 
 Status: `valid` · `invalid` · `failed` · `superseded`.
 

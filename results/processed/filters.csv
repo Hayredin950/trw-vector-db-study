@@ -1,4 +1,5 @@
 dataset,system,index,k,filter,runs,queries_ok,recall_mean,recall_ci95_low,recall_ci95_high,latency_p50_ms,latency_p95_ms,latency_p99_ms,qps_mean
 sift1m-10000,faiss,hnsw,10,,1,1000,1.0,1.0,1.0,0.215,0.26,0.282,4008.222
+sift1m-10000,mongodb,vector,10,,1,1000,1.0,1.0,1.0,7.039,12.864,17.42,126.716
 sift1m-10000,pgvector,hnsw,10,,1,1000,0.9997,0.9993,1.0,1.738,2.05,2.387,557.662
 sift1m-10000,qdrant,hnsw,10,,1,1000,1.0,1.0,1.0,3.319,4.506,5.566,277.256
