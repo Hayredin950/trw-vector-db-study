@@ -20,7 +20,7 @@ This file answers three questions only: what is **done**, what is **in progress*
 | Benchmark protocol v1 drafted (not yet piloted) | `docs/methods/benchmark-protocol.md` |
 | Redis 8 and Milvus documented coverage checked; Redis vector sets separated from Redis Search; Milvus filtering and hybrid search given their own citations; Chapter 3 peer review signed off | `docs/research/systems.md` §4, §6; `docs/report/03-database-technologies.md`; [36]–[38]; V-036–V-038; C-052–C-055 |
 | Report chapter scaffolds created with the 61 components mapped | `docs/report/README.md` |
-| PostgreSQL + pgvector service and adapter validated live (PG 19.0, pgvector 1.0.0; HNSW, IVFFlat, cosine) | `benchmark/docker-compose.yml`; `benchmark/test_pgvector_integration.py` PASS |
+| PostgreSQL + pgvector service and adapter validated live (PG 19.0, pgvector 1.0.0; HNSW, IVFFlat, cosine), then re-run independently on a second host | `benchmark/docker-compose.yml`; `benchmark/test_pgvector_integration.py` PASS twice |
 | Title, aim, objectives, RQ1–RQ4 and initial scope frozen for the sprint | `DECISIONS.md` D-020; `docs/report/01-introduction.md` §1.3 |
 | Results pipeline upgraded to the promised tables: bootstrap query-level CIs, iso-recall at 0.90/0.95, scaling and filter aggregates, input-hash manifest; pure Python, no numpy | `scripts/process_results.py`; `results/README.md`; synthetic fixture outside the repo (14 runs covering valid, incomplete, failed and legacy headers) |
 | Figure script ready for data: Figs 5, 5b, 6 and 7 from processed tables; skips empty inputs and one-point concurrency series | `scripts/make_figures.py`; `figures/README.md` |
@@ -49,7 +49,7 @@ This file answers three questions only: what is **done**, what is **in progress*
 | Blocker | Blocks | Who can unblock | Needed by |
 |---|---|---|---|
 | Instructor's exact submission time, rubric, word limit, citation style and AI policy not confirmed | final scope, abstract, Appendix E | Yohannes (instructor contact) | Day 1, 2026-12-14 |
-| Team invitations not yet accepted | branch protection, PR review, CI on team PRs | `jov1523`, `varus860`, `nahoom-sh` | Day 2, 2026-12-15 |
+| Bemnet has not started a session yet; T-006, T-008, T-013, T-014, T-016–T-018 and the D5 Qdrant/FAISS runs sit with him | SIFT1M data, harness, pilot runs, Chapters 4–5 | `varus860` (Bemnet) | Day 2, 2026-12-15 |
 | SIFT1M data and the benchmark harness are not ready yet (T-006, T-008, T-014) | all core runs, including MongoDB T-032 | B | Day 2, 2026-12-15 |
 | Dataset download size and disk budget for SIFT1M + MS MARCO subset not yet measured | harness pilot | B | Day 2, 2026-12-15 |
 

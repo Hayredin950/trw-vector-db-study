@@ -24,7 +24,7 @@ log. Update the row in the same pull request as the work. Evidence is a path, co
 | T-012 | D2 | Draft Chapter 3 (five subsections + Table 1) | H | H | [?] | `docs/report/03-database-technologies.md` | Table 1; C-048..C-050; reviewer N |
 | T-013 | D2 | Harness skeleton: datasets, metrics, run IDs, JSONL writer | B | B | [ ] | `benchmark/run.py`, `benchmark/common.py` | — |
 | T-014 | D2 | SIFT1M loader and exact L2 ground truth | B | B | [ ] | `benchmark/datasets.py`, `scripts/make_ground_truth.py` | — |
-| T-015 | D2 | PostgreSQL + pgvector service and adapter | Y | Y | [x] | `benchmark/adapters/pgvector_adapter.py` | service + adapter validated live in WSL Docker: `pgvector/pgvector:pg19` (PostgreSQL 19.0, pgvector 1.0.0), HNSW/IVFFlat/cosine smoke recall 1.000, `python benchmark/test_pgvector_integration.py` PASS; compose volume moved to `/var/lib/postgresql` for PG18+; not a study result |
+| T-015 | D2 | PostgreSQL + pgvector service and adapter | Y | Y | [x] | `benchmark/adapters/pgvector_adapter.py` | service + adapter validated live in WSL Docker: `pgvector/pgvector:pg19` (PostgreSQL 19.0, pgvector 1.0.0), HNSW/IVFFlat/cosine smoke recall 1.000, `python benchmark/test_pgvector_integration.py` PASS; compose volume moved to `/var/lib/postgresql` for PG18+; independently re-run by H on a second host 2026-12-14 with the same result; not a study result |
 | T-016 | D2 | Qdrant service and adapter | B | B | [ ] | `benchmark/adapters/qdrant_adapter.py` | — |
 | T-017 | D2 | FAISS adapter and exact baseline | B | B | [ ] | `benchmark/adapters/faiss_adapter.py` | — |
 | T-018 | D2 | Draft Chapter 4 (seven subsections) | B | B | [ ] | `docs/report/04-algorithms.md` | — |
