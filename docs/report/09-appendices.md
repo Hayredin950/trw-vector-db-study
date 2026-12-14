@@ -124,14 +124,79 @@ functional comparison in Table 9 records "no" for metadata filtering and "none" 
 
 ## Appendix D — Reproducibility package and code map
 
-Owner: Bemnet. Reviewer: Nahom.
+Owner: Bemnet. Worker: Hayredin. Reviewer: Nahom. Everything below was executed on the benchmark host
+described in `benchmark/env.lock`; the commands are the ones that produced the runs in Chapter 6.
 
-- Repository URL and commit hash of the submitted version (`v1.0` tag).
-- Clone → bootstrap → download → ground truth → run → process → figures.
-- Data availability and checksums (data itself is not in Git).
-- Expected runtime and disk/RAM requirements.
-- Code map: `benchmark/`, `scripts/`, `results/`, `figures/`.
-- Known limitations of the package.
+### D.1 From a clone to a run
+
+```bash
+git clone https://github.com/Hayredin950/trw-vector-db-study.git
+cd trw-vector-db-study
+./scripts/bootstrap.sh "Your Name" "you@example.com"
+python scripts/session.py start --person H --task T-029 --goal "reproduce the core series"
+
+python scripts/download_data.py --dataset sift1m       # ~168 MB archive, ~0.7 GB extracted
+python scripts/make_ground_truth.py --verify-sample 200 # 200/200 identical to the official top-100
+
+docker start trw-pg-test trw-qdrant-test trw-mongodb    # or: docker compose up -d
+export PGPASSWORD=trwtest
+export PGVECTOR_DSN="postgresql://postgres@127.0.0.1:5433/postgres"
+export QDRANT_URL="http://localhost:6333"
+export MONGODB_URI="mongodb://127.0.0.1:27018/?directConnection=true"
+
+python benchmark/run.py --config benchmark/configs/sift1m-faiss-hnsw.yaml --data-dir "$HOME/trw-data"
+python scripts/process_results.py                       # rewrites results/processed/
+python scripts/make_figures.py                          # rewrites figures/
+```
+
+Each `benchmark/run.py` invocation writes one immutable JSONL file per repetition into `results/raw/`.
+Re-running a configuration never overwrites an existing run: the run id carries a timestamp, and the
+harness refuses to write a file that already exists.
+
+### D.2 What it costs on this host
+
+| Stage | Time | Disk |
+|---|---|---|
+| SIFT1M download and extract | 2–5 min on a domestic connection | 0.7 GB outside Git |
+| Exact ground-truth verification, 200 queries | 21 s | — |
+| FAISS HNSW 1M build, `M=16`, `efConstruction=64` | 891.7 s (one core) | 656 MB index, ~1.3 GB peak RSS |
+| FAISS 1M measured queries, 1,000 × 3 | 2–5 s per repetition | — |
+| pgvector 1M: ingest + HNSW build | see Chapter 6 | see Chapter 6 |
+| Qdrant 1M: upsert + HNSW build | see Chapter 6 | see Chapter 6 |
+| MongoDB 1M: insert + Atlas index | insert of 1,000,000 documents finished inside 4 min; the Atlas index then reported about 16,000 documents/min, so a full build is tens of minutes on this host (one attempt was still building when the host restarted) | 652 MB collection (`storageSize`); the search index directory was measured at 541 MB after compaction and 1.28 GB in a fresh build |
+| Result processing and figures | < 10 s | — |
+
+The RAM requirement is dominated by the base vectors: 1,000,000 × 128 float32 is 512 MB, which the
+harness holds in the client process while the server holds its own copy. A host with 8 GiB is enough
+for FAISS and marginal for four servers plus a desktop session; the 11.6 GiB host used here swapped
+during the MongoDB builds.
+
+### D.3 Code map
+
+| Path | What it is |
+|---|---|
+| `benchmark/run.py` | one configuration → warm-up, repetitions, recall, raw JSONL |
+| `benchmark/common.py` | run ids, config hashing, percentiles, exact top-k, JSONL writer |
+| `benchmark/datasets.py` | SIFT1M and subset loaders; ground-truth loading |
+| `benchmark/adapters/` | one adapter per system: `build`, `search`, `metadata`, `close` |
+| `benchmark/configs/` | the pre-registered grid and one config per core run |
+| `scripts/make_ground_truth.py` | exact top-100, subset ground truth, official-file verification |
+| `scripts/process_results.py` | raw JSONL → `results/processed/*.csv` with bootstrap intervals |
+| `scripts/make_figures.py` | processed CSV → `figures/` |
+| `scripts/check_repo.py`, `sync.py`, `session.py` | the repository's own gate, sync and session tools |
+| `results/raw/` | immutable runs; `results/processed/` is generated and never hand-edited |
+| `sources/` | references, verification log, evidence map, data and system dossiers |
+
+### D.4 Known limitations of the package
+
+- The MongoDB adapter depends on Atlas local (`mongodb/mongodb-atlas-local`), which is a different
+  binary from a self-managed community server with `mongot`; the report says which one it measured.
+- The Qdrant client does not expose the on-disk index size, so the size column for Qdrant is measured
+  from the container filesystem and labelled as such rather than reported as 0 B.
+- The harness has no filter or concurrency field, so those two axes of RQ2 are described but not
+  measured.
+- Figures are generated from `results/processed/`; a figure whose input is empty is skipped rather
+  than drawn from nothing.
 
 ## Appendix E — Author contributions and AI-use statement
 

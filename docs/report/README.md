@@ -62,9 +62,9 @@ incomplete · `review` = complete draft awaiting reviewer · `final` = reviewed 
 | 6.5 | Summary table and decision matrix | N | B | `06-results.md` | scaffold |
 | 7 | Discussion | N | H | `07-discussion.md` | scaffold |
 | 7.1 | Interpretation of findings | N | H | `07-discussion.md` | scaffold |
-| 7.2 | Strengths and weaknesses by category | N | H | `07-discussion.md` | scaffold |
+| 7.2 | Strengths and weaknesses by category | N | H | `07-discussion.md` | draft |
 | 7.3 | Use-case recommendations | N | H | `07-discussion.md` | scaffold |
-| 7.4 | Threats to validity | N | H | `07-discussion.md` | scaffold |
+| 7.4 | Threats to validity | N | H | `07-discussion.md` | draft |
 | 8 | Conclusion and future work | Y | N | `08-conclusion.md` | scaffold |
 | 8.1 | Summary of contributions | Y | N | `08-conclusion.md` | scaffold |
 | 8.2 | Answers to the research questions | Y | N | `08-conclusion.md` | scaffold |
@@ -100,8 +100,8 @@ first so that trimming is a subtraction, not a rewrite. When Q-001 is answered, 
 | BM-01 | References | H | All | `../../sources/references.md` | draft |
 | BM-02 | Appendix A: configuration and commands | B | Y | `09-appendices.md` §A | scaffold |
 | BM-03 | Appendix B: full results and statistics | N | B | `09-appendices.md` §B | scaffold |
-| BM-04 | Appendix C: schema and query examples | H | N | `09-appendices.md` §C | scaffold |
-| BM-05 | Appendix D: reproducibility package | B | N | `09-appendices.md` §D | scaffold |
+| BM-04 | Appendix C: schema and query examples | H | N | `09-appendices.md` §C | draft |
+| BM-05 | Appendix D: reproducibility package | B | N | `09-appendices.md` §D | draft |
 | BM-06 | Appendix E: contributions and AI use | Y | All | `09-appendices.md` §E | scaffold |
 | BM-07 | Acknowledgments (optional) | Y | All | `09-appendices.md` §F | optional |
 | BM-08 | Glossary (optional) | H | B | `../../GLOSSARY.md` | draft |
