@@ -20,13 +20,10 @@ This file answers three questions only: what is **done**, what is **in progress*
 | Benchmark protocol v1 drafted (not yet piloted) | `docs/methods/benchmark-protocol.md` |
 | Redis 8 and Milvus documented coverage checked; Redis vector sets separated from Redis Search; Milvus filtering and hybrid search given their own citations; Chapter 3 peer review signed off | `docs/research/systems.md` §4, §6; `docs/report/03-database-technologies.md`; [36]–[38]; V-036–V-038; C-052–C-055 |
 | Report chapter scaffolds created with the 61 components mapped | `docs/report/README.md` |
-<<<<<<< HEAD
 | PostgreSQL + pgvector service and adapter validated live (PG 19.0, pgvector 1.0.0; HNSW, IVFFlat, cosine) | `benchmark/docker-compose.yml`; `benchmark/test_pgvector_integration.py` PASS |
 | Title, aim, objectives, RQ1–RQ4 and initial scope frozen for the sprint | `DECISIONS.md` D-020; `docs/report/01-introduction.md` §1.3 |
-=======
 | Results pipeline upgraded to the promised tables: bootstrap query-level CIs, iso-recall at 0.90/0.95, scaling and filter aggregates, input-hash manifest; pure Python, no numpy | `scripts/process_results.py`; `results/README.md`; synthetic fixture outside the repo (14 runs covering valid, incomplete, failed and legacy headers) |
 | Figure script ready for data: Figs 5, 5b, 6 and 7 from processed tables; skips empty inputs and one-point concurrency series | `scripts/make_figures.py`; `figures/README.md` |
->>>>>>> origin/n/t-041-figure-readiness
 | CI check and secret scan implemented | `scripts/check_repo.py`, `scripts/scan_secrets.py` |
 | Chapter 2 drafted (4 subsections, ~1,580 body words) and merged | `docs/report/02-background.md`; commit `0f7ea9b`; C-043…C-047 |
 | Chapter 3 drafted (5 subsections + Table 1) and merged | `docs/report/03-database-technologies.md`; commit `a9c0794`; C-048…C-050 |
@@ -40,18 +37,12 @@ This file answers three questions only: what is **done**, what is **in progress*
 
 | Work | Worker | Where it stopped | Next action |
 |---|---|---|---|
-<<<<<<< HEAD
-| Reference verification | H | 35 sources logged, 50 claim rows | finish the V rows on D2, then re-check every citation in the draft chapters (T-042) |
+| Reference verification | H | 38 sources logged, 55 claim rows | finish the V rows on D2, then re-check every citation in the draft chapters (T-042) |
 | System fact sheets | H | six systems drafted; Table 1 merged in Chapter 3 | add the functional comparison rows on D4 (T-026) |
 | Benchmark protocol | B | v1 drafted | pilot on SIFT10K on D3 |
 | Chapter 1 draft | Y | complete draft, source-mapped; no measured numbers | Hayredin review (T-010 `[?]`) |
 | Chapter 2 and 3 review | Y / N | drafts merged, `[?]` in the tracker; Y's six Chapter 2 findings are in `docs/report/README.md` | H applies the findings on D2/D3 |
-=======
-| Reference verification | H | 38 sources logged | review entries against the report text on D2 (T-004) |
-| System fact sheets | H | six systems drafted | add the functional comparison rows on D4 |
-| Benchmark protocol | B | v1 drafted | pilot on SIFT10K on D3 |
 | Figures | N | script ready for Figs 5–7 | generate once `results/processed/main.csv` has real runs (T-041) |
->>>>>>> origin/n/t-041-figure-readiness
 
 ## Blocked
 
