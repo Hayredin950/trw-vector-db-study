@@ -20,16 +20,32 @@ Every explanation is tied to a measured table or explicitly marked as a hypothes
 
 ## 7.2 Strengths and weaknesses of each category
 
+A category is not a product. The four measured systems and the two documented ones fall into five
+categories, and the comparison is only useful if it is made at that level: the difference between two
+native vector databases is smaller than the difference between any of them and an in-process library.
+
+*Strengths and weaknesses by category, with the evidence that supports each cell (unnumbered;
+Table 10 is the decision matrix in §7.3).*
+
 | Category | Strengths | Weaknesses | Evidence |
 |---|---|---|---|
-| Relational + extension | ACID, SQL, joins, one store, mature ops | ANN depth, memory, single-primary scale | [17], [18], Chapter 6 |
-| Document NoSQL + vector | documents + vectors, rich queries, managed option | memory-resident index, licensing/deployment, separate search component | [27], [28], Chapter 6 |
-| Key-value/in-memory NoSQL | very low latency, simple ops, hybrid | RAM cost, durability/consistency differences, younger vector features | [25], [26] |
-| Native vector DB | ANN focus, filtering, quantization, scaling path | not a general transactional store, extra system | [19], [20], [23], [24] |
-| ANN library | lowest overhead, exact baseline, MIT | no persistence, filtering, transactions or server | [5], [6], [22] |
+| Relational + extension | full SQL transactions, joins between vectors and relational data, one system to back up and secure, a mature operational story, one consistency boundary for the write path | ANN feature depth trails purpose-built engines; the index lives in the same memory the rest of the database needs; scale-out is vertical or read-replica | [17], [18], [39], [40], [42], [43]; §3.1; Table 1; measured in §6.1–6.3 |
+| Document NoSQL + vector | vectors sit beside the documents they describe; rich document queries; a managed Atlas option; pre-filtering is expressed in the same stage as the search | the search index is a separate component with its own build lifecycle and memory footprint; licensing constrains deployment; index configuration surface is smaller than a native engine's | [27], [28], [34], [44]–[48]; §3.2; Table 9; measured in §6.1–6.3 |
+| Key-value / in-memory NoSQL | the lowest latency category when the working set fits in RAM; simple operational model; hybrid fusion is a first-class command in Redis Search | RAM is the cost model; durability and consistency differ from a relational store; the vector feature is younger and split across two surfaces (vector sets versus Redis Search) | [25], [26], [35], [36], [52], [70]; §3.2; documented only |
+| Native vector database | the index is the product: HNSW with quantisation, payload filtering, hybrid fusion, filtering-aware traversal, a distributed deployment path | not a general transactional store, so a second system enters the architecture; the dual-write problem between it and the operational store is the caller's to solve | [19], [20], [23], [24], [37], [38]; §3.3, §3.4; measured in §6.1–6.3 (Qdrant) |
+| ANN library | the lowest overhead available: no server, no serialization, no network; the exact baseline comes from the same code; MIT licence | no persistence, no metadata filtering, no transactions, no telemetry; every operational concern is the caller's | [5], [6], [21], [22], [69]; §3.3; measured in §6.1–6.3 |
 
-Fill the evidence column with measured rows where available; otherwise cite documentation and say
-"documented".
+Two patterns in that table matter more than any single cell. The first is that the categories differ
+in *what else they bring to the write path*: a relational store and a document store already hold the
+application's data, so adding vectors to them adds no second write; a native vector database and a
+library do not, so the architecture must decide how a write reaches both stores and what happens when
+the second write fails (§3.4). The second is that the cost of that convenience is visible in the
+measurements as per-query overhead rather than as recall: the library can break ties on latency
+because it does less, and the servers can do more because they pay for it.
+
+Redis and Milvus are in the table because their documentation supports every claim in their row, not
+because they were measured. That distinction is stated in every performance cell of Table 9 and is
+not softened here.
 
 ## 7.3 Use-case recommendations and decision guidance
 
@@ -53,21 +69,31 @@ Do **not** write "X is best". Write "choose X when …, because … (evidence)".
 
 ## 7.4 Threats to validity and limitations
 
-| Type | Threat | Mitigation | Residual limit |
-|---|---|---|---|
-| Internal | different tuning effort | pre-registered grid, equal time box | small grid; a better-tuned configuration may exist |
-| Internal | caching and page cache | same policy, warm-up, sequential runs | OS behaviour is not fully controllable |
-| Internal | client overhead | one harness, same timing point | in-process FAISS is not directly comparable |
-| External | one CPU node | state the hardware; no multi-node claim | no conclusion about clusters |
-| External | two datasets | two dimensions, two domains | not universal |
-| External | small system set | category coverage | not a market survey |
-| Construct | ANN recall ≠ relevance | separate nDCG/MRR if qrels exist | semantic quality only partially measured |
-| Construct | client latency includes serialization | state timing point | server-side latency not isolated |
-| Statistical | few repetitions, skewed latency | three reps, percentiles, bootstrap CI | run-to-run variance remains |
-| Measurement | missing/failed runs | log and report | incomplete cells are visible |
+The threats below are the ones this study actually met, not a generic checklist. Each row states what
+happened, what was done about it, and what remains true after the mitigation.
 
-Close with a bounded claim: what this study can and cannot support. This paragraph protects the
-whole report.
+| Type | Threat | What happened in this study | Mitigation | Residual limit |
+|---|---|---|---|---|
+| Internal | unequal tuning effort | every system was measured at one pre-registered parameter point (`m=16`, `ef_construction=64`, `ef_search`/`hnsw_ef`=160, `numCandidates`=200) rather than at its own best point | the grid was fixed before the runs (`benchmark/configs/grid.yaml`, Table 5) so no system was tuned harder than another | a better-tuned configuration exists for every system, and the comparison is at fixed *parameters*, not fixed *recall*; Chapter 6 reports the recall each system reached at the shared point |
+| Internal | cache and cold-start state | the first 1M MongoDB attempt measured 4.9–21.5 s per query while the Atlas search node was still saturated after its index build; a later probe on the settled node measured 0.05–0.34 s | that attempt is kept as an `incomplete` file, excluded from every statistic, and recorded as a deviation; runs wait for the index to report `queryable` before timing | query latency depends on the state of the search process, and a single run order cannot rule out that a later run benefits from a warmer cache |
+| Internal | host load and reboots | the host rebooted twice during the first evening of runs; one reboot killed a detached 1M run after 108 of 1,000 queries | runs are detached with `setsid`, containers use `unless-stopped`, runs are sequential, and every lost run is listed in `results/README.md` | wall-clock build times contain whatever else the machine was doing; the desktop session was not a controlled environment |
+| Internal | client/server asymmetry | FAISS runs in the benchmark process; the three server-based systems pay a Docker bridge hop and a serialization step | the timing point is the same for all four (client clock around the call), so the hop is part of the measured latency by design | part of the FAISS advantage is transport, not index quality; the data cannot separate the two |
+| External | one small CPU host | a dual-core laptop-class CPU with 11.6 GiB of RAM, no GPU | absolute numbers are labelled host-specific and the comparison is between systems on the same host | nothing in the results supports a claim about clusters, GPUs or servers with more cores |
+| External | one primary dataset | SIFT1M only; the MS MARCO semantic series was not executed | the report states the absence and makes no semantic claim | 128-d SIFT descriptors are not embeddings, so no claim about text retrieval quality is made |
+| External | small system set | four of the six systems compared were measured; Redis 8.12.2 and Milvus 3.0.7 stayed documented-only | Redis and Milvus appear in the functional matrix with "documented, not measured" in every performance cell | the study is not a market survey and does not rank the products it did not run |
+| Construct | recall is not relevance | SIFT1M has exact neighbours but no relevance labels | recall@k is defined against exact top-`k`; no nDCG or MRR is reported because no qrels exist | agreement with exact search says nothing about whether a result is useful to a user |
+| Construct | memory and size mean different things per system | peak RSS is the benchmark process; pgvector reports its total relation size, FAISS reports the serialized index, MongoDB reports collection storage, and the Qdrant client reported 0 B | size figures are labelled with what they measure, and the container filesystem is measured separately where the client cannot report it | the four size numbers are not the same quantity and are not compared as if they were |
+| Construct | filtered and concurrent queries not executed | no adapter writes a `filter` or `concurrency` field, so `filters.csv` and the concurrency column are empty | §4.7 and §5.5 describe the strategies as documented, not as measured, and the results index shows the empty axes | RQ2 is answered only for scale and `k`; the filtering behaviour of the four systems is untested |
+| Statistical | few repetitions, skewed latency | three repetitions of 1,000 queries per configuration | medians and p95/p99 instead of means, bootstrap intervals that resample queries, run-to-run min/max reported separately | three repetitions cannot estimate run-to-run variance well; the interval describes query sampling, not run sampling |
+| Measurement | protocol changed mid-study | the Atlas index timeout was raised from 600 s to 1,800 s after a legitimate build was cut off; MongoDB warm-up was raised from 20 to 100 queries to match the protocol | both changes are recorded in `results/README.md` with the runs they affect | the earlier 10K MongoDB pilot ran with 20 warm-up queries and is labelled plumbing, not a study result |
+
+**What this study can support.** On one small CPU host, at one million 128-dimensional vectors, with
+one pre-registered index configuration per system and `k` of 10 and 100, the study reports measured
+recall and latency for four systems, the build time and size each system needed, and a documented
+functional comparison of six. It can say which system was faster here and why that is consistent with
+its index design and deployment. It cannot say which system is faster in production, how any of them
+behaves under concurrent load, how filtering changes the ranking, or whether a different parameter
+point would reverse any of the latency findings.
 
 ## Writing notes
 

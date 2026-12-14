@@ -1,6 +1,6 @@
 # STATUS — current state
 
-**Updated:** 2026-12-14 (Day 1) · **Next gate:** Day 2, 2026-12-15 · **Submission:** 2026-12-20, 23:59
+**Updated:** 2026-12-15 (Day 2) · **Next gate:** end of Day 4, 2026-12-17 · **Submission:** 2026-12-20, 23:59
 
 This file answers three questions only: what is **done**, what is **in progress**, what is
 **blocked**. The task-level view is [`plan/TRACKER.md`](plan/TRACKER.md); the reasons are in
@@ -35,6 +35,12 @@ This file answers three questions only: what is **done**, what is **in progress*
 | Qdrant 1.20.3 service and adapter validated live (HNSW pilot, recall@10 1.000) | `benchmark/adapters/qdrant_adapter.py`; T-016 |
 | Chapter 3 reviewer corrections merged and chapter marked `final` | commit `31dd88f`; `docs/report/README.md` |
 | Functional comparison matrix v1: Table 9 covers 12 capabilities across the six systems, every cell cited to opened documentation | `docs/report/06-results.md` §6.4; refs [39]–[72]; V-039–V-072; C-056–C-091; T-026 |
+| All 72 references audited: every entry cited, no undefined citation, 64/64 URLs at 200, unused [8] now cited in §3.3 | `sources/verification-log.md` §Cross-reference audit; T-042 |
+| Host facts, client pins and image digests recorded instead of template placeholders | `benchmark/env.lock`; T-008 |
+| Chapter 4 drafted in full (7 subsections + Table 2), owner B to review | `docs/report/04-algorithms.md`; T-018 |
+| Chapter 5 drafted in full (6 subsections + Tables 3–6), owner B to review | `docs/report/05-methodology.md`; T-022 |
+| Appendix C drafted (schema and query examples for all four measured systems) | `docs/report/09-appendices.md` §C |
+| **First SIFT1M 1M-scale study result: FAISS HNSW, `M=16`, `efConstruction=64`, `efSearch=160`, k=10, three valid repetitions** (recall@10 0.9845 in every rep, p50 1.1–1.3 ms, build 891.7 s, index 656 MB) | `results/raw/2026-12-14T21-00_faiss_sift1m_hnsw_r1…r3`; `results/processed/main.csv`; T-031 (helper run by H) |
 
 > The fact sheets and dossiers are **drafts**: every fact carries a citation, but none has been
 > independently reviewed yet. Draft status is marked in `docs/report/README.md`.
@@ -43,12 +49,14 @@ This file answers three questions only: what is **done**, what is **in progress*
 
 | Work | Worker | Where it stopped | Next action |
 |---|---|---|---|
-| Reference verification | H | 72 sources logged, 91 claim rows | re-check every citation in the draft chapters (T-042) |
+| Core SIFT1M 1M runs (T-029–T-032) | H | FAISS k=10 complete and valid; FAISS k=100, pgvector k=10/k=100, Qdrant k=10/k=100 queued in one sequential chain; MongoDB k=10/k=100 still to run (its Atlas index took ~50 min to build on this host) | let the chain finish, then run the two MongoDB configs; every run is detached so an agent restart does not kill it |
+| Results tables and Chapter 6 | N (Ch 6), H (running the measurements) | §6.4 Table 9 is a draft; 6.1–6.3, 6.5 are scaffolds; `results/processed/main.csv` now has one real 1M aggregate | write 6.1–6.3 and 6.5 from `results/processed/` once all systems have six runs |
+| Chapters 4 and 5 review | B | both drafted in full by H as helper | B reviews and either signs off or lists findings |
 | System fact sheets | H | six systems drafted; Table 1 merged in Chapter 3; Table 9 drafted (T-026 `[?]`) | B reviews Table 9 |
-| Benchmark protocol | B | v1 drafted; four-system 10K pilot done | fix the two size gaps, then the D5 core runs |
 | Chapter 1 draft | Y | complete draft, source-mapped; no measured numbers | Hayredin review (T-010 `[?]`) |
 | Chapter 2 and 3 review | Y / N | Y's six Chapter 2 findings are applied; Chapter 3 corrections merged with N's sign-off | Y re-checks Chapter 2, then both chapters can move to `final` |
-| Figures | N | script ready for Figs 5–7 | generate once `results/processed/main.csv` has real runs (T-041) |
+| Figures | N | script ready for Figs 5–7 | generate once `main.csv` has all four systems (T-041) |
+| Abstract, conclusion, appendices A/B/D/E | Y / B / N | not started | need the finished result tables first |
 
 ## Blocked
 
@@ -56,7 +64,9 @@ This file answers three questions only: what is **done**, what is **in progress*
 |---|---|---|---|
 | Instructor's exact submission time, rubric, word limit, citation style and AI policy not confirmed | final scope, abstract, Appendix E | Yohannes (instructor contact) | Day 1, 2026-12-14 |
 | Bemnet has not started a session yet; T-008, T-013, T-016–T-018, T-022, T-025, T-030, T-031, T-036, T-043 and the D5 Qdrant/FAISS runs sit with him | Qdrant adapter and pilot, DataFrame-shaped Chapters 4–5, D5 core runs | `varus860` (Bemnet) | Day 2, 2026-12-15 |
-| SIFT1M archive is 168,280,445 B and extract is ~0.73 GB; the 1M-vector RAM envelope is still untested | T-029–T-032 at 1M (`Q-007`) | B / Y | Day 4, 2026-12-17 |
+| The host reboots roughly every two hours (two reboots on 2026-12-14, one took a 1M MongoDB run with it), so long runs are detached and sequenced, and every lost run is recorded as a deviation | MongoDB's ~50-minute Atlas index build, pgvector/Qdrant builds | nobody; mitigations are `setsid` runs, `unless-stopped` containers and a recorded deviation | ongoing |
+| MongoDB 1M query latency is unstable while the Atlas search node is saturated, and its index build is 4–5× slower than pgvector's or Qdrant's on this host | T-032's six valid repetitions | H (run them one at a time on an otherwise idle host) | Day 3, 2026-12-15 |
+| The report body is ~11.8k words against a working assumption of 6,000–8,000, because the rubric is unconfirmed | submission | Yohannes (Q-001) | Day 3, 2026-12-15 |
 
 ## Scope at a glance
 

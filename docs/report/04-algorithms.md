@@ -160,11 +160,15 @@ quantization buys memory at the cost of recall. A configuration is **dominated**
 configuration has at least as much recall with no more latency and no more memory. The useful object
 is therefore the Pareto frontier of non-dominated configurations, not a single row of a table.
 
-Two reporting rules follow, and both are applied in Chapter 6. Latency is reported at fixed recall
-(iso-recall), by interpolating between the swept configurations that bracket the target, because
-comparing one system at recall 0.99 with another at 0.90 compares two different tasks [10]. And the
-recall figure is reported together with the parameter that produced it, so a reader can see whether a
-fast result is fast because the index is good or because it was told to approximate aggressively.
+Two reporting rules follow. Latency should be compared at fixed recall (iso-recall), by interpolating
+between the swept configurations that bracket the target, because comparing one system at recall 0.99
+with another at 0.90 compares two different tasks [10]. That interpolation needs a sweep; where the
+core series measures a single pre-registered point per system, Chapter 6 reports the recall each
+system actually achieved at that point and says whether the point happened to be iso-recall within a
+stated tolerance, rather than presenting an interpolated number that was never measured. The second
+rule always applies: a recall figure is reported with the parameter that produced it, so a reader can
+see whether a fast result is fast because the index is good or because it was told to approximate
+aggressively.
 
 Memory deserves the same care, because the fastest index may not fit. An HNSW graph keeps on the
 order of `2M` links per point on the bottom layer, so at a million points and 128 dimensions the raw

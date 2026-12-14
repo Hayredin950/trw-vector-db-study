@@ -94,12 +94,13 @@ superseding decision row; it is not a silent edit.
 
 ## 1.4 Scope and limitations
 
-The measured core is three systems on one CPU node: PostgreSQL 19.0 with pgvector 1.0.0, representing
-the relational extension; Qdrant 1.20.3, representing the native vector database; and FAISS 1.16.1,
-an in-process library baseline [17], [18], [19], [21]. MongoDB Vector Search is measured only if a
-local deployment runs by Day 3; otherwise it is documented and excluded from the latency comparison
-[27], [28]. Redis 8.12.2 and Milvus 3.0.7 are documented and measured only if the core is on schedule
-[23], [25].
+The measured core is four systems on one CPU node: PostgreSQL 19.0 with pgvector 1.0.0, representing
+the relational extension; MongoDB 9.0.9 Vector Search in a local Atlas container, representing the
+document store; Qdrant 1.20.3, representing the native vector database; and FAISS 1.16.1, an
+in-process library baseline [17], [18], [19], [21], [27], [28]. MongoDB moved from conditional to
+measured under D-016, once a local Atlas deployment answered `$vectorSearch` without a cloud
+dependency. Redis 8.12.2 and Milvus 3.0.7 stay documented and are measured only if the core is on
+schedule [23], [25].
 
 The primary dataset is SIFT1M: 1,000,000 base vectors of 128 dimensions, 10,000 queries and official
 exact L2 ground truth [16]. The semantic dataset is a fixed 50,000-passage MS MARCO subset embedded at

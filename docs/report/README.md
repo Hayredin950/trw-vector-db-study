@@ -115,7 +115,7 @@ A reviewer writes one line per chapter. "Looks fine" is not a sign-off.
 
 | Chapter | Reviewer | Date | Result | Finding |
 |---|---|---|---|---|
-| 1 | H | | | |
+| 1 | H | 2026-12-15 | pass with one correction applied | §1.4 still called the measured core three systems and treated MongoDB as conditional; D-016 made it measured and Chapters 3, 5 and STATUS already treat it that way. Rewrote the paragraph to four systems with the D-016 reason. No other finding: every claim in §1.1–§1.3 carries a citation, the RQ numbering matches §5.1 and §8.2, and the chapter reports no measured number. Y re-checks §1.4. |
 | 2 | Y | 2026-12-14 | pass with findings | Six items below; the two substantive ones are the §2.2 conditional claim and the unmeasured interactive-rate sentence. All six applied by H on 2026-12-14; Y re-checks before `final`. |
 | 3 | N | 2026-12-14 | pass with corrections | Corrected two rows. Redis: vector sets are HNSW-based; FLAT, SVS-VAMANA and `FT.HYBRID` belong to Redis Search, now [36]. Milvus: hybrid search and scalar filtering were cited to the index page [24]; they now cite [37] and [38]. Evidence V-036–V-038, C-052–C-055. Other claims match [17]–[35]; Table 1 remains documentation evidence, not measurement. Corrections merged in #10; H marked the chapter `final` 2026-12-14 because no number in it needs a run. |
 | 4 | H | | | |
