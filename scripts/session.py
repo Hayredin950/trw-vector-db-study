@@ -326,7 +326,7 @@ def append_ledger(row: dict[str, str]) -> None:
     header = ["date", "person", "task", "area", "minutes", "summary", "evidence", "verified_by"]
     exists = LEDGER.exists() and LEDGER.stat().st_size > 0
     with LEDGER.open("a", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=header)
+        writer = csv.DictWriter(handle, fieldnames=header, lineterminator="\n")
         if not exists:
             writer.writeheader()
         writer.writerow({name: row.get(name, "") for name in header})
