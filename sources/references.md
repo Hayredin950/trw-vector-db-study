@@ -77,6 +77,12 @@ runs and is not in this file.
 
 [32] Microsoft Research, "MS MARCO: Terms and conditions," 2026. [Online]. Available: https://microsoft.github.io/msmarco/. [Accessed: 14-Dec-2026].
 
+[33] PostgreSQL Global Development Group, "License," 2026. [Online]. Available: https://www.postgresql.org/about/licence/. [Accessed: 14-Dec-2026].
+
+[34] MongoDB, "Server Side Public License (SSPL)," 2026. [Online]. Available: https://www.mongodb.com/legal/licensing/server-side-public-license. [Accessed: 14-Dec-2026].
+
+[35] Redis, "Licenses," 2026. [Online]. Available: https://redis.io/legal/licenses/. [Accessed: 14-Dec-2026].
+
 ## Notes on use
 
 - **[E3] rule.** A vendor's own benchmark or "up to N×" statement is cited with the label "vendor

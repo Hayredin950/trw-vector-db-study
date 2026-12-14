@@ -33,12 +33,12 @@ incomplete · `review` = complete draft awaiting reviewer · `final` = reviewed 
 | 2.2 | The curse of dimensionality | H | Y | `02-background.md` | draft |
 | 2.3 | Similarity metrics | H | Y | `02-background.md` | draft |
 | 2.4 | Prior studies, benchmarks, research gap | H | Y | `02-background.md` | draft |
-| 3 | Overview of database technologies | H | N | `03-database-technologies.md` | scaffold |
-| 3.1 | Relational databases and vector extensions | H | N | `03-database-technologies.md` | scaffold |
-| 3.2 | NoSQL databases and vector search | H | N | `03-database-technologies.md` | scaffold |
-| 3.3 | Native vector databases and ANN libraries | H | N | `03-database-technologies.md` | scaffold |
-| 3.4 | Hybrid approaches | H | N | `03-database-technologies.md` | scaffold |
-| 3.5 | Architectural and query-model comparison | H | N | `03-database-technologies.md` | scaffold |
+| 3 | Overview of database technologies | H | N | `03-database-technologies.md` | draft |
+| 3.1 | Relational databases and vector extensions | H | N | `03-database-technologies.md` | draft |
+| 3.2 | NoSQL databases and vector search | H | N | `03-database-technologies.md` | draft |
+| 3.3 | Native vector databases and ANN libraries | H | N | `03-database-technologies.md` | draft |
+| 3.4 | Hybrid approaches | H | N | `03-database-technologies.md` | draft |
+| 3.5 | Architectural and query-model comparison | H | N | `03-database-technologies.md` | draft |
 | 4 | Indexing and search algorithms | B | H | `04-algorithms.md` | scaffold |
 | 4.1 | Exact search | B | H | `04-algorithms.md` | scaffold |
 | 4.2 | HNSW | B | H | `04-algorithms.md` | scaffold |

@@ -41,6 +41,9 @@ stated version; `API` = machine-readable metadata endpoint returns the stated fi
 | V-030 | [30] | VectorDBBench | HTTP | 200 | 2026-12-14 | independent benchmark harness, used as prior work |
 | V-031 | [31] | all-MiniLM-L6-v2 | HTTP | 200 | 2026-12-14 | model card fetched; 384-d, 22.7M params, Apache-2.0, inputs longer than 256 word pieces truncated by default |
 | V-032 | [32] | MS MARCO terms and conditions | HTTP | 200 | 2026-12-14 | non-commercial research only; no licence or IP rights granted; data "as is"; underlying document rights may belong to others; acceptance required before download links appear |
+| V-033 | [33] | PostgreSQL licence | HTTP | 200 | 2026-12-14 | PostgreSQL License, "similar to BSD or MIT"; permission to use, copy, modify and distribute |
+| V-034 | [34] | MongoDB SSPL | HTTP | 200 | 2026-12-14 | SSPL v1 text, copyright MongoDB Inc.; section 13 covers offering the program as a service |
+| V-035 | [35] | Redis licences | HTTP | 200 | 2026-12-14 | Redis Open Source 8+ tri-licensed RSALv2 / SSPLv1 / AGPLv3; 7.4 dual RSALv2/SSPLv1; ≤7.2 BSD-3 |
 
 ## Checks that failed or need care
 

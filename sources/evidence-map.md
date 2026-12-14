@@ -65,6 +65,9 @@ row supports, add a row or narrow the sentence.
 | C-045 | The TEXMEX page defines recall@R as the fraction of queries whose single nearest neighbour is ranked in the top R, which differs from recall@k over k neighbours. | [16] | E1 | §2.3 |
 | C-046 | `all-MiniLM-L6-v2` is fine-tuned with a contrastive objective computed on cosine similarity between sentence pairs. | [31] | E2 | §2.3 |
 | C-047 | SIFT1M is a standard evaluation set for approximate nearest-neighbour search. | [10], [16] | E1 | §2.4 |
+| C-048 | PostgreSQL is released under the PostgreSQL License, a permissive licence similar to BSD or MIT. | [33] | E2 | §3.1, Table 1 |
+| C-049 | MongoDB publishes the Server Side Public License, whose section 13 governs offering the program as a service. | [34] | E2 | §3.2, Table 1 |
+| C-050 | Redis Open Source 8 and later is tri-licensed under RSALv2, SSPLv1 or AGPLv3; versions 7.2 and earlier were BSD-3-Clause. | [35] | E2 | §3.2, Table 1 |
 
 ## Claims that must wait for our own measurement (E4)
 
