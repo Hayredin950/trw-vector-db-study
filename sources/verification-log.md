@@ -83,6 +83,29 @@ stated version; `API` = machine-readable metadata endpoint returns the stated fi
 | V-071 | [71] | MongoDB $rankFusion | MD | 200 | 2026-12-14 | combines input pipelines with reciprocal rank fusion; MongoDB 8.0+ |
 | V-072 | [72] | PostgreSQL 19 data manipulation | HTTP | 200 | 2026-12-14 | chapter 6 Data Manipulation (INSERT/UPDATE/DELETE) |
 
+## Cross-reference audit (T-042, 2026-12-14)
+
+The log above answers "does each source exist and was it read?". This audit answers the two
+complementary questions: **is every source cited somewhere in the report, and does every citation in
+the report point at a real entry?**
+
+Method. Every `[n]` in `docs/report/*.md` was extracted with a regular expression, every `[n]` heading
+in `sources/references.md` was counted, and the two sets were compared in both directions. All 64
+URLs in the reference list were then requested again with `curl` and a browser user agent, and the
+HTTP status was recorded.
+
+| Check | Result |
+|---|---|
+| Reference entries | 72, numbered [1]–[72] with no gap |
+| Citations in the report | 289 occurrences of 72 distinct numbers |
+| Citations with no reference entry | none |
+| Reference entries never cited | none. [8] (Milvus, SIGMOD 2021) was the last one; it is now cited in §3.3 for the storage/index/query separation |
+| URLs rechecked | 64 of 64 returned HTTP 200. `https://qdrant.tech/documentation/` [20] timed out once under four parallel requests and returned 200 on both retries |
+| Entries without a closing period | none. [6], [7], [9], [10], [12], [13], [14] were missing one and were fixed |
+| Entries without a year | none |
+| Entries without a URL or DOI | none |
+| Verification rows | V-001–V-072, one row per reference, no duplicates |
+
 ## Checks that failed or need care
 
 | Ref | Issue | Handling |

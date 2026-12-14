@@ -21,23 +21,23 @@ runs and is not in this file.
 
 [5] J. Johnson, M. Douze, and H. Jégou, "Billion-scale similarity search with GPUs," *IEEE Trans. Big Data*, vol. 7, no. 3, pp. 535–547, Jul.–Sep. 2021, doi: 10.1109/TBDATA.2019.2921572.
 
-[6] M. Douze *et al.*, "The Faiss library," arXiv:2401.08281 [cs.LG], Jan. 2024. [Online]. Available: https://arxiv.org/abs/2401.08281
+[6] M. Douze *et al.*, "The Faiss library," arXiv:2401.08281 [cs.LG], Jan. 2024. [Online]. Available: https://arxiv.org/abs/2401.08281.
 
-[7] R. Guo *et al.*, "Accelerating large-scale inference with anisotropic vector quantization," in *Proc. 37th Int. Conf. Mach. Learn. (ICML)*, Virtual, 2020, pp. 3887–3896. [Online]. Available: https://arxiv.org/abs/1908.10396
+[7] R. Guo *et al.*, "Accelerating large-scale inference with anisotropic vector quantization," in *Proc. 37th Int. Conf. Mach. Learn. (ICML)*, Virtual, 2020, pp. 3887–3896. [Online]. Available: https://arxiv.org/abs/1908.10396.
 
 [8] J. Wang *et al.*, "Milvus: A purpose-built vector data management system," in *Proc. ACM SIGMOD Int. Conf. Manage. Data*, Virtual, 2021, pp. 2614–2627, doi: 10.1145/3448016.3457550.
 
-[9] J. J. Pan, J. Wang, and G. Li, "Survey of vector database management systems," arXiv:2310.14021 [cs.DB], Oct. 2023. [Online]. Available: https://arxiv.org/abs/2310.14021
+[9] J. J. Pan, J. Wang, and G. Li, "Survey of vector database management systems," arXiv:2310.14021 [cs.DB], Oct. 2023. [Online]. Available: https://arxiv.org/abs/2310.14021.
 
-[10] M. Aumüller, E. Bernhardsson, and A. Faithfull, "ANN-Benchmarks: A benchmarking tool for approximate nearest neighbor algorithms," arXiv:1807.05614 [cs.DB], Jul. 2018. [Online]. Available: https://arxiv.org/abs/1807.05614
+[10] M. Aumüller, E. Bernhardsson, and A. Faithfull, "ANN-Benchmarks: A benchmarking tool for approximate nearest neighbor algorithms," arXiv:1807.05614 [cs.DB], Jul. 2018. [Online]. Available: https://arxiv.org/abs/1807.05614.
 
 [11] N. Reimers and I. Gurevych, "Sentence-BERT: Sentence embeddings using Siamese BERT-networks," in *Proc. Conf. Empirical Methods Natural Language Process. (EMNLP-IJCNLP)*, Hong Kong, 2019, pp. 3982–3992, doi: 10.18653/v1/D19-1410.
 
-[12] P. Lewis *et al.*, "Retrieval-augmented generation for knowledge-intensive NLP tasks," in *Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)*, vol. 33, 2020, pp. 9459–9474. [Online]. Available: https://arxiv.org/abs/2005.11401
+[12] P. Lewis *et al.*, "Retrieval-augmented generation for knowledge-intensive NLP tasks," in *Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)*, vol. 33, 2020, pp. 9459–9474. [Online]. Available: https://arxiv.org/abs/2005.11401.
 
-[13] A. Radford *et al.*, "Learning transferable visual models from natural language supervision," in *Proc. 38th Int. Conf. Mach. Learn. (ICML)*, Virtual, 2021, pp. 8748–8763. [Online]. Available: https://arxiv.org/abs/2103.00020
+[13] A. Radford *et al.*, "Learning transferable visual models from natural language supervision," in *Proc. 38th Int. Conf. Mach. Learn. (ICML)*, Virtual, 2021, pp. 8748–8763. [Online]. Available: https://arxiv.org/abs/2103.00020.
 
-[14] T. Nguyen *et al.*, "MS MARCO: A human generated machine reading comprehension dataset," arXiv:1611.09268 [cs.CL], Nov. 2016. [Online]. Available: https://arxiv.org/abs/1611.09268
+[14] T. Nguyen *et al.*, "MS MARCO: A human generated machine reading comprehension dataset," arXiv:1611.09268 [cs.CL], Nov. 2016. [Online]. Available: https://arxiv.org/abs/1611.09268.
 
 [15] D. G. Lowe, "Distinctive image features from scale-invariant keypoints," *Int. J. Comput. Vis.*, vol. 60, no. 2, pp. 91–110, Nov. 2004, doi: 10.1023/B:VISI.0000029664.99615.94.
 

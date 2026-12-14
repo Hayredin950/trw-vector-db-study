@@ -39,14 +39,14 @@ incomplete · `review` = complete draft awaiting reviewer · `final` = reviewed 
 | 3.3 | Native vector databases and ANN libraries | H | N | `03-database-technologies.md` | final |
 | 3.4 | Hybrid approaches | H | N | `03-database-technologies.md` | final |
 | 3.5 | Architectural and query-model comparison | H | N | `03-database-technologies.md` | final |
-| 4 | Indexing and search algorithms | B | H | `04-algorithms.md` | scaffold |
-| 4.1 | Exact search | B | H | `04-algorithms.md` | scaffold |
-| 4.2 | HNSW | B | H | `04-algorithms.md` | scaffold |
-| 4.3 | IVF and product quantization | B | H | `04-algorithms.md` | scaffold |
-| 4.4 | LSH, ScaNN and DiskANN | B | H | `04-algorithms.md` | scaffold |
-| 4.5 | Index support across systems | B | H | `04-algorithms.md` | scaffold |
-| 4.6 | Accuracy–speed–memory trade-offs | B | H | `04-algorithms.md` | scaffold |
-| 4.7 | Filtered and hybrid vector search | B | H | `04-algorithms.md` | scaffold |
+| 4 | Indexing and search algorithms | B | H | `04-algorithms.md` | draft |
+| 4.1 | Exact search | B | H | `04-algorithms.md` | draft |
+| 4.2 | HNSW | B | H | `04-algorithms.md` | draft |
+| 4.3 | IVF and product quantization | B | H | `04-algorithms.md` | draft |
+| 4.4 | LSH, ScaNN and DiskANN | B | H | `04-algorithms.md` | draft |
+| 4.5 | Index support across systems | B | H | `04-algorithms.md` | draft |
+| 4.6 | Accuracy–speed–memory trade-offs | B | H | `04-algorithms.md` | draft |
+| 4.7 | Filtered and hybrid vector search | B | H | `04-algorithms.md` | draft |
 | 5 | Comparative framework and methodology | B | Y | `05-methodology.md` | scaffold |
 | 5.1 | Research design and evaluation criteria | B | Y | `05-methodology.md` | scaffold |
 | 5.2 | Systems selected and justification | B | Y | `05-methodology.md` | scaffold |
@@ -69,6 +69,29 @@ incomplete · `review` = complete draft awaiting reviewer · `final` = reviewed 
 | 8.1 | Summary of contributions | Y | N | `08-conclusion.md` | scaffold |
 | 8.2 | Answers to the research questions | Y | N | `08-conclusion.md` | scaffold |
 | 8.3 | Future directions | Y | N | `08-conclusion.md` | scaffold |
+
+## Length ledger
+
+The rubric word limit is unconfirmed (Q-001). The working assumption is 6,000–8,000 words excluding
+references and appendices, which the draft currently exceeds; the chapters were written for content
+first so that trimming is a subtraction, not a rewrite. When Q-001 is answered, trim in this order:
+
+1. Chapter 2 — the dimensionality discussion can lose its worked example.
+2. Chapter 3 — Table 1 carries much of §3.1–§3.3; the prose repeats it.
+3. Chapter 4 — §4.4 (unmeasured families) and the second half of §4.6.
+4. Chapter 5 — §5.1 and §5.6 restate the protocol; keep the tables, compress the prose.
+
+| File | Words now | Status |
+|---|---|---|
+| `01-introduction.md` | 1,242 | 1,242 (final) |
+| `02-background.md` | 1,657 | 1,657 (final) |
+| `03-database-technologies.md` | 1,858 | 1,858 (final) |
+| `04-algorithms.md` | 2,440 | draft |
+| `05-methodology.md` | 2,043 | draft |
+| `06-results.md` | 1,511 | scaffold + 6.4 draft |
+| `07-discussion.md` | 710 | scaffold |
+| `08-conclusion.md` | 330 | scaffold |
+| **Total body** | **11,791** | target 6,000–8,000 pending Q-001 |
 
 ## Back matter
 

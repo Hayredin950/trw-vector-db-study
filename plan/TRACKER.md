@@ -17,7 +17,7 @@ log. Update the row in the same pull request as the work. Evidence is a path, co
 | T-005 | D1 | Start the verification log and evidence map | H | H | [x] | V-001…V-031, C-001…C-030 | `sources/verification-log.md` |
 | T-006 | D1 | Data provenance: SIFT1M URL, size, licence, checksum plan | B | H | [x] | `data/README.md` SIFT1M row | `data/README.md`; downloaded 2026-12-14 from TEXMEX, archive SHA-256 `92f1270c…`, shape check 1,000,000x128 / 10,000 queries (helper run by H) |
 | T-007 | D1 | Data provenance: MS MARCO subset and embedding model licence | H | H | [x] | `data/README.md` MS MARCO row | `data/README.md`; ref [32]; D-019 |
-| T-008 | D1 | Pin the Docker environment and record host facts | B | B | [ ] | `benchmark/docker-compose.yml`, `benchmark/env.lock` | — |
+| T-008 | D1 | Pin the Docker environment and record host facts | B | H | [x] | `benchmark/docker-compose.yml`, `benchmark/env.lock` | env.lock filled from the benchmark host on 2026-12-14: i3-7100U (2C/4T), 11.6 GiB, SATA SSD, Ubuntu 24.04.5, kernel 7.0.0-44, Python 3.13.9, client pins, and image digests for pgvector pg19, qdrant v1.20.3 and MongoDB Atlas local; compose brings all three services up on loopback |
 | T-009 | D1 | Session tool, contribution ledger, check scripts | H | H | [x] | `scripts/session.py` + ledger | this commit |
 | T-010 | D2 | Draft Chapter 1 (five subsections) | Y | Y | [?] | `docs/report/01-introduction.md` | chapter draft; C-007, C-012–C-018, C-020–C-021, C-024–C-025, C-028–C-030, C-032, C-035, C-037, C-039–C-041, C-043–C-044; reviewer H |
 | T-011 | D2 | Draft Chapter 2 (four subsections) | H | H | [?] | `docs/report/02-background.md` | chapter draft; C-043..C-047; Y reviewed 2026-12-14 (pass with findings); all six applied, awaiting re-check |
@@ -27,11 +27,11 @@ log. Update the row in the same pull request as the work. Evidence is a path, co
 | T-015 | D2 | PostgreSQL + pgvector service and adapter | Y | Y | [x] | `benchmark/adapters/pgvector_adapter.py` | service + adapter validated live in WSL Docker: `pgvector/pgvector:pg19` (PostgreSQL 19.0, pgvector 1.0.0), HNSW/IVFFlat/cosine smoke recall 1.000, `python benchmark/test_pgvector_integration.py` PASS; compose volume moved to `/var/lib/postgresql` for PG18+; independently re-run by H on a second host 2026-12-14 with the same result; not a study result |
 | T-016 | D2 | Qdrant service and adapter | B | H | [x] | `benchmark/adapters/qdrant_adapter.py` | `qdrant/qdrant:v1.20.3` live on port 6333; adapter built and queried in pilot `2026-12-14T18-02_…_r1`; collection size not measured (0 B) |
 | T-017 | D2 | FAISS adapter and exact baseline | B | B | [ ] | `benchmark/adapters/faiss_adapter.py` | — |
-| T-018 | D2 | Draft Chapter 4 (seven subsections) | B | B | [ ] | `docs/report/04-algorithms.md` | — |
+| T-018 | D2 | Draft Chapter 4 (seven subsections) | B | H | [?] | `docs/report/04-algorithms.md` | full draft (seven subsections + Table 2) written by H as helper while the 1M MongoDB run was building; owner B reviews; cites [1]–[5], [7], [10], [16], [18], [20], [22], [24], [27], [29] |
 | T-019 | D3 | MongoDB local deployment and adapter | H | H | [x] | `benchmark/adapters/mongodb_adapter.py` | MongoDB 9.0.9 local Atlas; `type: vectorSearch` fix; smoke 2,000x128 recall@10 0.995 |
 | T-020 | D3 | Pilot SIFT10K on pgvector, Qdrant, FAISS | B | H | [x] | pilot run IDs | all three done, labelled plumbing not study results: FAISS `…17-57…`, pgvector `…17-58…`, Qdrant `…18-02…`; Qdrant size reads 0 B (adapter gap) |
 | T-021 | D3 | Verify exact ground truth against brute force | B | H | [x] | ground-truth check output | `scripts/make_ground_truth.py --verify-sample 200`: 200/200 top-100 sets identical to the official file (helper run by H) |
-| T-022 | D3 | Draft Chapter 5 (six subsections) | B | B | [ ] | `docs/report/05-methodology.md` | — |
+| T-022 | D3 | Draft Chapter 5 (six subsections) | B | H | [?] | `docs/report/05-methodology.md` | six subsections + Tables 3–6 written by H as helper; describes the procedure as executed (100 warm-up, 1,000 fixed queries, 3 repetitions, sequential runs, client-side timing) and states what was not executed; owner B reviews |
 | T-023 | D3 | MongoDB go/no-go decision | H | H | [x] | D-016 with reason | `DECISIONS.md` D-016: go, local Atlas MongoDB 9.0.9 |
 | T-024 | D4 | Pilot analysis: recall, latency, failures | N | N | [ ] | pilot tables | `results/processed/pilot.csv` |
 | T-025 | D4 | Freeze the parameter grid and tuning budget | B | B | [ ] | `benchmark/configs/grid.yaml` | — |
@@ -51,7 +51,7 @@ log. Update the row in the same pull request as the work. Evidence is a path, co
 | T-039 | D6 | Draft Chapter 8 (three subsections) | Y | Y | [ ] | `docs/report/08-conclusion.md` | — |
 | T-040 | D6 | Abstract, keywords, title page, abbreviations | Y | Y | [ ] | `docs/report/00-front-matter.md` | — |
 | T-041 | D6 | Generate Figures 1–8 from processed data | N | N | [~] | `figures/` + `scripts/make_figures.py` | script ready for Figs 5, 5b, 6, 7; blocked until `results/processed/main.csv` has real runs. Figs 1–4, 8 are chapter diagrams |
-| T-042 | D6 | Reference check: every citation resolves, every source cited | H | H | [ ] | V rows complete | `sources/verification-log.md` |
+| T-042 | D6 | Reference check: every citation resolves, every source cited | H | H | [?] | V rows complete | `sources/verification-log.md` | audit 2026-12-14: 72 refs, 64 URLs rechecked (all 200), V-001–V-072 one row per ref, [8] cited in §3.3 so no ref is unused, no undefined citation in any chapter, final periods added to [6], [7], [9], [10], [12], [13], [14]; the method is recorded in the log |
 | T-043 | D6 | Appendices A–D (config, results, queries, code map) | B | B | [ ] | `docs/report/09-appendices.md` | — |
 | T-044 | D6 | Appendix E: contribution table and AI-use statement | Y | Y | [ ] | `docs/report/09-appendices.md` §E | — |
 | T-045 | D6 | Assemble full draft v1 with cross-references | Y | Y | [ ] | `docs/report/full-draft.md` | — |

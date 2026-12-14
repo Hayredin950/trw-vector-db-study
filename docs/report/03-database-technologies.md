@@ -74,7 +74,9 @@ payload, and fuses hybrid results with reciprocal rank fusion (RRF) or distribut
 (DBSF) [19], [20]. Its documented 97 % memory reduction with quantization is a vendor claim (E3) and is
 not used as a result in this report [20]. Milvus 3.0.7 supports FLAT, IVF, HNSW, ScaNN and DiskANN
 indexes, scalar filtering and hybrid search, and can run standalone or distributed [23], [24], [37],
-[38]. Both are Apache-2.0.
+[38]. Its published design separates storage, indexing and query execution so that each layer scales
+independently, which is the architectural difference from an in-process library [8]. Both are
+Apache-2.0.
 
 **FAISS is not a database.** It is an in-process library for similarity search and clustering: it
 provides index objects and search routines, not a server, persistence layer, metadata filtering or
