@@ -11,7 +11,7 @@ log. Update the row in the same pull request as the work. Evidence is a path, co
 | ID | Day | Task | Owner | Worker | Status | Deliverable | Evidence |
 |---|---|---|---|---|---|---|---|
 | T-001 | D1 | Repository foundation: layout, rules, tracker, sessions, checks | H | H | [x] | root files + `scripts/check_repo.py` | commit d269335; CI `check-repo` green; `main` protected |
-| T-002 | D1 | Confirm rubric: deadline, length, template, citation style, AI policy | Y | Y | [~] | answers to Q-001…Q-004 | `DECISIONS.md` Q rows |
+| T-002 | D1 | Confirm rubric: deadline, length, template, citation style, AI policy | Y | Y | [!] | answers to Q-001…Q-004 | `DECISIONS.md` Q rows |
 | T-003 | D1 | Freeze title, aim, RQ1–RQ4 and scope | Y | Y | [x] | §1.3 and scope table | `DECISIONS.md` D-020; `docs/report/01-introduction.md` §1.3 |
 | T-004 | D1 | Source list v1: papers, official docs, dataset pages | H | H | [x] | 31 sources with IEEE entries | `sources/references.md` |
 | T-005 | D1 | Start the verification log and evidence map | H | H | [x] | V-001…V-031, C-001…C-030 | `sources/verification-log.md` |
