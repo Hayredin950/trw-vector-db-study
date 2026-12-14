@@ -63,7 +63,8 @@ Status: `valid` · `invalid` · `failed` · `superseded`.
 
 | Date | Run IDs | What changed | Why | Effect on claims |
 |---|---|---|---|---|
-| | | | | |
+| 2026-12-14 | none (aborted before the first JSONL was written) | First 1M MongoDB k=10 attempt was interrupted while the Atlas search index was still building | The harness host restarted and stopped `trw-mongodb` (exit 255); no result file existed | No data used. The run was repeated from scratch on the restarted host. |
+| 2026-12-14 | `2026-12-14T20-00_mongodb_sift1m_vector_r1` (incomplete) | Second 1M MongoDB k=10 attempt was cut off by a host reboot 22 minutes in, after the index became queryable and 108 of 1,000 measured queries had run | The host rebooted at 20:30 UTC; the detached process did not survive it. The file has a header and 108 query lines but no footer | Kept as evidence of the attempt and reported as `incomplete` by `process_results.py`. No statistic is drawn from it: it contains 108 queries with 4.9–21.5 s latencies, all measured while the Atlas search node was still saturated after its index build, so it is not comparable to the completed runs. |
 
 Examples of a legitimate deviation: a system failed to install; 1M did not fit in RAM so 500K was
 used for all systems; a cloud deployment replaced a local one (separate series); a repetition was

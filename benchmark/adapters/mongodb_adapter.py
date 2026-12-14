@@ -86,7 +86,7 @@ class MongoAdapter:
                 "Record the failure for D-016; do not fake a MongoDB result. "
                 f"Underlying error: {exc}"
             ) from exc
-        self._wait_for_index()
+        self._wait_for_index(int(self.config.get("index_timeout_s", 600)))
         self.build_seconds = time.perf_counter() - started
         self._measure_size()
 
