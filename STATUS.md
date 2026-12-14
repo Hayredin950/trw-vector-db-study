@@ -33,6 +33,7 @@ This file answers three questions only: what is **done**, what is **in progress*
 | System fact sheets | H | six systems drafted | add the functional comparison rows on D4 |
 | Benchmark protocol | B | v1 drafted | pilot on SIFT10K on D3 |
 | Chapter 1 draft | Y | complete draft, source-mapped; no measured numbers | Hayredin review (T-010 `[?]`) |
+| pgvector adapter | Y | code complete; static test PASS; not run against a server | `docker compose up pgvector` + 1K smoke test on a Docker host (T-015 `[?]`) |
 
 ## Blocked
 

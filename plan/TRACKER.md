@@ -24,7 +24,7 @@ log. Update the row in the same pull request as the work. Evidence is a path, co
 | T-012 | D2 | Draft Chapter 3 (five subsections + Table 1) | H | H | [?] | `docs/report/03-database-technologies.md` | Table 1; C-048..C-050; reviewer N |
 | T-013 | D2 | Harness skeleton: datasets, metrics, run IDs, JSONL writer | B | B | [ ] | `benchmark/run.py`, `benchmark/common.py` | — |
 | T-014 | D2 | SIFT1M loader and exact L2 ground truth | B | B | [ ] | `benchmark/datasets.py`, `scripts/make_ground_truth.py` | — |
-| T-015 | D2 | PostgreSQL + pgvector service and adapter | Y | Y | [ ] | `benchmark/adapters/pgvector_adapter.py` | — |
+| T-015 | D2 | PostgreSQL + pgvector service and adapter | Y | Y | [?] | `benchmark/adapters/pgvector_adapter.py` | adapter code complete; `python benchmark/test_pgvector_adapter.py` PASS; not executed against PostgreSQL (no Docker on this host); configs record `maintenance_work_mem` |
 | T-016 | D2 | Qdrant service and adapter | B | B | [ ] | `benchmark/adapters/qdrant_adapter.py` | — |
 | T-017 | D2 | FAISS adapter and exact baseline | B | B | [ ] | `benchmark/adapters/faiss_adapter.py` | — |
 | T-018 | D2 | Draft Chapter 4 (seven subsections) | B | B | [ ] | `docs/report/04-algorithms.md` | — |
