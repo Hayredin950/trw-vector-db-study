@@ -31,13 +31,15 @@ services:
     volumes:
       - qdrant_storage:/qdrant/storage
 
-  # Optional: local Atlas deployment. Requires a machine with enough RAM.
-  # This image may need a login/entitlement; if it fails, record D-016.
+  # Optional: local Atlas deployment. Tested 2026-12-14: MongoDB 9.0.9, $vectorSearch works (D-016).
+  # The image advertises its replica-set host as the container hostname; from the host connect
+  # with ?directConnection=true (see benchmark/README.md). Override the port if 27017 is taken:
+  #   MONGODB_PORT=27018 docker compose --profile mongo up -d mongodb
   mongodb:
     image: mongodb/mongodb-atlas-local:latest
     container_name: trw-mongodb
     ports:
-      - "127.0.0.1:27017:27017"
+      - "127.0.0.1:${MONGODB_PORT:-27017}:27017"
     profiles: ["mongo"]
     healthcheck:
       test: ["CMD-SHELL", "mongosh --quiet --eval 'db.runCommand({ping:1}).ok' || exit 1"]

@@ -65,6 +65,7 @@ class MongoAdapter:
                     "indexes": [
                         {
                             "name": INDEX_NAME,
+                            "type": "vectorSearch",
                             "definition": {
                                 "fields": [
                                     {

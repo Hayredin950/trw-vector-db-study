@@ -29,7 +29,7 @@ A structured functional comparison covers what a latency benchmark cannot.
 | PostgreSQL + pgvector | PostgreSQL 19.0, pgvector 1.0.0 | Docker, single node | relational + extension | `pgvector_adapter.py` |
 | Qdrant | 1.20.3 | Docker, single node | native vector DB | `qdrant_adapter.py` |
 | FAISS | 1.16.1 | in-process Python | ANN library (baseline) | `faiss_adapter.py` |
-| MongoDB Vector Search | current local Atlas / Community + `mongot` | local, if available by D3 | document NoSQL | `mongodb_adapter.py` |
+| MongoDB Vector Search | MongoDB 9.0.9 (`mongodb/mongodb-atlas-local`, digest `sha256:c0308ff0c9db`) | Docker, local Atlas, port 27018, `?directConnection=true` | document NoSQL | `mongodb_adapter.py` |
 
 **Documented, measured only if the core is green (D-009):** Redis 8.12.2 vector sets, Milvus 3.0.7
 standalone. If not measured, they appear in the functional comparison with "documented, not
@@ -91,7 +91,7 @@ at most 90 minutes of tuning per system.
 | SIFT1M | Qdrant | HNSW | 10, 100 | 3 | 6 |
 | SIFT1M | FAISS | Flat (exact) | 100 | 1 | 1 |
 | SIFT1M | FAISS | HNSW | 10, 100 | 3 | 6 |
-| SIFT1M | MongoDB | vector index | 10, 100 | 3 | 6 (if go) |
+| SIFT1M | MongoDB | vector index | 10, 100 | 3 | 6 |
 | SIFT1M subsets | all measured | best HNSW | 10 | 1 | scaling |
 | MS MARCO 50K | pgvector, Qdrant, FAISS | HNSW | 10 | 3 | 9 (if ready) |
 

@@ -29,15 +29,23 @@ python benchmark/run.py --config benchmark/configs/sift1m-pgvector-hnsw.yaml
 python benchmark/run.py --config benchmark/configs/sift1m-qdrant-hnsw.yaml
 ```
 
-MongoDB is optional and time-boxed (D-016):
+MongoDB is supported locally (D-016, go, 2026-12-14). The tested image is
+`mongodb/mongodb-atlas-local:latest`, digest `sha256:c0308ff0c9db` (MongoDB 9.0.9, ~2.1 GB).
+The container advertises its replica-set host as its container hostname (`trw-mongodb:27017`), which
+the host cannot resolve, so the URI must use `directConnection=true`. If the host's 27017 is already
+used, pick another port:
 
 ```bash
-docker compose -f benchmark/docker-compose.yml --profile mongo up -d mongodb
+export MONGODB_PORT=27018
+MONGODB_PORT=27018 docker compose -f benchmark/docker-compose.yml --profile mongo up -d mongodb
+export MONGODB_URI="mongodb://127.0.0.1:${MONGODB_PORT}/?directConnection=true"
 python benchmark/run.py --config benchmark/configs/sift1m-mongodb.yaml
 ```
 
-If the image or `$vectorSearch` is unavailable, the adapter stops with a clear message. Record that
-as the D-016 go/no-go evidence; do not substitute a cloud number on the local axis.
+MongoDB 9.0.9 rejects `createSearchIndexes` without `"type": "vectorSearch"` (it reports
+`"indexes[0].mappings" is required`); the adapter sets that field. If the image or `$vectorSearch`
+is unavailable, the adapter stops with a clear message; record that for D-016 and do not substitute
+a cloud number on the local axis.
 
 ## Config
 

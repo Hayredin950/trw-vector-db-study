@@ -28,11 +28,11 @@ log. Update the row in the same pull request as the work. Evidence is a path, co
 | T-016 | D2 | Qdrant service and adapter | B | B | [ ] | `benchmark/adapters/qdrant_adapter.py` | — |
 | T-017 | D2 | FAISS adapter and exact baseline | B | B | [ ] | `benchmark/adapters/faiss_adapter.py` | — |
 | T-018 | D2 | Draft Chapter 4 (seven subsections) | B | B | [ ] | `docs/report/04-algorithms.md` | — |
-| T-019 | D3 | MongoDB local deployment and adapter | H | H | [ ] | `benchmark/adapters/mongodb_adapter.py` | — |
+| T-019 | D3 | MongoDB local deployment and adapter | H | H | [x] | `benchmark/adapters/mongodb_adapter.py` | MongoDB 9.0.9 local Atlas; `type: vectorSearch` fix; smoke 2,000x128 recall@10 0.995 |
 | T-020 | D3 | Pilot SIFT10K on pgvector, Qdrant, FAISS | B | B | [ ] | pilot run IDs | `results/raw/` |
 | T-021 | D3 | Verify exact ground truth against brute force | B | B | [ ] | ground-truth check output | `results/processed/` |
 | T-022 | D3 | Draft Chapter 5 (six subsections) | B | B | [ ] | `docs/report/05-methodology.md` | — |
-| T-023 | D3 | MongoDB go/no-go decision | H | H | [ ] | D-016 with reason | `DECISIONS.md` |
+| T-023 | D3 | MongoDB go/no-go decision | H | H | [x] | D-016 with reason | `DECISIONS.md` D-016: go, local Atlas MongoDB 9.0.9 |
 | T-024 | D4 | Pilot analysis: recall, latency, failures | N | N | [ ] | pilot tables | `results/processed/pilot.csv` |
 | T-025 | D4 | Freeze the parameter grid and tuning budget | B | B | [ ] | `benchmark/configs/grid.yaml` | — |
 | T-026 | D4 | Functional comparison matrix v1 | H | H | [ ] | Table 9 rows | `docs/report/06-results.md` |
@@ -77,7 +77,7 @@ it; if one person is idle, take a `[ ]` task from the critical path.
 
 | Task | Blocker | Owner | Fallback |
 |---|---|---|---|
-| T-019, T-023, T-032 | local MongoDB/`mongot` may not install | H | document MongoDB; substitute Redis 8 if it runs by D4; label the change |
+| T-032 | SIFT1M data and harness not ready yet (T-006, T-008, T-014; owner B) | H | run after the pilot; record an exclusion with reason only if data lands after the D5 freeze |
 | T-033, T-034 | embedding 50K passages takes longer than expected | H | use 10K passages as a semantic example, or drop to SIFT1M only |
 | T-029–T-032 | 1M-vector runs exceed RAM/disk | B | run 250K and 500K, state the reduced scale |
 | T-002 | instructor has not answered | Y | proceed with stated assumptions, mark them in §5.4 and §7.4 |

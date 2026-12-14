@@ -20,6 +20,10 @@ This file answers three questions only: what is **done**, what is **in progress*
 | Benchmark protocol v1 drafted (not yet piloted) | `docs/methods/benchmark-protocol.md` |
 | Report chapter scaffolds created with the 61 components mapped | `docs/report/README.md` |
 | CI check and secret scan implemented | `scripts/check_repo.py`, `scripts/scan_secrets.py` |
+| Chapter 2 drafted (4 subsections, ~1,580 body words) and merged | `docs/report/02-background.md`; commit `0f7ea9b`; C-043…C-047 |
+| Chapter 3 drafted (5 subsections + Table 1) and merged | `docs/report/03-database-technologies.md`; commit `a9c0794`; C-048…C-050 |
+| Data licences recorded for MS MARCO and SIFT1M, with the fixed 50K/500 selection rule | `data/README.md`; ref [32]; D-019 |
+| MongoDB local Atlas deployment tested: MongoDB 9.0.9, `$vectorSearch` works, adapter smoke test recall@10 0.995 on 2,000 synthetic vectors | D-016; `benchmark/adapters/mongodb_adapter.py`; T-019, T-023 |
 
 > The fact sheets and dossiers are **drafts**: every fact carries a citation, but none has been
 > independently reviewed yet. Draft status is marked in `docs/report/README.md`.
@@ -28,9 +32,10 @@ This file answers three questions only: what is **done**, what is **in progress*
 
 | Work | Worker | Where it stopped | Next action |
 |---|---|---|---|
-| Reference verification | H | 31 sources logged | review entries against the report text on D2 (T-004) |
-| System fact sheets | H | six systems drafted | add the functional comparison rows on D4 |
+| Reference verification | H | 35 sources logged, 50 claim rows | finish the V rows on D2, then re-check every citation in the draft chapters (T-042) |
+| System fact sheets | H | six systems drafted; Table 1 merged in Chapter 3 | add the functional comparison rows on D4 (T-026) |
 | Benchmark protocol | B | v1 drafted | pilot on SIFT10K on D3 |
+| Chapter 2 and 3 review | Y / N | drafts merged, `[?]` in the tracker | reviewer notes in the PR threads before D4 |
 
 ## Blocked
 
@@ -38,7 +43,7 @@ This file answers three questions only: what is **done**, what is **in progress*
 |---|---|---|---|
 | Instructor's exact submission time, rubric, word limit, citation style and AI policy not confirmed | final scope, abstract, Appendix E | Yohannes (instructor contact) | Day 1, 2026-12-14 |
 | Team invitations not yet accepted | branch protection, PR review, CI on team PRs | `jov1523`, `varus860`, `nahoom-sh` | Day 2, 2026-12-15 |
-| MongoDB Atlas local image and `mongot` availability not yet tested on the lab machine | MongoDB measured runs; fallback may be Redis 8 | H | Day 3, 2026-12-16 |
+| SIFT1M data and the benchmark harness are not ready yet (T-006, T-008, T-014) | all core runs, including MongoDB T-032 | B | Day 2, 2026-12-15 |
 | Dataset download size and disk budget for SIFT1M + MS MARCO subset not yet measured | harness pilot | B | Day 2, 2026-12-15 |
 
 ## Scope at a glance
