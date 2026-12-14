@@ -60,6 +60,11 @@ row supports, add a row or narrow the sentence.
 | C-040 | MS MARCO is offered for non-commercial research only, without a grant of licence or other intellectual-property rights, and the underlying documents may be owned by others. | [32] | E1 | §5.3, `data/README.md` |
 | C-041 | The TEXMEX ANN datasets, including SIFT1M, are published with a waiver of copyright and related rights by their authors. | [16] | E1 | §5.3, `data/README.md` |
 | C-042 | The MS MARCO passage collection contains 8.8 million passages; the passage-ranking task is retired. | [32] | E1 | §5.3 |
+| C-043 | A vector retrieval pipeline encodes documents and queries with the same model and returns the stored vectors closest to the query under a chosen metric. | [11], [12] | E1 | §2.1 |
+| C-044 | ANN-Benchmarks compares index implementations on recall and query throughput; it does not model persistence, filtering semantics or transactions. | [10] | E1 | §2.4 |
+| C-045 | The TEXMEX page defines recall@R as the fraction of queries whose single nearest neighbour is ranked in the top R, which differs from recall@k over k neighbours. | [16] | E1 | §2.3 |
+| C-046 | `all-MiniLM-L6-v2` is fine-tuned with a contrastive objective computed on cosine similarity between sentence pairs. | [31] | E2 | §2.3 |
+| C-047 | SIFT1M is a standard evaluation set for approximate nearest-neighbour search. | [10], [16] | E1 | §2.4 |
 
 ## Claims that must wait for our own measurement (E4)
 

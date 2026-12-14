@@ -20,7 +20,7 @@ log. Update the row in the same pull request as the work. Evidence is a path, co
 | T-008 | D1 | Pin the Docker environment and record host facts | B | B | [ ] | `benchmark/docker-compose.yml`, `benchmark/env.lock` | — |
 | T-009 | D1 | Session tool, contribution ledger, check scripts | H | H | [x] | `scripts/session.py` + ledger | this commit |
 | T-010 | D2 | Draft Chapter 1 (five subsections) | Y | Y | [ ] | `docs/report/01-introduction.md` | — |
-| T-011 | D2 | Draft Chapter 2 (four subsections) | H | H | [ ] | `docs/report/02-background.md` | — |
+| T-011 | D2 | Draft Chapter 2 (four subsections) | H | H | [?] | `docs/report/02-background.md` | chapter draft; C-043..C-047; reviewer Y |
 | T-012 | D2 | Draft Chapter 3 (five subsections + Table 1) | H | H | [ ] | `docs/report/03-database-technologies.md` | — |
 | T-013 | D2 | Harness skeleton: datasets, metrics, run IDs, JSONL writer | B | B | [ ] | `benchmark/run.py`, `benchmark/common.py` | — |
 | T-014 | D2 | SIFT1M loader and exact L2 ground truth | B | B | [ ] | `benchmark/datasets.py`, `scripts/make_ground_truth.py` | — |

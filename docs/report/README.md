@@ -28,11 +28,11 @@ incomplete · `review` = complete draft awaiting reviewer · `final` = reviewed 
 | 1.3 | Aim, objectives, research questions | Y | H | `01-introduction.md` | scaffold |
 | 1.4 | Scope and limitations | Y | H | `01-introduction.md` | scaffold |
 | 1.5 | Report organization | Y | H | `01-introduction.md` | scaffold |
-| 2 | Background and related work | H | Y | `02-background.md` | scaffold |
-| 2.1 | Semantic search and vector embeddings | H | Y | `02-background.md` | scaffold |
-| 2.2 | The curse of dimensionality | H | Y | `02-background.md` | scaffold |
-| 2.3 | Similarity metrics | H | Y | `02-background.md` | scaffold |
-| 2.4 | Prior studies, benchmarks, research gap | H | Y | `02-background.md` | scaffold |
+| 2 | Background and related work | H | Y | `02-background.md` | draft |
+| 2.1 | Semantic search and vector embeddings | H | Y | `02-background.md` | draft |
+| 2.2 | The curse of dimensionality | H | Y | `02-background.md` | draft |
+| 2.3 | Similarity metrics | H | Y | `02-background.md` | draft |
+| 2.4 | Prior studies, benchmarks, research gap | H | Y | `02-background.md` | draft |
 | 3 | Overview of database technologies | H | N | `03-database-technologies.md` | scaffold |
 | 3.1 | Relational databases and vector extensions | H | N | `03-database-technologies.md` | scaffold |
 | 3.2 | NoSQL databases and vector search | H | N | `03-database-technologies.md` | scaffold |
