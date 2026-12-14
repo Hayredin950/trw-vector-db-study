@@ -19,6 +19,7 @@ This file answers three questions only: what is **done**, what is **in progress*
 | Algorithm and metric dossiers drafted from primary papers | `docs/research/algorithms.md`, `docs/research/datasets-and-metrics.md` |
 | Benchmark protocol v1 drafted (not yet piloted) | `docs/methods/benchmark-protocol.md` |
 | Report chapter scaffolds created with the 61 components mapped | `docs/report/README.md` |
+| Title, aim, objectives, RQ1–RQ4 and initial scope frozen for the sprint | `DECISIONS.md` D-020; `docs/report/01-introduction.md` §1.3 |
 | CI check and secret scan implemented | `scripts/check_repo.py`, `scripts/scan_secrets.py` |
 
 > The fact sheets and dossiers are **drafts**: every fact carries a citation, but none has been
@@ -31,6 +32,7 @@ This file answers three questions only: what is **done**, what is **in progress*
 | Reference verification | H | 31 sources logged | review entries against the report text on D2 (T-004) |
 | System fact sheets | H | six systems drafted | add the functional comparison rows on D4 |
 | Benchmark protocol | B | v1 drafted | pilot on SIFT10K on D3 |
+| Chapter 1 draft | Y | complete draft, source-mapped; no measured numbers | Hayredin review (T-010 `[?]`) |
 
 ## Blocked
 
