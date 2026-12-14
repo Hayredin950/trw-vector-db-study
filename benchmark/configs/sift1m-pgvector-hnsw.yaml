@@ -12,3 +12,4 @@ params:
   m: 16
   ef_construction: 64
   ef_search: 160
+  maintenance_work_mem: 1GB

@@ -38,6 +38,7 @@ This file answers three questions only: what is **done**, what is **in progress*
 | Benchmark protocol | B | v1 drafted | pilot on SIFT10K on D3 |
 | Chapter 1 draft | Y | complete draft, source-mapped; no measured numbers | Hayredin review (T-010 `[?]`) |
 | Chapter 2 and 3 review | Y / N | drafts merged, `[?]` in the tracker | reviewer notes in the PR threads before D4 |
+| pgvector adapter | Y | code complete; static test PASS; not run against a server | `docker compose up pgvector` + 1K smoke test on a Docker host (T-015 `[?]`) |
 
 ## Blocked
 
