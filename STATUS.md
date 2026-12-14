@@ -11,7 +11,8 @@ This file answers three questions only: what is **done**, what is **in progress*
 | What | Evidence |
 |---|---|
 | GitHub repository created, private, four members with write access | <https://github.com/Hayredin950/trw-vector-db-study> |
-| Root layout, rules, agent checklist, glossary, tracker, session system specified | this commit |
+| Root layout, rules, agent checklist, glossary, tracker, session system, conflict playbook and safe-sync tool | commit `d269335` |
+| CI `check-repo` green on `main`; `main` requires a PR, a green check, 0 approvals, no force-push, no deletion | run 49244950520; branch protection API |
 | Original 21-day plan and 61-component section list archived read-only | `sources/original-brief/` |
 | Core reference set opened and metadata checked (papers + official docs) | `sources/verification-log.md` V-001…V-031 |
 | Technical fact sheets for the candidate systems drafted from official documentation | `docs/research/systems.md` |
@@ -27,8 +28,7 @@ This file answers three questions only: what is **done**, what is **in progress*
 
 | Work | Worker | Where it stopped | Next action |
 |---|---|---|---|
-| Repository foundation | H | first commit prepared | push, verify CI, enable `main` protection |
-| Reference verification | H | 31 sources logged | review entries against the report text on D2 |
+| Reference verification | H | 31 sources logged | review entries against the report text on D2 (T-004) |
 | System fact sheets | H | six systems drafted | add the functional comparison rows on D4 |
 | Benchmark protocol | B | v1 drafted | pilot on SIFT10K on D3 |
 
