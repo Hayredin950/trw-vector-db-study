@@ -22,12 +22,12 @@ incomplete · `review` = complete draft awaiting reviewer · `final` = reviewed 
 
 | Ref | Section | Owner | Reviewer | File | Status |
 |---|---|---|---|---|---|
-| 1 | Introduction | Y | H | `01-introduction.md` | scaffold |
-| 1.1 | Background and motivation | Y | H | `01-introduction.md` | scaffold |
-| 1.2 | Problem statement | Y | H | `01-introduction.md` | scaffold |
-| 1.3 | Aim, objectives, research questions | Y | H | `01-introduction.md` | scaffold |
-| 1.4 | Scope and limitations | Y | H | `01-introduction.md` | scaffold |
-| 1.5 | Report organization | Y | H | `01-introduction.md` | scaffold |
+| 1 | Introduction | Y | H | `01-introduction.md` | review |
+| 1.1 | Background and motivation | Y | H | `01-introduction.md` | review |
+| 1.2 | Problem statement | Y | H | `01-introduction.md` | review |
+| 1.3 | Aim, objectives, research questions | Y | H | `01-introduction.md` | review |
+| 1.4 | Scope and limitations | Y | H | `01-introduction.md` | review |
+| 1.5 | Report organization | Y | H | `01-introduction.md` | review |
 | 2 | Background and related work | H | Y | `02-background.md` | draft |
 | 2.1 | Semantic search and vector embeddings | H | Y | `02-background.md` | draft |
 | 2.2 | The curse of dimensionality | H | Y | `02-background.md` | draft |

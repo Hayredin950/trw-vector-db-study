@@ -19,6 +19,7 @@ This file answers three questions only: what is **done**, what is **in progress*
 | Algorithm and metric dossiers drafted from primary papers | `docs/research/algorithms.md`, `docs/research/datasets-and-metrics.md` |
 | Benchmark protocol v1 drafted (not yet piloted) | `docs/methods/benchmark-protocol.md` |
 | Report chapter scaffolds created with the 61 components mapped | `docs/report/README.md` |
+| Title, aim, objectives, RQ1–RQ4 and initial scope frozen for the sprint | `DECISIONS.md` D-020; `docs/report/01-introduction.md` §1.3 |
 | CI check and secret scan implemented | `scripts/check_repo.py`, `scripts/scan_secrets.py` |
 | Chapter 2 drafted (4 subsections, ~1,580 body words) and merged | `docs/report/02-background.md`; commit `0f7ea9b`; C-043…C-047 |
 | Chapter 3 drafted (5 subsections + Table 1) and merged | `docs/report/03-database-technologies.md`; commit `a9c0794`; C-048…C-050 |
@@ -35,6 +36,7 @@ This file answers three questions only: what is **done**, what is **in progress*
 | Reference verification | H | 35 sources logged, 50 claim rows | finish the V rows on D2, then re-check every citation in the draft chapters (T-042) |
 | System fact sheets | H | six systems drafted; Table 1 merged in Chapter 3 | add the functional comparison rows on D4 (T-026) |
 | Benchmark protocol | B | v1 drafted | pilot on SIFT10K on D3 |
+| Chapter 1 draft | Y | complete draft, source-mapped; no measured numbers | Hayredin review (T-010 `[?]`) |
 | Chapter 2 and 3 review | Y / N | drafts merged, `[?]` in the tracker | reviewer notes in the PR threads before D4 |
 
 ## Blocked

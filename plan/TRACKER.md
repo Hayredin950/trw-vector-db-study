@@ -12,14 +12,14 @@ log. Update the row in the same pull request as the work. Evidence is a path, co
 |---|---|---|---|---|---|---|---|
 | T-001 | D1 | Repository foundation: layout, rules, tracker, sessions, checks | H | H | [x] | root files + `scripts/check_repo.py` | commit d269335; CI `check-repo` green; `main` protected |
 | T-002 | D1 | Confirm rubric: deadline, length, template, citation style, AI policy | Y | Y | [~] | answers to Q-001…Q-004 | `DECISIONS.md` Q rows |
-| T-003 | D1 | Freeze title, aim, RQ1–RQ4 and scope | Y | Y | [~] | §1.3 and scope table | `docs/report/01-introduction.md` |
+| T-003 | D1 | Freeze title, aim, RQ1–RQ4 and scope | Y | Y | [x] | §1.3 and scope table | `DECISIONS.md` D-020; `docs/report/01-introduction.md` §1.3 |
 | T-004 | D1 | Source list v1: papers, official docs, dataset pages | H | H | [x] | 31 sources with IEEE entries | `sources/references.md` |
 | T-005 | D1 | Start the verification log and evidence map | H | H | [x] | V-001…V-031, C-001…C-030 | `sources/verification-log.md` |
 | T-006 | D1 | Data provenance: SIFT1M URL, size, licence, checksum plan | B | B | [~] | `data/README.md` SIFT1M row | `data/README.md` |
 | T-007 | D1 | Data provenance: MS MARCO subset and embedding model licence | H | H | [x] | `data/README.md` MS MARCO row | `data/README.md`; ref [32]; D-019 |
 | T-008 | D1 | Pin the Docker environment and record host facts | B | B | [ ] | `benchmark/docker-compose.yml`, `benchmark/env.lock` | — |
 | T-009 | D1 | Session tool, contribution ledger, check scripts | H | H | [x] | `scripts/session.py` + ledger | this commit |
-| T-010 | D2 | Draft Chapter 1 (five subsections) | Y | Y | [ ] | `docs/report/01-introduction.md` | — |
+| T-010 | D2 | Draft Chapter 1 (five subsections) | Y | Y | [?] | `docs/report/01-introduction.md` | chapter draft; C-007, C-012–C-018, C-020–C-021, C-024–C-025, C-028–C-030, C-032, C-035, C-037, C-039–C-041, C-043–C-044; reviewer H |
 | T-011 | D2 | Draft Chapter 2 (four subsections) | H | H | [?] | `docs/report/02-background.md` | chapter draft; C-043..C-047; reviewer Y |
 | T-012 | D2 | Draft Chapter 3 (five subsections + Table 1) | H | H | [?] | `docs/report/03-database-technologies.md` | Table 1; C-048..C-050; reviewer N |
 | T-013 | D2 | Harness skeleton: datasets, metrics, run IDs, JSONL writer | B | B | [ ] | `benchmark/run.py`, `benchmark/common.py` | — |
