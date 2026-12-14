@@ -31,7 +31,7 @@ This file answers three questions only: what is **done**, what is **in progress*
 
 | Work | Worker | Where it stopped | Next action |
 |---|---|---|---|
-| Reference verification | H | 36 sources logged | review entries against the report text on D2 (T-004) |
+| Reference verification | H | 38 sources logged | review entries against the report text on D2 (T-004) |
 | System fact sheets | H | six systems drafted | add the functional comparison rows on D4 |
 | Benchmark protocol | B | v1 drafted | pilot on SIFT10K on D3 |
 | Figures | N | script ready for Figs 5–7 | generate once `results/processed/main.csv` has real runs (T-041) |
