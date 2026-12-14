@@ -89,17 +89,6 @@ runs and is not in this file.
 
 [38] Milvus, "Scalar Filtering Rules," Milvus documentation, 2026. [Online]. Available: https://milvus.io/docs/boolean.md. [Accessed: 14-Dec-2026].
 
-## Notes on use
-
-- **[E3] rule.** A vendor's own benchmark or "up to N×" statement is cited with the label "vendor
-  claim" and is never presented as an independent measurement. This applies to release notes and
-  product pages, including [19], [23], [25] and [27].
-- **Version pinning.** Product facts are true for the versions named above. An unversioned product
-  page is cited with an access date because the page changes.
-- **No secondary citation.** If a source cites a number we need, we cite the original or we do not
-  use the number. A survey is cited for its synthesis, not as the origin of a primary result.
-- **Access dates** are the date this group opened the page, not the publication date.
-
 [39] PostgreSQL Global Development Group, "Transaction isolation," PostgreSQL 19 documentation, 2026. [Online]. Available: https://www.postgresql.org/docs/19/transaction-iso.html. [Accessed: 14-Dec-2026].
 
 [40] PostgreSQL Global Development Group, "Backup and restore," PostgreSQL 19 documentation, 2026. [Online]. Available: https://www.postgresql.org/docs/19/backup.html. [Accessed: 14-Dec-2026].
@@ -167,3 +156,14 @@ runs and is not in this file.
 [71] MongoDB, "$rankFusion (aggregation)," MongoDB manual, 2026. [Online]. Available: https://www.mongodb.com/docs/manual/reference/operator/aggregation/rankfusion/. [Accessed: 14-Dec-2026].
 
 [72] PostgreSQL Global Development Group, "Data manipulation," PostgreSQL 19 documentation, 2026. [Online]. Available: https://www.postgresql.org/docs/19/dml.html. [Accessed: 14-Dec-2026].
+
+## Notes on use
+
+- **[E3] rule.** A vendor's own benchmark or "up to N×" statement is cited with the label "vendor
+  claim" and is never presented as an independent measurement. This applies to release notes and
+  product pages, including [19], [23], [25] and [27].
+- **Version pinning.** Product facts are true for the versions named above. An unversioned product
+  page is cited with an access date because the page changes.
+- **No secondary citation.** If a source cites a number we need, we cite the original or we do not
+  use the number. A survey is cited for its synthesis, not as the origin of a primary result.
+- **Access dates** are the date this group opened the page, not the publication date.
