@@ -11,3 +11,4 @@ seed: 42
 params:
   lists: 1000
   probes: 8
+  maintenance_work_mem: 1GB
