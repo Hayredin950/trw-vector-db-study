@@ -71,10 +71,10 @@ report, and §2.3 fixes the metric conventions that the benchmark uses.
 
 ## 2.3 Similarity metrics
 
-Three metrics cover the systems in scope. They are defined in Table 1 and are not interchangeable in
+Three metrics cover the systems in scope. They are defined below and are not interchangeable in
 general.
 
-**Table 1. Similarity and distance metrics used in this study.**
+**Metrics used in this study.**
 
 | Metric | Definition | Ranking direction | When the ranking matches cosine |
 |---|---|---|---|
