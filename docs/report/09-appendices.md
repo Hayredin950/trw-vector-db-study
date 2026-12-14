@@ -1,7 +1,7 @@
 # Appendices
 
-> **Status:** scaffold. Owners: B (A, D), N (B), H (C), Y (E, F). Only include what is referenced
-> from the main text. An appendix is evidence, not a dump.
+> **Status:** Appendix C drafted (H); A, B, D, E, F are scaffolds with owners. Only include what is
+> referenced from the main text. An appendix is evidence, not a dump.
 
 ## Appendix A — System configuration and benchmark commands
 
@@ -26,11 +26,101 @@ Owner: Nahom. Reviewer: Bemnet.
 
 ## Appendix C — Schema and query examples
 
-Owner: Hayredin. Reviewer: Nahom.
+Owner: Hayredin. Reviewer: Nahom. Every statement below is the syntax the harness actually sent to the
+pinned version during the runs reported in Chapter 6; anything the harness did not send is labelled
+"syntax example, not benchmarked". The code is in `benchmark/adapters/`.
 
-For each measured system: collection/table definition, index creation, one unfiltered query, one
-filtered query, and one update/delete example. Show the actual syntax for the pinned version. Do not
-invent a query that was not run; label untested examples as "syntax example, not benchmarked".
+### C.1 PostgreSQL 19.0 + pgvector 1.0.0
+
+```sql
+CREATE TABLE trw_items (id bigint PRIMARY KEY, embedding vector(128));
+CREATE INDEX trw_items_idx ON trw_items USING hnsw (embedding vector_l2_ops)
+    WITH (m = 16, ef_construction = 64);
+SET maintenance_work_mem = '1GB';   -- before the index build
+SET hnsw.ef_search = 160;           -- before the first measured query
+SELECT id FROM trw_items ORDER BY embedding <-> '[...]'::vector LIMIT 10;
+```
+
+The table is dropped and recreated for every run, so a run never inherits another run's rows or index
+[18]. A filtered query adds a `WHERE` clause and, in pgvector 1.0.0, relies on the iterative index scan
+that is the default behaviour; the benchmarked queries were unfiltered.
+
+```sql
+-- syntax example, not benchmarked
+SELECT id FROM trw_items WHERE category = 'x' ORDER BY embedding <-> '[...]' LIMIT 10;
+```
+
+### C.2 MongoDB 9.0.9 (local Atlas)
+
+```javascript
+db.items.insertMany([{ _id: 0, embedding: [ /* 128 floats */ ] }, /* … */]);
+db.runCommand({
+  createSearchIndexes: "items",
+  indexes: [{
+    name: "vector_index",
+    type: "vectorSearch",
+    definition: { fields: [{ type: "vector", path: "embedding", numDimensions: 128, similarity: "euclidean" }] }
+  }]
+});
+db.items.aggregate([
+  { $vectorSearch: { index: "vector_index", path: "embedding",
+                     queryVector: [ /* 128 floats */ ], numCandidates: 200, limit: 10 } },
+  { $project: { _id: 1 } }
+]);
+```
+
+The `type: "vectorSearch"` field is required by MongoDB 9.0.9; omitting it is rejected with
+`indexes[0].mappings is required` (D-016). The index is created asynchronously and queried only after
+its status becomes `READY`; the adapter polls `listSearchIndexes` until `queryable` is true. A pre-filter
+is expressed inside the same stage [27]:
+
+```javascript
+// syntax example, not benchmarked
+db.items.aggregate([
+  { $vectorSearch: { index: "vector_index", path: "embedding", queryVector: q,
+                     numCandidates: 200, limit: 10, filter: { category: "x" } } }
+]);
+```
+
+### C.3 Qdrant 1.20.3
+
+```python
+client.recreate_collection(
+    collection_name="trw_items",
+    vectors_config=VectorParams(size=128, distance=Distance.EUCLID),
+    hnsw_config=HnswConfigDiff(m=16, ef_construct=64),
+)
+client.upsert(collection_name="trw_items",
+              points=[{"id": i, "vector": vector.tolist()} for i, vector in enumerate(chunk)],
+              wait=True)
+client.query_points(collection_name="trw_items", query=query.tolist(), limit=10,
+                    search_params=SearchParams(hnsw_ef=160))
+```
+
+Qdrant builds the HNSW graph while points are upserted, so the run's "build" time and its "ingest" time
+are the same number; the report says so rather than presenting a separate build figure [20]. A payload
+filter is a `filter` argument on the same query:
+
+```python
+# syntax example, not benchmarked
+client.query_points(collection_name="trw_items", query=query.tolist(), limit=10,
+                    query_filter=Filter(must=[FieldCondition(key="category",
+                                                             match=MatchValue(value="x"))]))
+```
+
+### C.4 FAISS 1.16.1
+
+```python
+index = faiss.IndexHNSWFlat(128, 16, faiss.METRIC_L2)
+index.hnsw.efConstruction = 64
+index.hnsw.efSearch = 160
+index.add(base)                       # 1,000,000 × 128 float32
+distances, ids = index.search(query.reshape(1, -1), 10)
+```
+
+FAISS has no payload, no filter and no update path beyond removing ids from the index, which is why the
+functional comparison in Table 9 records "no" for metadata filtering and "none" for transactions [22].
+`IndexFlatL2` is used with the same calls, without an index structure, to cross-check the ground truth.
 
 ## Appendix D — Reproducibility package and code map
 
