@@ -20,7 +20,7 @@ log. Update the row in the same pull request as the work. Evidence is a path, co
 | T-008 | D1 | Pin the Docker environment and record host facts | B | B | [ ] | `benchmark/docker-compose.yml`, `benchmark/env.lock` | — |
 | T-009 | D1 | Session tool, contribution ledger, check scripts | H | H | [x] | `scripts/session.py` + ledger | this commit |
 | T-010 | D2 | Draft Chapter 1 (five subsections) | Y | Y | [?] | `docs/report/01-introduction.md` | chapter draft; C-007, C-012–C-018, C-020–C-021, C-024–C-025, C-028–C-030, C-032, C-035, C-037, C-039–C-041, C-043–C-044; reviewer H |
-| T-011 | D2 | Draft Chapter 2 (four subsections) | H | H | [?] | `docs/report/02-background.md` | chapter draft; C-043..C-047; reviewer Y reviewed 2026-12-14: pass with findings, six items in `docs/report/README.md` |
+| T-011 | D2 | Draft Chapter 2 (four subsections) | H | H | [?] | `docs/report/02-background.md` | chapter draft; C-043..C-047; Y reviewed 2026-12-14 (pass with findings); all six applied, awaiting re-check |
 | T-012 | D2 | Draft Chapter 3 (five subsections + Table 1) | H | H | [?] | `docs/report/03-database-technologies.md` | Table 1; C-048..C-050; reviewer N |
 | T-013 | D2 | Harness skeleton: datasets, metrics, run IDs, JSONL writer | B | B | [ ] | `benchmark/run.py`, `benchmark/common.py` | — |
 | T-014 | D2 | SIFT1M loader and exact L2 ground truth | B | B | [ ] | `benchmark/datasets.py`, `scripts/make_ground_truth.py` | — |

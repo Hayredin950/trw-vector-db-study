@@ -93,7 +93,7 @@ A reviewer writes one line per chapter. "Looks fine" is not a sign-off.
 | Chapter | Reviewer | Date | Result | Finding |
 |---|---|---|---|---|
 | 1 | H | | | |
-| 2 | Y | 2026-12-14 | pass with findings | Six items below; the two substantive ones are the §2.2 conditional claim and the unmeasured interactive-rate sentence. |
+| 2 | Y | 2026-12-14 | pass with findings | Six items below; the two substantive ones are the §2.2 conditional claim and the unmeasured interactive-rate sentence. All six applied by H on 2026-12-14; Y re-checks before `final`. |
 | 3 | N | 2026-12-14 | pass with corrections | Corrected two rows. Redis: vector sets are HNSW-based; FLAT, SVS-VAMANA and `FT.HYBRID` belong to Redis Search, now [36]. Milvus: hybrid search and scalar filtering were cited to the index page [24]; they now cite [37] and [38]. Evidence V-036–V-038, C-052–C-055. Other claims match [17]–[35]; Table 1 remains documentation evidence, not measurement. |
 | 4 | H | | | |
 | 5 | Y | | | |
@@ -124,6 +124,13 @@ All 15 cited references resolve; no measured result is claimed; the metric table
    stated sizes, or quoted dataset facts".
 6. **Evidence map.** C-044 does not yet cover the "server-side memory" clause in §2.4; add it to the
    row or drop the clause. C-002 now records §2.2 as a second use site.
+
+**Resolution (H, 2026-12-14).** 1: now "are the two dimensions this study measures". 2: GIST is
+"outside the measured scope". 3: the sentence now follows C-051 ("some high-dimensional workloads
+retain enough contrast for indexing to remain meaningful"). 4: the interactive-rate sentence is
+labelled an expectation and points to Chapter 6. 5: the status note says "definitions, arithmetic
+from stated sizes, or quoted dataset facts". 6: the server-side-memory clause was dropped, so C-044
+needs no extension. The chapter awaits Y's re-check before it moves to `final`.
 
 ## Final submission record
 

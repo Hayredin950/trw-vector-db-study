@@ -41,7 +41,7 @@ This file answers three questions only: what is **done**, what is **in progress*
 | System fact sheets | H | six systems drafted; Table 1 merged in Chapter 3 | add the functional comparison rows on D4 (T-026) |
 | Benchmark protocol | B | v1 drafted | pilot on SIFT10K on D3 |
 | Chapter 1 draft | Y | complete draft, source-mapped; no measured numbers | Hayredin review (T-010 `[?]`) |
-| Chapter 2 and 3 review | Y / N | drafts merged, `[?]` in the tracker; Y's six Chapter 2 findings are in `docs/report/README.md` | H applies the findings on D2/D3 |
+| Chapter 2 and 3 review | Y / N | Y's six Chapter 2 findings are applied; Chapter 3 corrections merged with N's sign-off | Y re-checks Chapter 2, then both chapters can move to `final` |
 | Figures | N | script ready for Figs 5–7 | generate once `results/processed/main.csv` has real runs (T-041) |
 
 ## Blocked

@@ -1,8 +1,9 @@
 # 2. Background and related work
 
-> **Status:** draft for review (T-011). Owner: Hayredin. Reviewer: Yohannes. Every claim is mapped in
-> [`../../sources/evidence-map.md`](../../sources/evidence-map.md); numbers in this chapter are
-> definitions or quoted dataset facts, not measurements.
+> **Status:** draft, reviewer findings applied (T-011). Owner: Hayredin. Reviewer: Yohannes. Every
+> claim is mapped in [`../../sources/evidence-map.md`](../../sources/evidence-map.md); the numbers in
+> this chapter are definitions, arithmetic from stated sizes, or quoted dataset facts — not
+> measurements.
 
 ## 2.1 Semantic search and vector embeddings
 
@@ -31,8 +32,9 @@ application's behaviour [12]. In each case the operation is the same: given a qu
 stored vectors closest to it under a chosen metric.
 
 For this report, **high-dimensional** is used precisely and narrowly: 128 dimensions for SIFT1M and
-384 for the MiniLM text embeddings are measured; 960 (GIST) is discussed only. These are moderate
-dimensions by the standards of the literature, and the report does not describe 384-d data as
+384 for the MiniLM text embeddings are the two dimensions this study measures; 960 (GIST) is outside
+the measured scope. These are moderate dimensions by the standards of the literature, and the report
+does not describe 384-d data as
 "very high" without qualification. The difficulty of nearest-neighbour search depends on the
 distribution of the data and on the number of points as much as on the nominal dimension, as the next
 section explains.
@@ -47,8 +49,8 @@ a space-partitioning index prunes by comparing distances; when nearly every poin
 distant, there is little to prune.
 
 The result is conditional, and the condition matters. Beyer *et al.* identify distributions in which
-the effect does not hold, and correlated or strongly clustered data can retain contrast at high
-dimension [1]. It is therefore incorrect to claim that "all indexes fail" in high dimension. The
+the effect does not hold, so some high-dimensional workloads retain enough contrast for indexing to
+remain meaningful [1]. It is therefore incorrect to claim that "all indexes fail" in high dimension. The
 defensible statement is narrower: for many distributions, increasing dimensionality weakens the
 distance contrast that exact partitioning depends on, and the effect must be checked on the data at
 hand rather than assumed from the dimension alone. This is one reason the present study measures
@@ -58,7 +60,8 @@ Exact search makes the cost concrete. Comparing a query with all `N` base vector
 distance computations over `d` components, so the cost is `Θ(N·d)` per query [3]. At `N = 10^6` and
 `d = 128` that is 1.28 × 10^8 component operations per query before overhead; over 10,000 queries it
 is 1.28 × 10^12. A linear scan is exact and simple, and remains the right choice for small collections
-or strict correctness, but it does not support interactive query rates at this scale on one node.
+or strict correctness. That it cannot deliver interactive query rates at this scale on one node is an
+expectation, not a result of this study; Chapter 6 measures what the systems actually deliver.
 
 Approximate nearest-neighbour (ANN) search accepts a small probability of missing a true neighbour in
 exchange for a large reduction in work. Its quality is measured by **recall@k**: the fraction of the
@@ -115,8 +118,7 @@ evidence. The search covered 1998–2026, because the algorithmic foundations pr
 sweeps each library's parameters, and reports recall as a function of query throughput rather than a
 single latency number, because an operating point without its recall is not comparable [10]. Its scope
 is index implementations: it does not model persistence, filtering semantics, transactions or the
-operational surface of a database, and it does not account for server-side memory. Those omissions are
-precisely where database products differ.
+operational surface of a database. Those omissions are precisely where database products differ.
 
 **VectorDBBench** extends benchmarking to vector database systems and is a useful design reference for
 workload generation and metric collection [30]. Its published numbers are not reused here: they were
