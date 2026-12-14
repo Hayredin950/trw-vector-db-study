@@ -18,10 +18,10 @@ baseline, not as a database.
 | Licence | PostgreSQL licence; pgvector open source [18] | Atlas is a managed service; Community server uses the SSPL — check terms before redistribution | tri-licensed RSALv2 / SSPLv1 / AGPLv3 since Redis 8 [25] | Apache-2.0 [19] | Apache-2.0 [23] | MIT [21] |
 | Data model | rows, columns, `vector` type | documents, BSON | keys / vector sets | collections, points + payload | collections, entities + fields | in-memory index objects |
 | Query interface | SQL | aggregation `$vectorSearch` [27] | commands / client API [26] | REST/gRPC/client [20] | SDK/REST [24] | Python/C++ API [22] |
-| Exact search | sequential scan / IVFFlat with probes = lists | ENN mode [27] | FLAT [26] | exact via full scan setting | FLAT [24] | `IndexFlat` [22] |
-| ANN indexes | HNSW, IVFFlat [18] | proprietary vector index, ANN [27] | FLAT, HNSW, SVS-VAMANA [26] | HNSW (+ quantization) [20] | FLAT, IVF, HNSW, ScaNN, DiskANN [24] | Flat, IVF, PQ, HNSW, GPU variants [22] |
-| Metadata filtering | SQL `WHERE`, iterative scans [18] | pre-filter [27] | filter expressions [26] | payload filter [20] | scalar filtering [24] | none (application-side) |
-| Hybrid / sparse | via SQL + extensions | Atlas Search integration | hybrid search [26] | sparse vectors + RRF/DBSF [20] | sparse vectors, hybrid search | none built in |
+| Exact search | sequential scan / IVFFlat with probes = lists | ENN mode [27] | Redis Search: FLAT [36] | exact via full scan setting | FLAT [24] | `IndexFlat` [22] |
+| ANN indexes | HNSW, IVFFlat [18] | proprietary vector index, ANN [27] | vector sets: HNSW; Redis Search: FLAT, HNSW, SVS-VAMANA [26], [36] | HNSW (+ quantization) [20] | FLAT, IVF, HNSW, ScaNN, DiskANN [24] | Flat, IVF, PQ, HNSW, GPU variants [22] |
+| Metadata filtering | SQL `WHERE`, iterative scans [18] | pre-filter [27] | vector-set attributes; Redis Search filters [26], [36] | payload filter [20] | scalar filtering [24] | none (application-side) |
+| Hybrid / sparse | via SQL + extensions | Atlas Search integration | Redis Search `FT.HYBRID` [36] | sparse vectors + RRF/DBSF [20] | sparse vectors, hybrid search | none built in |
 | Transactions | full ACID | document-level atomicity; not the focus | limited | no general ACID transactions | no general ACID transactions | none |
 | Persistence | yes | yes | yes (AOF/RDB) | yes | yes | caller's responsibility |
 | Scaling | vertical + read replicas | replica sets / sharding | cluster | distributed mode [20] | standalone + distributed [24] | single process / shards by caller |
@@ -85,26 +85,41 @@ before publishing a cost comparison.
 report it as a separate, network-inclusive series and never put it on the same latency axis as local
 systems. Use the same filter fields and selectivity as the other systems.
 
-## 4. Redis vector sets
+## 4. Redis vector search
 
-**Position.** An in-memory key-value store with a vector type and vector search [26]. It represents
-the low-latency, operational-cache end of the NoSQL space.
+**Position.** An in-memory key-value store with two vector-search surfaces. It represents the
+low-latency, operational-cache end of the NoSQL space. The two surfaces must not be conflated: they
+have different data models, index families and query commands.
 
-**Documented capabilities (8.12.2).**
+**Documented capabilities (Redis Open Source 8.12.2).**
 
-- Vector sets with FLAT, HNSW and SVS-VAMANA indexes [26].
-- K-nearest-neighbour and range queries, metadata filtering and hybrid search [26].
-- HNSW scalar quantization (SQ8) added in 8.12 [25].
-- Persistence through the normal Redis mechanisms; clustering is available, but vector-set
-  distribution details must be checked for the exact version.
+*Vector sets.* The vector-set data type stores vectors under string keys and answers `VSIM` queries
+over an HNSW graph [26]. Commands include `VADD`, `VREM`, `VEMB`, `VCARD` and `VSIM` (introduced in
+8.0); filtered search applies JSON-attribute predicates to the candidates [26]. Each element uses
+one of three quantization modes: `Q8` (the default, 4× smaller than FP32), `BIN` (32× smaller) or
+`NOQUANT` (full precision) [26]. Vector sets do not expose the FLAT or SVS-VAMANA index types, and
+sharding is manual: the client partitions keys across instances and merges `VSIM` results [26].
+
+*Redis Search.* The query engine indexes hashes or JSON documents and creates a secondary index
+whose vector field can use FLAT, HNSW or SVS-VAMANA [36]. SVS-VAMANA support was added in 8.2, and
+HNSW fields gained opt-in SQ8 compression in 8.12 [25], [36]. Redis Search provides KNN and vector
+range queries, metadata filters, and `FT.HYBRID` for combining full-text and vector retrieval [36].
+
+Persistence uses the normal Redis mechanisms (RDB/AOF). Both surfaces run in the same server, but
+their operational characteristics differ: vector sets are a single key per set, whereas Redis Search
+maintains an index over many documents.
 
 **Strengths.** Very low latency when the working set fits in RAM; simple operations; useful when the
-application already uses Redis. **Limits.** Memory cost; durability and consistency are not the same
-as a relational DBMS; the vector feature set is younger than the native vector databases.
+application already uses Redis; Redis Search offers a richer index choice and hybrid retrieval.
+**Limits.** Memory cost; durability and consistency are not the same as a relational DBMS; the
+vector-set data type is younger and narrower than Redis Search, which is in turn younger than the
+native vector databases; vector-set sharding is client-side.
 
 **Benchmark implications.** This is an optional, documented system (D-009). If measured, pin 8.12.2
-and record whether SQ8 is on. Do not compare an in-memory system's latency with a disk-backed one
-without stating the memory footprint.
+and state which surface is used: a vector-set run (`VSIM`) and a Redis Search run (`FT.SEARCH` over
+a FLAT or HNSW index) are different experiments and must not share one results row. Record the
+quantization mode and, for Redis Search, whether SQ8 is on. Do not compare an in-memory system's
+latency with a disk-backed one without stating the memory footprint.
 
 ## 5. Qdrant
 
@@ -138,7 +153,8 @@ figure as a vendor claim, never as our result.
 - FLAT, IVF, HNSW, ScaNN and DiskANN index types [24].
 - Standalone and distributed deployments; object storage and message queue in the distributed
   architecture [8], [24].
-- Scalar filtering and hybrid search in the current documentation [24].
+- Scalar filtering with predicate expressions [38].
+- Multi-vector hybrid search that fuses ANN searches over several vector fields [37].
 
 **Strengths.** Broad index coverage; designed for large scale; strong separation of storage and
 compute. **Limits.** The most operationally heavy option in this set; standalone Docker is feasible

@@ -63,10 +63,23 @@ lost to a host restart. State it, do not hide it.
 
 `scripts/process_results.py` reads `raw/` and writes `processed/`:
 
-- `runs.csv` — one row per run with summary statistics;
-- `main.csv` — system × index × `k` aggregates with bootstrap intervals;
-- `scaling.csv`, `filters.csv` — secondary tables;
-- `manifest.json` — input hashes, script version, timestamp.
+- `runs.csv` — one row per run with summary statistics and, for a bad run, the reason;
+- `main.csv` — system × index × `k` × params aggregates with bootstrap intervals;
+- `scaling.csv` — dataset-size and concurrency aggregates (RQ2);
+- `filters.csv` — filter-selectivity aggregates (RQ2);
+- `iso-recall.csv` — p50/p95 interpolated at recall 0.90 and 0.95, with the bracketing params;
+- `manifest.json` — input hashes, script version, method, seed and timestamp.
+
+The bootstrap resamples **queries within a group** (2,000 resamples, seed in the manifest); the
+interval describes uncertainty over the query sample. Run-to-run spread is reported separately as
+`recall_min`/`recall_max`. Iso-recall is linear interpolation between adjacent configurations that
+bracket the target; a group that never reaches the target is reported as `not_reached`, not filled
+in.
+
+The raw header schema from `benchmark/common.py` has no `concurrency` or `filter` key yet. The
+processor reads them when present and leaves the axis empty otherwise, printing a note; it never
+guesses a value. Until the harness writes them, `scaling.csv` has one concurrency column value and
+`filters.csv` stays empty.
 
 Processed files are regenerable. If a processed file disagrees with the raw file, the raw file wins.
 

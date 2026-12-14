@@ -48,12 +48,16 @@ other systems defensible [28]. MongoDB publishes the Server Side Public License 
 server, whose service clause is the reason its deployment terms are read separately from the other
 systems [34].
 
-**Redis** is an in-memory key-value store. Redis Open Source 8.12.2 provides vector sets with FLAT,
-HNSW and SVS-VAMANA indexes, K-nearest-neighbour and range queries, metadata filters and hybrid search
-[25], [26]. Version 8.12 added HNSW scalar quantization (SQ8) [25]. The licence position is precise and
-worth stating: Redis Open Source 8 and later is tri-licensed under RSALv2, SSPLv1 or AGPLv3, while
-versions 7.2 and earlier were BSD-3-Clause [35]. A deployment that relies on the AGPLv3 option and one
-that relies on RSALv2 have the same query behaviour but different obligations.
+**Redis** is an in-memory key-value store with two vector-search surfaces that must not be
+conflated. The vector-set data type answers `VSIM` queries over an HNSW graph, supports JSON-attribute
+filters and offers Q8, BIN or no quantization [26]; it has been available since Redis 8.0. Redis
+Search, the query engine in Redis Open Source, indexes hashes or JSON documents and supports FLAT,
+HNSW and SVS-VAMANA vector indexes, KNN and range queries, metadata filters and `FT.HYBRID` fusion
+[36]. SVS-VAMANA was added in 8.2 and opt-in SQ8 compression for HNSW fields in 8.12 [25], [36]. The
+licence position is precise and worth stating: Redis Open Source 8 and later is tri-licensed under
+RSALv2, SSPLv1 or AGPLv3, while versions 7.2 and earlier were BSD-3-Clause [35]. A deployment that
+relies on the AGPLv3 option and one that relies on RSALv2 have the same query behaviour but different
+obligations.
 
 **Strengths.** One operational store for documents or keys plus vectors; low latency when the working
 set fits in memory; a query model the application may already use. **Limits.** Consistency and
@@ -69,8 +73,8 @@ representations, indexes with HNSW and offers scalar, product and binary quantiz
 payload, and fuses hybrid results with reciprocal rank fusion (RRF) or distribution-based score fusion
 (DBSF) [19], [20]. Its documented 97 % memory reduction with quantization is a vendor claim (E3) and is
 not used as a result in this report [20]. Milvus 3.0.7 supports FLAT, IVF, HNSW, ScaNN and DiskANN
-indexes, scalar filtering and hybrid search, and can run standalone or distributed [23], [24]. Both are
-Apache-2.0.
+indexes, scalar filtering and hybrid search, and can run standalone or distributed [23], [24], [37],
+[38]. Both are Apache-2.0.
 
 **FAISS is not a database.** It is an in-process library for similarity search and clustering: it
 provides index objects and search routines, not a server, persistence layer, metadata filtering or
@@ -120,9 +124,9 @@ Milvus 3.0.7 and FAISS 1.16.1.
 | Data model | rows, `vector` column | documents (BSON) | keys / vector sets | points + payload | collections + entities | in-memory indexes |
 | Query interface | SQL | aggregation stage | commands / client | REST, gRPC, client | SDK / REST | Python, C++ |
 | Vector representations | dense, half, bit, sparse | dense, fixed dimension | dense | dense, sparse, multi-vector | dense, sparse | dense |
-| Index families | HNSW, IVFFlat | vector index (ANN) | FLAT, HNSW, SVS-VAMANA | HNSW + quantization | FLAT, IVF, HNSW, ScaNN, DiskANN | Flat, IVF, PQ, HNSW, GPU |
-| Metadata filtering | SQL `WHERE`, iterative scan | pre-filter | filter expressions | payload filter | scalar filter | no (application-side) |
-| Hybrid retrieval | partial: sparse type; fusion application-side | partial: lexical search is a separate feature | yes: hybrid search | yes: RRF, DBSF | yes: hybrid search | no |
+| Index families | HNSW, IVFFlat | vector index (ANN) | vector sets: HNSW; Redis Search: FLAT, HNSW, SVS-VAMANA | HNSW + quantization | FLAT, IVF, HNSW, ScaNN, DiskANN | Flat, IVF, PQ, HNSW, GPU |
+| Metadata filtering | SQL `WHERE`, iterative scan | pre-filter | vector-set attributes; Redis Search filters | payload filter | scalar filter | no (application-side) |
+| Hybrid retrieval | partial: sparse type; fusion application-side | partial: lexical search is a separate feature | yes: `FT.HYBRID` (Redis Search) | yes: RRF, DBSF | yes: hybrid search | no |
 | Transactions | full SQL transactions | partial: document-level | partial: command-level | no general transactions | no general transactions | none |
 | Persistence | yes | yes | yes (AOF/RDB) | yes | yes | caller's responsibility |
 | Scaling | vertical, read replicas | replica sets, sharding | cluster | distributed mode | standalone, distributed | single process, caller shards |
@@ -130,9 +134,11 @@ Milvus 3.0.7 and FAISS 1.16.1.
 
 **Table notes.** PostgreSQL and pgvector capabilities and the PostgreSQL Licence [17], [18], [33];
 MongoDB stages, dimension limit, in-memory index, local deployment and SSPL [27], [28], [34]; Redis
-index types, filtering, hybrid search, SQ8 and tri-licence [25], [26], [35]; Qdrant representations,
+vector-set graph, quantization and filters [26], Redis Search index types, filters and `FT.HYBRID`
+[36], SQ8 and tri-licence [25], [35]; Qdrant representations,
 indexing, filtering, fusion and licence [19], [20]; Milvus index types, deployment and licence [23],
-[24]; FAISS index families, absence of database features and MIT licence [5], [6], [21], [22].
+[24], hybrid fusion [37] and scalar filters [38]; FAISS index families, absence of database features
+and MIT licence [5], [6], [21], [22].
 Transaction and scaling cells describe documented architecture; where a product does not document a
 property, the cell says `partial` or `no` rather than implying a measured absence of the capability.
 No latency, throughput or memory figure appears in this table.

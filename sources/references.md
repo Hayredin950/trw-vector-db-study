@@ -83,6 +83,12 @@ runs and is not in this file.
 
 [35] Redis, "Licenses," 2026. [Online]. Available: https://redis.io/legal/licenses/. [Accessed: 14-Dec-2026].
 
+[36] Redis, "Vector search concepts," Redis documentation, 2026. [Online]. Available: https://redis.io/docs/latest/develop/ai/search-and-query/vectors/. [Accessed: 14-Dec-2026].
+
+[37] Milvus, "Multi-Vector Hybrid Search," Milvus documentation, 2026. [Online]. Available: https://milvus.io/docs/multi-vector-search.md. [Accessed: 14-Dec-2026].
+
+[38] Milvus, "Scalar Filtering Rules," Milvus documentation, 2026. [Online]. Available: https://milvus.io/docs/boolean.md. [Accessed: 14-Dec-2026].
+
 ## Notes on use
 
 - **[E3] rule.** A vendor's own benchmark or "up to N×" statement is cited with the label "vendor

@@ -36,7 +36,7 @@ log. Update the row in the same pull request as the work. Evidence is a path, co
 | T-024 | D4 | Pilot analysis: recall, latency, failures | N | N | [ ] | pilot tables | `results/processed/pilot.csv` |
 | T-025 | D4 | Freeze the parameter grid and tuning budget | B | B | [ ] | `benchmark/configs/grid.yaml` | — |
 | T-026 | D4 | Functional comparison matrix v1 | H | H | [ ] | Table 9 rows | `docs/report/06-results.md` |
-| T-027 | D4 | Redis 8 / Milvus documented sections (measure only if free) | N | N | [ ] | system sections | `docs/research/systems.md` |
+| T-027 | D4 | Redis 8 / Milvus documented sections (measure only if free) | N | N | [x] | system sections | `docs/research/systems.md` §4, §6; `docs/report/03-database-technologies.md` §3.2, §3.3, Table 1; [36]–[38]; V-036–V-038; C-052–C-055 |
 | T-028 | D4 | Freeze scope; record any substitution | Y | Y | [ ] | D-017 | `DECISIONS.md` |
 | T-029 | D5 | Core SIFT1M runs: pgvector, three repetitions | Y | Y | [ ] | six run IDs | `results/raw/` |
 | T-030 | D5 | Core SIFT1M runs: Qdrant, three repetitions | B | B | [ ] | six run IDs | `results/raw/` |
@@ -44,13 +44,13 @@ log. Update the row in the same pull request as the work. Evidence is a path, co
 | T-032 | D5 | Core SIFT1M runs: MongoDB, if go | H | H | [ ] | six run IDs | `results/raw/` |
 | T-033 | D5 | MS MARCO 50K embedding and exact ground truth | H | H | [ ] | 384-d vectors + GT | `data/README.md` |
 | T-034 | D5 | MS MARCO core runs, if ready | N | N | [ ] | run IDs or exclusion note | `results/raw/` |
-| T-035 | D5 | Results processing pipeline: percentiles, recall, iso-recall | N | N | [ ] | `scripts/process_results.py` | — |
+| T-035 | D5 | Results processing pipeline: percentiles, recall, iso-recall | N | N | [x] | `scripts/process_results.py` v2 (pure Python) | synthetic 14-run fixture outside the repo: valid/incomplete/failed/legacy headers, iso-recall and CIs checked; no real `results/raw/` yet |
 | T-036 | D5 | Raw-results audit: no missing config or log | B | B | [ ] | `results/README.md` audit table | — |
 | T-037 | D6 | Draft Chapter 6 with measured results | N | N | [ ] | `docs/report/06-results.md` | — |
 | T-038 | D6 | Draft Chapter 7 (four subsections) | N | N | [ ] | `docs/report/07-discussion.md` | — |
 | T-039 | D6 | Draft Chapter 8 (three subsections) | Y | Y | [ ] | `docs/report/08-conclusion.md` | — |
 | T-040 | D6 | Abstract, keywords, title page, abbreviations | Y | Y | [ ] | `docs/report/00-front-matter.md` | — |
-| T-041 | D6 | Generate Figures 1–8 from processed data | N | N | [ ] | `figures/` + `scripts/make_figures.py` | — |
+| T-041 | D6 | Generate Figures 1–8 from processed data | N | N | [~] | `figures/` + `scripts/make_figures.py` | script ready for Figs 5, 5b, 6, 7; blocked until `results/processed/main.csv` has real runs. Figs 1–4, 8 are chapter diagrams |
 | T-042 | D6 | Reference check: every citation resolves, every source cited | H | H | [ ] | V rows complete | `sources/verification-log.md` |
 | T-043 | D6 | Appendices A–D (config, results, queries, code map) | B | B | [ ] | `docs/report/09-appendices.md` | — |
 | T-044 | D6 | Appendix E: contribution table and AI-use statement | Y | Y | [ ] | `docs/report/09-appendices.md` §E | — |

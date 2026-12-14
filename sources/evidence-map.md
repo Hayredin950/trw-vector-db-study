@@ -50,7 +50,7 @@ row supports, add a row or narrow the sentence.
 | C-030 | Milvus v3.0.7 was released on 30 November 2026 under the Apache-2.0 licence. | [23] | E2 | §3.3 |
 | C-031 | Milvus supports FLAT, IVF, HNSW, ScaNN and DiskANN index types and offers standalone and distributed deployments. | [24] | E2 | §4.5 |
 | C-032 | Redis 8.12.2 was released on 8 December 2026. | [25] | E2 | §3.2 |
-| C-033 | Redis vector sets support FLAT, HNSW and SVS-VAMANA indexes, KNN and range queries, filtering and hybrid search. | [26] | E2 | §3.2, §4.5 |
+| C-033 | Redis vector sets answer KNN queries over an HNSW graph, support JSON-attribute filters and offer Q8, BIN or no quantization. | [26] | E2 | §3.2, §4.5 |
 | C-034 | Redis added HNSW scalar quantization (SQ8) in version 8.12. | [25] | E2 | §4.5 |
 | C-035 | MongoDB Vector Search exposes `$vectorSearch` with approximate (ANN) and exact (ENN) modes, pre-filtering on metadata, and a maximum of 8192 dimensions. | [27] | E2 | §3.2, §4.7 |
 | C-036 | MongoDB's vector index is held in memory, so index size is bounded by available RAM. | [27] | E2 | §6.3 |
@@ -69,6 +69,10 @@ row supports, add a row or narrow the sentence.
 | C-049 | MongoDB publishes the Server Side Public License, whose section 13 governs offering the program as a service. | [34] | E2 | §3.2, Table 1 |
 | C-050 | Redis Open Source 8 and later is tri-licensed under RSALv2, SSPLv1 or AGPLv3; versions 7.2 and earlier were BSD-3-Clause. | [35] | E2 | §3.2, Table 1 |
 | C-051 | The distance-concentration effect does not hold for every high-dimensional workload; some workloads retain enough contrast for indexing to remain meaningful. | [1] | E1 | §2.2 |
+| C-052 | Redis Search, the query engine in Redis Open Source, supports FLAT, HNSW and SVS-VAMANA vector indexes (SVS since 8.2), KNN and range queries, metadata filters and `FT.HYBRID` fusion. | [36] | E2 | §3.2, Table 1 |
+| C-053 | Redis vector sets and Redis Search are separate vector-search surfaces: the vector-set data type is HNSW-based, while Redis Search creates secondary indexes over hashes or JSON documents. | [26], [36] | E2 | §3.2, Table 1 |
+| C-054 | Milvus performs multi-vector hybrid search by running ANN searches on several vector fields and fusing the results with a reranking strategy. | [37] | E2 | §3.3, §4.7 |
+| C-055 | Milvus filters scalar fields with boolean predicate expressions using comparison, logical, term, JSON and array operators. | [38] | E2 | §3.3, Table 1 |
 
 ## Claims that must wait for our own measurement (E4)
 

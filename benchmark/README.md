@@ -83,7 +83,8 @@ One JSONL file per repetition in `results/raw/`:
 - **footer** — recall mean, p50/p95/p99, QPS, build/ingest time, index size, peak client RSS.
 
 Raw files are immutable. A failed run stays visible with `status: invalid`; it is never deleted.
-`scripts/process_results.py` writes `results/processed/runs.csv`, `main.csv` and `manifest.json`.
+`scripts/process_results.py` writes `results/processed/runs.csv`, `main.csv`, `scaling.csv`,
+`filters.csv`, `iso-recall.csv` and `manifest.json`.
 
 ## What the numbers mean
 

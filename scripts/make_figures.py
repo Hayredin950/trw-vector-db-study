@@ -1,8 +1,20 @@
 #!/usr/bin/env python3
-"""Generate figures from processed results. No screenshots, no hand-edited plots.
+"""Generate the data figures from processed results.
 
-If results/processed/main.csv is empty, this prints a message and exits 0: a
-figure without data is worse than no figure.
+Only Figures 5-7 are data figures. Figures 1-4 (pipeline, landscape, index
+concepts, workflow) and Figure 8 (decision tree) are conceptual diagrams and
+are not plotted from ``results/processed``; they belong to the chapters that
+define them. This script never invents a point: a figure whose input table is
+missing or empty is skipped with a message, and the script still exits 0.
+
+Sources (see ``figures/README.md``):
+
+- ``main.csv``       Fig. 5  recall@k vs p95 latency, plus the optional 5b;
+- ``scaling.csv``    Fig. 6  QPS and p95 vs concurrency;
+- ``main.csv``       Fig. 7  index size, peak RSS and build time.
+
+If ``main.csv`` is empty, no figure is produced. A figure without data is worse
+than no figure.
 """
 
 from __future__ import annotations
@@ -10,9 +22,12 @@ from __future__ import annotations
 import argparse
 import csv
 import sys
+from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+TARGET_RECALLS = (0.90, 0.95)
+MARKERS = ["o", "s", "^", "D", "v", "P", "X", "*"]
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
@@ -22,9 +37,9 @@ def read_csv(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(handle))
 
 
-def number(value: str) -> float | None:
+def number(value: str | None) -> float | None:
     try:
-        return float(value)
+        return float(value)  # type: ignore[arg-type]
     except (TypeError, ValueError):
         return None
 
@@ -51,16 +66,36 @@ def setup_matplotlib():
     return plt
 
 
-def fig_recall_latency(rows: list[dict[str, str]], out: Path, plt) -> None:
+def series_key(row: dict[str, str]) -> str:
+    return f"{row.get('system', '?')} {row.get('index', '?')} k={row.get('k', '?')}"
+
+
+def fig_recall_latency(rows: list[dict[str, str]], out: Path, plt) -> bool:
+    """Fig. 5: recall@k against p95 latency, with the iso-recall targets."""
+    points = [
+        (number(row.get("latency_p95_ms")), number(row.get("recall_mean")), series_key(row))
+        for row in rows
+    ]
+    points = [point for point in points if point[0] is not None and point[1] is not None]
+    if not points:
+        return False
+
     fig, ax = plt.subplots(figsize=(6, 4))
-    markers = ["o", "s", "^", "D", "v", "P"]
-    for index, row in enumerate(rows):
-        recall = number(row.get("recall_mean", ""))
-        p95 = number(row.get("latency_p95_ms", ""))
-        if recall is None or p95 is None:
-            continue
-        label = f"{row['system']} {row['index']} k={row['k']}"
-        ax.scatter(p95, recall, marker=markers[index % len(markers)], label=label)
+    seen: dict[str, int] = {}
+    for p95, recall, label in points:
+        index = seen.setdefault(label, len(seen))
+        ax.scatter(p95, recall, marker=MARKERS[index % len(MARKERS)], label=label)
+    for target in TARGET_RECALLS:
+        ax.axhline(target, linestyle="--", linewidth=0.7, color="grey", alpha=0.7)
+        ax.annotate(
+            f"recall {target:.2f}",
+            xy=(ax.get_xlim()[1], target),
+            xytext=(-2, 3),
+            textcoords="offset points",
+            ha="right",
+            fontsize=7,
+            color="grey",
+        )
     ax.set_xlabel("p95 query latency (ms)")
     ax.set_ylabel("Recall@k")
     ax.set_ylim(0, 1.02)
@@ -69,22 +104,109 @@ def fig_recall_latency(rows: list[dict[str, str]], out: Path, plt) -> None:
         ax.legend(loc="lower right", frameon=False)
     fig.savefig(out / "fig-05-recall-latency.pdf")
     plt.close(fig)
+    return True
 
 
-def fig_resources(rows: list[dict[str, str]], out: Path, plt) -> None:
-    usable = [r for r in rows if number(r.get("index_size_bytes", "")) is not None]
-    if not usable:
-        return
-    labels = [f"{r['system']}\n{r['index']}" for r in usable]
-    sizes = [float(r["index_size_bytes"]) / (1024 ** 3) for r in usable]
-    fig, ax = plt.subplots(figsize=(6, 3.6))
-    ax.bar(range(len(labels)), sizes)
-    ax.set_xticks(range(len(labels)))
-    ax.set_xticklabels(labels, rotation=20, ha="right")
-    ax.set_ylabel("Index size (GiB)")
-    ax.grid(True, axis="y", alpha=0.3)
+def fig_recall_qps(rows: list[dict[str, str]], out: Path, plt) -> bool:
+    """Optional Fig. 5b: recall@k against achieved QPS."""
+    points = [
+        (number(row.get("qps_mean")), number(row.get("recall_mean")), series_key(row))
+        for row in rows
+    ]
+    points = [point for point in points if point[0] is not None and point[0] > 0 and point[1] is not None]
+    if not points:
+        return False
+
+    fig, ax = plt.subplots(figsize=(6, 4))
+    seen: dict[str, int] = {}
+    for qps, recall, label in points:
+        index = seen.setdefault(label, len(seen))
+        ax.scatter(qps, recall, marker=MARKERS[index % len(MARKERS)], label=label)
+    for target in TARGET_RECALLS:
+        ax.axhline(target, linestyle="--", linewidth=0.7, color="grey", alpha=0.7)
+    ax.set_xlabel("Throughput (queries/s)")
+    ax.set_ylabel("Recall@k")
+    ax.set_xscale("log")
+    ax.set_ylim(0, 1.02)
+    ax.grid(True, alpha=0.3)
+    if ax.get_legend_handles_labels()[0]:
+        ax.legend(loc="lower left", frameon=False)
+    fig.savefig(out / "fig-05b-recall-qps.pdf")
+    plt.close(fig)
+    return True
+
+
+def fig_concurrency(rows: list[dict[str, str]], out: Path, plt) -> bool:
+    """Fig. 6: QPS and p95 against client concurrency, one line per system."""
+    usable = [row for row in rows if number(row.get("concurrency")) is not None]
+    workers = sorted({number(row["concurrency"]) for row in usable})
+    if len(workers) < 2:
+        # One concurrency point is a dot, not a trend. Do not draw a line over it.
+        return False
+
+    series: dict[str, list[dict[str, str]]] = defaultdict(list)
+    for row in usable:
+        series[series_key(row)].append(row)
+
+    fig, (top, bottom) = plt.subplots(2, 1, figsize=(6, 5.4), sharex=True)
+    for index, (label, items) in enumerate(sorted(series.items())):
+        items = sorted(items, key=lambda row: number(row["concurrency"]) or 0)
+        xs = [number(row["concurrency"]) for row in items]
+        qps = [number(row.get("qps_mean")) for row in items]
+        p95 = [number(row.get("latency_p95_ms")) for row in items]
+        marker = MARKERS[index % len(MARKERS)]
+        if all(value is not None for value in qps):
+            top.plot(xs, qps, marker=marker, label=label)
+        if all(value is not None for value in p95):
+            bottom.plot(xs, p95, marker=marker, label=label)
+
+    top.set_ylabel("Throughput (queries/s)")
+    bottom.set_ylabel("p95 query latency (ms)")
+    bottom.set_xlabel("Client concurrency (workers)")
+    bottom.set_xticks(workers)
+    bottom.set_xscale("log", base=2)
+    top.grid(True, alpha=0.3)
+    bottom.grid(True, alpha=0.3)
+    if top.get_legend_handles_labels()[0]:
+        top.legend(frameon=False)
+    fig.savefig(out / "fig-06-concurrency.pdf")
+    plt.close(fig)
+    return True
+
+
+def fig_resources(rows: list[dict[str, str]], out: Path, plt) -> bool:
+    """Fig. 7: index size, peak RSS and build time, one panel per metric."""
+    panels = [
+        ("index_size_bytes", "Index size (GiB)", 1024 ** 3),
+        ("peak_rss_bytes", "Peak client RSS (GiB)", 1024 ** 3),
+        ("index_build_s", "Index build time (s)", 1.0),
+    ]
+    drawn = 0
+    fig, axes = plt.subplots(1, 3, figsize=(9, 3.6))
+    for axis, (field, label, divisor) in zip(axes, panels):
+        items = [(row, number(row.get(field))) for row in rows]
+        items = [(row, value) for row, value in items if value is not None]
+        if not items:
+            axis.set_visible(False)
+            continue
+        positions = range(len(items))
+        axis.bar(positions, [value / divisor for _, value in items])  # type: ignore[operator]
+        axis.set_ylabel(label)
+        axis.set_xticks(list(positions))
+        axis.set_xticklabels(
+            [f"{row['system']}\n{row['index']}" for row, _ in items],
+            rotation=30,
+            ha="right",
+            fontsize=7,
+        )
+        axis.grid(True, axis="y", alpha=0.3)
+        drawn += 1
+    if not drawn:
+        plt.close(fig)
+        return False
     fig.savefig(out / "fig-07-resources.pdf")
     plt.close(fig)
+    return True
 
 
 def main() -> int:
@@ -92,18 +214,33 @@ def main() -> int:
     parser.add_argument("--input", default=str(ROOT / "results/processed"))
     parser.add_argument("--output", default=str(ROOT / "figures"))
     args = parser.parse_args()
-    rows = read_csv(Path(args.input) / "main.csv")
+
+    source = Path(args.input)
+    main_rows = read_csv(source / "main.csv")
+    scaling_rows = read_csv(source / "scaling.csv")
     out = Path(args.output)
     out.mkdir(parents=True, exist_ok=True)
-    if not rows:
+    if not main_rows:
         print("No processed results yet; no figures generated. This is expected before Day 5.")
         return 0
+
     plt = setup_matplotlib()
     if plt is None:
         return 1
-    fig_recall_latency(rows, out, plt)
-    fig_resources(rows, out, plt)
-    print(f"Generated figures in {out} from {len(rows)} processed rows.")
+
+    made = []
+    if fig_recall_latency(main_rows, out, plt):
+        made.append("Fig. 5")
+    if fig_recall_qps(main_rows, out, plt):
+        made.append("Fig. 5b")
+    if fig_concurrency(scaling_rows, out, plt):
+        made.append("Fig. 6")
+    if fig_resources(main_rows, out, plt):
+        made.append("Fig. 7")
+    if not made:
+        print("Processed results exist but no figure had usable columns; nothing written.")
+        return 0
+    print(f"Generated {', '.join(made)} in {out} from {len(main_rows)} processed rows.")
     return 0
 
 

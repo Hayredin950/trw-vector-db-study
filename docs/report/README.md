@@ -94,7 +94,7 @@ A reviewer writes one line per chapter. "Looks fine" is not a sign-off.
 |---|---|---|---|---|
 | 1 | H | | | |
 | 2 | Y | 2026-12-14 | pass with findings | Six items below; the two substantive ones are the §2.2 conditional claim and the unmeasured interactive-rate sentence. |
-| 3 | N | | | |
+| 3 | N | 2026-12-14 | pass with corrections | Corrected two rows. Redis: vector sets are HNSW-based; FLAT, SVS-VAMANA and `FT.HYBRID` belong to Redis Search, now [36]. Milvus: hybrid search and scalar filtering were cited to the index page [24]; they now cite [37] and [38]. Evidence V-036–V-038, C-052–C-055. Other claims match [17]–[35]; Table 1 remains documentation evidence, not measurement. |
 | 4 | H | | | |
 | 5 | Y | | | |
 | 6 | B | | | |
