@@ -15,7 +15,9 @@ services:
       timeout: 5s
       retries: 20
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      # PostgreSQL 18+ images keep PGDATA in a versioned subdirectory; mounting
+      # the parent keeps pg_upgrade possible (see docker-library/postgres#1259).
+      - pgdata:/var/lib/postgresql
 
   qdrant:
     image: qdrant/qdrant:v1.20.3
