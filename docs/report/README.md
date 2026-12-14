@@ -93,7 +93,7 @@ A reviewer writes one line per chapter. "Looks fine" is not a sign-off.
 | Chapter | Reviewer | Date | Result | Finding |
 |---|---|---|---|---|
 | 1 | H | | | |
-| 2 | Y | | | |
+| 2 | Y | 2026-12-14 | pass with findings | Six items below; the two substantive ones are the §2.2 conditional claim and the unmeasured interactive-rate sentence. |
 | 3 | N | | | |
 | 4 | H | | | |
 | 5 | Y | | | |
@@ -101,6 +101,29 @@ A reviewer writes one line per chapter. "Looks fine" is not a sign-off.
 | 7 | H | | | |
 | 8 | N | | | |
 | Front/back matter | All | | | |
+
+## Review notes
+
+### Chapter 2 — Y, 2026-12-14
+
+All 15 cited references resolve; no measured result is claimed; the metric table and the TEXMEX
+`recall@R` distinction are correct. Apply before the chapter moves to `final`:
+
+1. **§2.1, tense.** "128 … and 384 … are measured" — no run exists yet. Write "are the dimensions
+   this study measures" or "the two measured workloads" so the sentence cannot be read as a result.
+2. **§2.1, GIST.** "960 (GIST) is discussed only" promises a discussion that no chapter contains
+   yet. Either add GIST to §5.3 or say "960 (GIST) is outside the measured scope".
+3. **§2.2, conditional claim.** "correlated or strongly clustered data can retain contrast" is
+   narrower than [1] as logged in C-001/C-051. Use the supported wording ("some high-dimensional
+   workloads do not show the effect") or add a page-level evidence row for the correlation case.
+4. **§2.2, unmeasured claim.** "does not support interactive query rates at this scale on one node"
+   is an expectation, not a measurement. Mark it as an expectation or leave the judgement to
+   Chapter 6.
+5. **Status note.** "numbers … are definitions or quoted dataset facts" — §2.2 also contains
+   arithmetic from stated sizes (1.28 × 10^8 and 1.28 × 10^12). Say "definitions, arithmetic from
+   stated sizes, or quoted dataset facts".
+6. **Evidence map.** C-044 does not yet cover the "server-side memory" clause in §2.4; add it to the
+   row or drop the clause. C-002 now records §2.2 as a second use site.
 
 ## Final submission record
 
