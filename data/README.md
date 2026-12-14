@@ -18,10 +18,15 @@ lives outside the repository in `TRW_DATA_DIR` (default `../trw-data`).
 | Dimension | 128 |
 | Metric | Euclidean (L2) |
 | Ground truth | exact 100-NN per query (`k = 100`) |
-| Archive size | about 161 MB (compressed), larger extracted |
-| Licence | check the TEXMEX page before redistribution; cite [15], [16] |
+| Archive size | 161 MB compressed (`sift.tar.gz`), larger extracted [16] |
+| Licence | copyright and related rights waived by the authors [16] (see C-041); still cite [15], [16] |
 | Checksum | `⟦TBD — record SHA-256 after download on D2 (T-006)⟧` |
 | Local path | `$TRW_DATA_DIR/sift1m/` |
+
+**Licence.** The TEXMEX page states that the authors have waived copyright and related rights in the
+datasets [16]. The data is therefore redistributable, but the repository still does **not** carry the
+files: they are large, Git is not a data store, and a download script reproduces them exactly. The
+formal citation remains the paper that introduced the set [15], [16].
 
 **Download.** Use the official archive from the TEXMEX page. Record the URL, date, byte size and
 SHA-256 in this file. Do not use a random mirror without recording why.
@@ -38,15 +43,35 @@ ground truth for a subset.
 
 | Field | Value |
 |---|---|
-| Source | MS MARCO passage collection [14] |
+| Source | MS MARCO passage collection [14]; terms and conditions [32] |
 | Subset | 50,000 passages, fixed ID list |
-| Queries | fixed sample from the official query set; seed recorded |
+| Queries | 500 queries, fixed sample from the official dev query set; order and seed recorded |
 | Embedding model | `sentence-transformers/all-MiniLM-L6-v2` [31] |
 | Dimensions | 384 |
 | Metric | cosine |
-| Licence | check MS MARCO terms; model Apache-2.0 [31] |
-| ID list hash | `⟦TBD — T-033⟧` |
+| Licence (data) | non-commercial research only; no licence or IP rights granted; underlying documents may belong to others [32] |
+| Licence (model) | Apache-2.0 [31] |
+| ID list hash | `⟦TBD — SHA-256 of the sorted passage-ID and query-ID lists (T-033)⟧` |
 | Local path | `$TRW_DATA_DIR/msmarco-50k/` |
+
+**Selection rule (fixed now, so it cannot be tuned later).** The passage IDs are read from the
+official collection, sorted ascending as integers, and the first 50,000 are kept. The queries are
+the first 500 lines of the official dev query file in file order. Exact top-100 is computed on the
+50K embeddings; the official relevance judgements are **not** used, because this study measures
+agreement with exact vector search, not answer relevance. Record the SHA-256 of both ID lists when
+the subset is built (T-033).
+
+**Preprocessing.** Passages are embedded as raw text with no cleaning beyond the model's own
+tokenizer. `all-MiniLM-L6-v2` truncates inputs longer than 256 word pieces by default [31], so a
+passage longer than that is embedded from its first 256 pieces; this is recorded as a limitation, not
+silently corrected. Vectors are L2-normalised after encoding so that cosine similarity equals inner
+product on the stored vectors. Batch size and device are written into each run header.
+
+**Licence.** The MS MARCO terms allow non-commercial research use only and grant no licence or other
+intellectual-property rights; the underlying web documents may be owned by third parties [32].
+Consequences, recorded as D-019: passages, queries and derived embeddings stay outside Git and are
+not redistributed with the report; the report cites the collection and describes the subset so a
+reader can rebuild it. The model itself is Apache-2.0 [31], which does not change the data terms.
 
 Conditional on D-008 and T-033. If it is not ready by Day 4, it is a qualitative example or it is
 dropped, and §5.3 says so.
@@ -76,9 +101,11 @@ the checksum matches, do not download again.
 
 ## Data statement for the report
 
-> SIFT1M was obtained from the TEXMEX repository [16] and used under its stated terms. The MS MARCO
-> subset was derived from the public MS MARCO collection [14] and embedded with
-> `all-MiniLM-L6-v2` [31]. No private or personal data was used. Checksums and exact preprocessing are
-> recorded in the repository; the data itself is not redistributed.
+> SIFT1M was obtained from the TEXMEX repository [16] under the authors' waiver of copyright and
+> related rights. The MS MARCO subset was derived from the public MS MARCO collection [14], [32] for
+> non-commercial research and embedded with `all-MiniLM-L6-v2` [31]. No private or personal data was
+> used. Checksums and the exact selection rule are recorded in the repository; neither the data nor
+> the derived embeddings are redistributed.
 
-Adjust the sentence to the actual licence terms before submission.
+Use this wording only after the checksums and ID-list hashes exist; until then it is a statement of
+intent, not a record.

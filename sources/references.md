@@ -75,6 +75,8 @@ runs and is not in this file.
 
 [31] Sentence-Transformers, "all-MiniLM-L6-v2," Hugging Face model card, 2026. [Online]. Available: https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2. [Accessed: 14-Dec-2026].
 
+[32] Microsoft Research, "MS MARCO: Terms and conditions," 2026. [Online]. Available: https://microsoft.github.io/msmarco/. [Accessed: 14-Dec-2026].
+
 ## Notes on use
 
 - **[E3] rule.** A vendor's own benchmark or "up to N×" statement is cited with the label "vendor

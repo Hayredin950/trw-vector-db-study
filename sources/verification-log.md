@@ -39,14 +39,15 @@ stated version; `API` = machine-readable metadata endpoint returns the stated fi
 | V-028 | [28] | Atlas local deployment | HTTP | 200 | 2026-12-14 | local Atlas deployment path for comparable latency |
 | V-029 | [29] | DiskANN repository | HTTP | 200 | 2026-12-14 | graph + SSD design; Microsoft Research |
 | V-030 | [30] | VectorDBBench | HTTP | 200 | 2026-12-14 | independent benchmark harness, used as prior work |
-| V-031 | [31] | all-MiniLM-L6-v2 | API | 200 | 2026-12-14 | 384-d, 22.7M params, Apache-2.0, 256 word-piece limit |
+| V-031 | [31] | all-MiniLM-L6-v2 | HTTP | 200 | 2026-12-14 | model card fetched; 384-d, 22.7M params, Apache-2.0, inputs longer than 256 word pieces truncated by default |
+| V-032 | [32] | MS MARCO terms and conditions | HTTP | 200 | 2026-12-14 | non-commercial research only; no licence or IP rights granted; data "as is"; underlying document rights may belong to others; acceptance required before download links appear |
 
 ## Checks that failed or need care
 
 | Ref | Issue | Handling |
 |---|---|---|
 | [27] | The old URL `/docs/atlas/atlas-vector-search/` returned **301**, not 200; the canonical page is `/docs/vector-search/`. | Entry updated; do not cite the redirect. |
-| [31] | The model-card HTML returned no response from this network (`000`), but the Hugging Face API returned the model metadata. | Metadata verified via API; the citation is to the model card page. Re-check the HTML before submission. |
+| [31] | The model-card HTML first returned no response from this network (`000`); the Hugging Face API was used to confirm the metadata. | HTML fetched on 2026-12-14 and the card now confirms the 384-d output, Apache-2.0 licence and 256 word-piece truncation; re-check before submission. |
 | [20], [22], [24], [26] | Unversioned documentation pages change without notice. | Facts are tied to the version in the adjacent release note; access date recorded. |
 
 ## Rules for adding a row

@@ -57,6 +57,9 @@ row supports, add a row or narrow the sentence.
 | C-037 | MongoDB provides a local Atlas deployment option, which allows a latency comparison without a network path. | [28] | E2 | §5.4 |
 | C-038 | VectorDBBench is an open benchmark harness for vector databases, useful as a prior-work reference for workload design. | [30] | E2 | §2.4 |
 | C-039 | `all-MiniLM-L6-v2` has 384 output dimensions, 22.7 M parameters, a 256 word-piece input limit and an Apache-2.0 licence. | [31] | E2 | §5.3 |
+| C-040 | MS MARCO is offered for non-commercial research only, without a grant of licence or other intellectual-property rights, and the underlying documents may be owned by others. | [32] | E1 | §5.3, `data/README.md` |
+| C-041 | The TEXMEX ANN datasets, including SIFT1M, are published with a waiver of copyright and related rights by their authors. | [16] | E1 | §5.3, `data/README.md` |
+| C-042 | The MS MARCO passage collection contains 8.8 million passages; the passage-ranking task is retired. | [32] | E1 | §5.3 |
 
 ## Claims that must wait for our own measurement (E4)
 

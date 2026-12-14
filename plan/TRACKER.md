@@ -16,7 +16,7 @@ log. Update the row in the same pull request as the work. Evidence is a path, co
 | T-004 | D1 | Source list v1: papers, official docs, dataset pages | H | H | [x] | 31 sources with IEEE entries | `sources/references.md` |
 | T-005 | D1 | Start the verification log and evidence map | H | H | [x] | V-001…V-031, C-001…C-030 | `sources/verification-log.md` |
 | T-006 | D1 | Data provenance: SIFT1M URL, size, licence, checksum plan | B | B | [~] | `data/README.md` SIFT1M row | `data/README.md` |
-| T-007 | D1 | Data provenance: MS MARCO subset and embedding model licence | H | H | [~] | `data/README.md` MS MARCO row | `data/README.md` |
+| T-007 | D1 | Data provenance: MS MARCO subset and embedding model licence | H | H | [x] | `data/README.md` MS MARCO row | `data/README.md`; ref [32]; D-019 |
 | T-008 | D1 | Pin the Docker environment and record host facts | B | B | [ ] | `benchmark/docker-compose.yml`, `benchmark/env.lock` | — |
 | T-009 | D1 | Session tool, contribution ledger, check scripts | H | H | [x] | `scripts/session.py` + ledger | this commit |
 | T-010 | D2 | Draft Chapter 1 (five subsections) | Y | Y | [ ] | `docs/report/01-introduction.md` | — |
