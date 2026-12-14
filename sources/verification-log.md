@@ -48,6 +48,41 @@ stated version; `API` = machine-readable metadata endpoint returns the stated fi
 | V-037 | [37] | Milvus multi-vector hybrid search | HTTP | 200 | 2026-12-14 | Dense+sparse, multimodal and multi-vector hybrid search; ANN searches on several vector fields fused with a reranking strategy |
 | V-038 | [38] | Milvus scalar filtering rules | HTTP | 200 | 2026-12-14 | Predicate expressions over scalar fields; boolean, comparison, term, JSON and array operators |
 
+| V-039 | [39] | PostgreSQL 19 transaction isolation | HTTP | 200 | 2026-12-14 | four isolation levels; Serializable equals serial execution |
+| V-040 | [40] | PostgreSQL 19 backup and restore | HTTP | 200 | 2026-12-14 | SQL dump, file-system backup, continuous archiving/PITR |
+| V-041 | [41] | PostgreSQL 19 high availability | HTTP | 200 | 2026-12-14 | standby servers, streaming replication |
+| V-042 | [42] | PostgreSQL 19 monitoring | HTTP | 200 | 2026-12-14 | cumulative statistics system, pg_stat views |
+| V-043 | [43] | PostgreSQL 19 database roles | HTTP | 200 | 2026-12-14 | roles and privileges |
+| V-044 | [44] | MongoDB transactions | MD | 200 | 2026-12-14 | multi-document ACID transactions; single-document atomicity; read/write concern |
+| V-045 | [45] | MongoDB replication | MD | 200 | 2026-12-14 | replica sets maintain the same data set for redundancy and HA |
+| V-046 | [46] | MongoDB sharding | MD | 200 | 2026-12-14 | data distributed across machines for large data sets/throughput |
+| V-047 | [47] | MongoDB backup and restore | MD | 200 | 2026-12-14 | mongodump and mongorestore |
+| V-048 | [48] | MongoDB monitoring | MD | 200 | 2026-12-14 | serverStatus, mongostat, mongotop, logs |
+| V-049 | [49] | MongoDB authentication | MD | 200 | 2026-12-14 | SCRAM default, x.509, enterprise Kerberos/LDAP; authorization when access control enabled |
+| V-050 | [50] | MongoDB update documents | MD | 200 | 2026-12-14 | updateOne, updateMany, replaceOne |
+| V-051 | [51] | MongoDB delete documents | MD | 200 | 2026-12-14 | delete documents tutorial |
+| V-052 | [52] | Redis persistence | HTTP | 200 | 2026-12-14 | RDB snapshots and AOF logs |
+| V-053 | [53] | Redis replication | HTTP | 200 | 2026-12-14 | asynchronous leader-follower replication; acknowledged writes can be lost on failover |
+| V-054 | [54] | Redis security | HTTP | 200 | 2026-12-14 | protected mode, authentication, TLS support |
+| V-055 | [55] | Redis INFO | HTTP | 200 | 2026-12-14 | returns information and statistics about the server |
+| V-056 | [56] | Redis Cluster scaling | HTTP | 200 | 2026-12-14 | horizontal scaling with Redis Cluster |
+| V-057 | [57] | Qdrant points | HTTP | 200 | 2026-12-14 | upsert/update/delete points; payload updates; update_mode since 1.17 |
+| V-058 | [58] | Qdrant snapshots | HTTP | 200 | 2026-12-14 | tar archive snapshots of collection data and config per node |
+| V-059 | [59] | Qdrant distributed deployment | HTTP | 200 | 2026-12-14 | sharding across nodes; replication_factor |
+| V-060 | [60] | Qdrant monitoring | HTTP | 200 | 2026-12-14 | metrics endpoint, slow request log, Prometheus/Grafana |
+| V-061 | [61] | Qdrant security | HTTP | 200 | 2026-12-14 | API keys (admin/read-only/granular), TLS, audit logging |
+| V-062 | [62] | Milvus consistency | HTTP | 200 | 2026-12-14 | Strong, Bounded, Session, Eventually |
+| V-063 | [63] | Milvus RBAC | HTTP | 200 | 2026-12-14 | privileges granted to roles, roles granted to users; collection/database/instance scope |
+| V-064 | [64] | Milvus monitoring | HTTP | 200 | 2026-12-14 | Prometheus/Grafana monitoring services |
+| V-065 | [65] | Milvus Backup overview | HTTP | 200 | 2026-12-14 | backs up collections and restores in same or another instance; CLI and HTTP API |
+| V-066 | [66] | Milvus upsert entities | HTTP | 200 | 2026-12-14 | insert or update by primary key; override or merge mode |
+| V-067 | [67] | Milvus delete entities | HTTP | 200 | 2026-12-14 | delete by primary key or filter expression |
+| V-068 | [68] | Milvus authenticate user access | HTTP | 200 | 2026-12-14 | user authentication |
+| V-069 | [69] | Faiss index I/O wiki | HTTP | 200 | 2026-12-14 | write_index/read_index, clone_index, serialize_index |
+| V-070 | [70] | Redis transactions | HTTP | 200 | 2026-12-14 | MULTI/EXEC/WATCH/DISCARD; serialized isolated execution; no rollback |
+| V-071 | [71] | MongoDB $rankFusion | MD | 200 | 2026-12-14 | combines input pipelines with reciprocal rank fusion; MongoDB 8.0+ |
+| V-072 | [72] | PostgreSQL 19 data manipulation | HTTP | 200 | 2026-12-14 | chapter 6 Data Manipulation (INSERT/UPDATE/DELETE) |
+
 ## Checks that failed or need care
 
 | Ref | Issue | Handling |

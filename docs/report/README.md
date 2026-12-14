@@ -58,7 +58,7 @@ incomplete · `review` = complete draft awaiting reviewer · `final` = reviewed 
 | 6.1 | Latency, throughput and recall | N | B | `06-results.md` | scaffold |
 | 6.2 | Scalability | N | B | `06-results.md` | scaffold |
 | 6.3 | Resource usage | N | B | `06-results.md` | scaffold |
-| 6.4 | Functional and operational comparison | N | B | `06-results.md` | scaffold |
+| 6.4 | Functional and operational comparison | N | B | `06-results.md` | draft |
 | 6.5 | Summary table and decision matrix | N | B | `06-results.md` | scaffold |
 | 7 | Discussion | N | H | `07-discussion.md` | scaffold |
 | 7.1 | Interpretation of findings | N | H | `07-discussion.md` | scaffold |

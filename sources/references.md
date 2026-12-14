@@ -99,3 +99,71 @@ runs and is not in this file.
 - **No secondary citation.** If a source cites a number we need, we cite the original or we do not
   use the number. A survey is cited for its synthesis, not as the origin of a primary result.
 - **Access dates** are the date this group opened the page, not the publication date.
+
+[39] PostgreSQL Global Development Group, "Transaction isolation," PostgreSQL 19 documentation, 2026. [Online]. Available: https://www.postgresql.org/docs/19/transaction-iso.html. [Accessed: 14-Dec-2026].
+
+[40] PostgreSQL Global Development Group, "Backup and restore," PostgreSQL 19 documentation, 2026. [Online]. Available: https://www.postgresql.org/docs/19/backup.html. [Accessed: 14-Dec-2026].
+
+[41] PostgreSQL Global Development Group, "High availability, load balancing, and replication," PostgreSQL 19 documentation, 2026. [Online]. Available: https://www.postgresql.org/docs/19/high-availability.html. [Accessed: 14-Dec-2026].
+
+[42] PostgreSQL Global Development Group, "Monitoring database activity," PostgreSQL 19 documentation, 2026. [Online]. Available: https://www.postgresql.org/docs/19/monitoring.html. [Accessed: 14-Dec-2026].
+
+[43] PostgreSQL Global Development Group, "Database roles," PostgreSQL 19 documentation, 2026. [Online]. Available: https://www.postgresql.org/docs/19/database-roles.html. [Accessed: 14-Dec-2026].
+
+[44] MongoDB, "Transactions," MongoDB manual, 2026. [Online]. Available: https://www.mongodb.com/docs/manual/core/transactions/. [Accessed: 14-Dec-2026].
+
+[45] MongoDB, "Replication and replica set fundamentals," MongoDB manual, 2026. [Online]. Available: https://www.mongodb.com/docs/manual/replication/. [Accessed: 14-Dec-2026].
+
+[46] MongoDB, "Sharding introduction and architecture," MongoDB manual, 2026. [Online]. Available: https://www.mongodb.com/docs/manual/sharding/. [Accessed: 14-Dec-2026].
+
+[47] MongoDB, "Back up and restore with MongoDB tools," MongoDB manual, 2026. [Online]. Available: https://www.mongodb.com/docs/manual/tutorial/backup-and-restore-tools/. [Accessed: 14-Dec-2026].
+
+[48] MongoDB, "Monitoring a self-managed MongoDB deployment," MongoDB manual, 2026. [Online]. Available: https://www.mongodb.com/docs/manual/administration/monitoring/. [Accessed: 14-Dec-2026].
+
+[49] MongoDB, "Authentication on self-managed deployments," MongoDB manual, 2026. [Online]. Available: https://www.mongodb.com/docs/manual/core/authentication/. [Accessed: 14-Dec-2026].
+
+[50] MongoDB, "Update documents," MongoDB manual, 2026. [Online]. Available: https://www.mongodb.com/docs/manual/tutorial/update-documents/. [Accessed: 14-Dec-2026].
+
+[51] MongoDB, "Delete documents," MongoDB manual, 2026. [Online]. Available: https://www.mongodb.com/docs/manual/tutorial/remove-documents/. [Accessed: 14-Dec-2026].
+
+[52] Redis, "Persistence," Redis documentation, 2026. [Online]. Available: https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/. [Accessed: 14-Dec-2026].
+
+[53] Redis, "Redis replication," Redis documentation, 2026. [Online]. Available: https://redis.io/docs/latest/operate/oss_and_stack/management/replication/. [Accessed: 14-Dec-2026].
+
+[54] Redis, "Security," Redis documentation, 2026. [Online]. Available: https://redis.io/docs/latest/operate/oss_and_stack/management/security/. [Accessed: 14-Dec-2026].
+
+[55] Redis, "INFO," Redis documentation, 2026. [Online]. Available: https://redis.io/docs/latest/commands/info/. [Accessed: 14-Dec-2026].
+
+[56] Redis, "Scale with Redis Cluster," Redis documentation, 2026. [Online]. Available: https://redis.io/docs/latest/operate/oss_and_stack/management/scaling/. [Accessed: 14-Dec-2026].
+
+[57] Qdrant, "Points," Qdrant documentation, 2026. [Online]. Available: https://qdrant.tech/documentation/manage-data/points/. [Accessed: 14-Dec-2026].
+
+[58] Qdrant, "Snapshots," Qdrant documentation, 2026. [Online]. Available: https://qdrant.tech/documentation/snapshots/. [Accessed: 14-Dec-2026].
+
+[59] Qdrant, "Distributed deployment," Qdrant documentation, 2026. [Online]. Available: https://qdrant.tech/documentation/scaling/distributed_deployment/. [Accessed: 14-Dec-2026].
+
+[60] Qdrant, "Monitoring and telemetry," Qdrant documentation, 2026. [Online]. Available: https://qdrant.tech/documentation/ops-monitoring/monitoring/. [Accessed: 14-Dec-2026].
+
+[61] Qdrant, "Security," Qdrant documentation, 2026. [Online]. Available: https://qdrant.tech/documentation/security/. [Accessed: 14-Dec-2026].
+
+[62] Milvus, "Consistency," Milvus documentation, 2026. [Online]. Available: https://milvus.io/docs/consistency.md. [Accessed: 14-Dec-2026].
+
+[63] Milvus, "RBAC explained," Milvus documentation, 2026. [Online]. Available: https://milvus.io/docs/rbac.md. [Accessed: 14-Dec-2026].
+
+[64] Milvus, "Deploy monitoring services," Milvus documentation, 2026. [Online]. Available: https://milvus.io/docs/monitor.md. [Accessed: 14-Dec-2026].
+
+[65] Milvus, "Milvus Backup overview," Milvus documentation, 2026. [Online]. Available: https://milvus.io/docs/milvus_backup_overview.md. [Accessed: 14-Dec-2026].
+
+[66] Milvus, "Upsert entities," Milvus documentation, 2026. [Online]. Available: https://milvus.io/docs/upsert-entities.md. [Accessed: 14-Dec-2026].
+
+[67] Milvus, "Delete entities," Milvus documentation, 2026. [Online]. Available: https://milvus.io/docs/delete-entities.md. [Accessed: 14-Dec-2026].
+
+[68] Milvus, "Authenticate user access," Milvus documentation, 2026. [Online]. Available: https://milvus.io/docs/authenticate.md. [Accessed: 14-Dec-2026].
+
+[69] Meta AI Research, "Index I/O, cloning and hyper-parameter tuning," Faiss wiki, 2026. [Online]. Available: https://github.com/facebookresearch/faiss/wiki/Index-IO,-cloning-and-hyper-parameter-tuning. [Accessed: 14-Dec-2026].
+
+[70] Redis, "Transactions," Redis documentation, 2026. [Online]. Available: https://redis.io/docs/latest/develop/using-commands/transactions/. [Accessed: 14-Dec-2026].
+
+[71] MongoDB, "$rankFusion (aggregation)," MongoDB manual, 2026. [Online]. Available: https://www.mongodb.com/docs/manual/reference/operator/aggregation/rankfusion/. [Accessed: 14-Dec-2026].
+
+[72] PostgreSQL Global Development Group, "Data manipulation," PostgreSQL 19 documentation, 2026. [Online]. Available: https://www.postgresql.org/docs/19/dml.html. [Accessed: 14-Dec-2026].

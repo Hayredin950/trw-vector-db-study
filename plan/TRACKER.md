@@ -35,7 +35,7 @@ log. Update the row in the same pull request as the work. Evidence is a path, co
 | T-023 | D3 | MongoDB go/no-go decision | H | H | [x] | D-016 with reason | `DECISIONS.md` D-016: go, local Atlas MongoDB 9.0.9 |
 | T-024 | D4 | Pilot analysis: recall, latency, failures | N | N | [ ] | pilot tables | `results/processed/pilot.csv` |
 | T-025 | D4 | Freeze the parameter grid and tuning budget | B | B | [ ] | `benchmark/configs/grid.yaml` | — |
-| T-026 | D4 | Functional comparison matrix v1 | H | H | [ ] | Table 9 rows | `docs/report/06-results.md` |
+| T-026 | D4 | Functional comparison matrix v1 | H | H | [?] | Table 9 rows | `docs/report/06-results.md` §6.4: Table 9, 12 capabilities × 6 systems; refs [39]–[72]; V-039–V-072; C-056–C-091 |
 | T-027 | D4 | Redis 8 / Milvus documented sections (measure only if free) | N | N | [x] | system sections | `docs/research/systems.md` §4, §6; `docs/report/03-database-technologies.md` §3.2, §3.3, Table 1; [36]–[38]; V-036–V-038; C-052–C-055 |
 | T-028 | D4 | Freeze scope; record any substitution | Y | Y | [ ] | D-017 | `DECISIONS.md` |
 | T-029 | D5 | Core SIFT1M runs: pgvector, three repetitions | Y | Y | [ ] | six run IDs | `results/raw/` |

@@ -14,7 +14,7 @@ This file answers three questions only: what is **done**, what is **in progress*
 | Root layout, rules, agent checklist, glossary, tracker, session system, conflict playbook and safe-sync tool | commit `d269335` |
 | CI `check-repo` green on `main`; `main` requires a PR, a green check, 0 approvals, no force-push, no deletion | run 49244950520; branch protection API |
 | Original 21-day plan and 61-component section list archived read-only | `sources/original-brief/` |
-| Core reference set opened and metadata checked (papers + official docs) | `sources/verification-log.md` V-001…V-038 |
+| Core reference set opened and metadata checked (papers + official docs) | `sources/verification-log.md` V-001…V-072 |
 | Technical fact sheets for the candidate systems drafted from official documentation | `docs/research/systems.md` |
 | Algorithm and metric dossiers drafted from primary papers | `docs/research/algorithms.md`, `docs/research/datasets-and-metrics.md` |
 | Benchmark protocol v1 drafted (not yet piloted) | `docs/methods/benchmark-protocol.md` |
@@ -34,6 +34,7 @@ This file answers three questions only: what is **done**, what is **in progress*
 | Four-system pilot on a 10K subset through the full harness → processed tables (plumbing only, not study results) | `results/raw/2026-12-14T17-57_faiss…`, `…17-58_pgvector…`, `…18-02_qdrant…`, `…18-05_mongodb…`; `results/processed/`; T-016, T-020, T-032 partial |
 | Qdrant 1.20.3 service and adapter validated live (HNSW pilot, recall@10 1.000) | `benchmark/adapters/qdrant_adapter.py`; T-016 |
 | Chapter 3 reviewer corrections merged and chapter marked `final` | commit `31dd88f`; `docs/report/README.md` |
+| Functional comparison matrix v1: Table 9 covers 12 capabilities across the six systems, every cell cited to opened documentation | `docs/report/06-results.md` §6.4; refs [39]–[72]; V-039–V-072; C-056–C-091; T-026 |
 
 > The fact sheets and dossiers are **drafts**: every fact carries a citation, but none has been
 > independently reviewed yet. Draft status is marked in `docs/report/README.md`.
@@ -42,8 +43,8 @@ This file answers three questions only: what is **done**, what is **in progress*
 
 | Work | Worker | Where it stopped | Next action |
 |---|---|---|---|
-| Reference verification | H | 38 sources logged, 55 claim rows | finish the V rows on D2, then re-check every citation in the draft chapters (T-042) |
-| System fact sheets | H | six systems drafted; Table 1 merged in Chapter 3 | add the functional comparison rows on D4 (T-026) |
+| Reference verification | H | 72 sources logged, 91 claim rows | re-check every citation in the draft chapters (T-042) |
+| System fact sheets | H | six systems drafted; Table 1 merged in Chapter 3; Table 9 drafted (T-026 `[?]`) | B reviews Table 9 |
 | Benchmark protocol | B | v1 drafted; four-system 10K pilot done | fix the two size gaps, then the D5 core runs |
 | Chapter 1 draft | Y | complete draft, source-mapped; no measured numbers | Hayredin review (T-010 `[?]`) |
 | Chapter 2 and 3 review | Y / N | Y's six Chapter 2 findings are applied; Chapter 3 corrections merged with N's sign-off | Y re-checks Chapter 2, then both chapters can move to `final` |

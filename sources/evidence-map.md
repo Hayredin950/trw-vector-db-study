@@ -73,6 +73,42 @@ row supports, add a row or narrow the sentence.
 | C-053 | Redis vector sets and Redis Search are separate vector-search surfaces: the vector-set data type is HNSW-based, while Redis Search creates secondary indexes over hashes or JSON documents. | [26], [36] | E2 | §3.2, Table 1 |
 | C-054 | Milvus performs multi-vector hybrid search by running ANN searches on several vector fields and fusing the results with a reranking strategy. | [37] | E2 | §3.3, §4.7 |
 | C-055 | Milvus filters scalar fields with boolean predicate expressions using comparison, logical, term, JSON and array operators. | [38] | E2 | §3.3, Table 1 |
+| C-056 | PostgreSQL supports four transaction isolation levels up to Serializable, where concurrent transactions behave as if executed serially. | [39] | E2 | §6.4, Table 9 |
+| C-057 | PostgreSQL backup and restore covers SQL dumps, file-system-level backups and continuous archiving with point-in-time recovery. | [40] | E2 | §6.4, Table 9 |
+| C-058 | PostgreSQL supports high availability through standby servers and streaming replication. | [41] | E2 | §6.4, Table 9 |
+| C-059 | PostgreSQL's cumulative statistics system exposes activity and replication statistics through `pg_stat_*` views. | [42] | E2 | §6.4, Table 9 |
+| C-060 | PostgreSQL manages access through database roles and their privileges. | [43] | E2 | §6.4, Table 9 |
+| C-061 | PostgreSQL's Data Manipulation chapter documents `INSERT`, `UPDATE` and `DELETE` statements. | [72] | E2 | §6.4, Table 9 |
+| C-062 | pgvector provides dense, half-precision, binary and sparse vector types, while dense/sparse score fusion is written by the application in SQL rather than by a built-in fusion operator. | [18] | E2 | §6.4, Table 9 |
+| C-063 | MongoDB supports multi-document ACID transactions and single-document atomic operations; transaction atomicity, consistency, isolation and durability follow the configured read and write concerns. | [44] | E2 | §6.4, Table 9 |
+| C-064 | MongoDB replica sets maintain the same data set across `mongod` processes to provide redundancy and high availability. | [45] | E2 | §6.4, Table 9 |
+| C-065 | MongoDB sharding distributes data across multiple machines to support large data sets and high-throughput operations. | [46] | E2 | §6.4, Table 9 |
+| C-066 | MongoDB's `mongodump` and `mongorestore` tools back up and restore self-managed deployments. | [47] | E2 | §6.4, Table 9 |
+| C-067 | MongoDB monitoring utilities include `serverStatus`, `mongostat`, `mongotop` and log data, alongside diagnostic tools. | [48] | E2 | §6.4, Table 9 |
+| C-068 | MongoDB authenticates clients with SCRAM (default), x.509 certificates and, in Enterprise, Kerberos or LDAP; when access control is enabled, authorization governs client actions. | [49] | E2 | §6.4, Table 9 |
+| C-069 | MongoDB documents update operations (`updateOne`, `updateMany`, `replaceOne`) and delete operations through its CRUD tutorials. | [50], [51] | E2 | §6.4, Table 9 |
+| C-070 | MongoDB `$rankFusion` (8.0 and later) runs multiple aggregation pipelines and combines their results with reciprocal rank fusion. | [71] | E2 | §6.4, Table 9 |
+| C-071 | Redis persists data using RDB snapshots and append-only-file logs. | [52] | E2 | §6.4, Table 9 |
+| C-072 | Redis replication is asynchronous by default, and acknowledged writes can still be lost during failover. | [53] | E2 | §6.4, Table 9 |
+| C-073 | Redis security mechanisms include protected mode, authentication and TLS support. | [54] | E2 | §6.4, Table 9 |
+| C-074 | Redis `INFO` returns information and statistics about the server. | [55] | E2 | §6.4, Table 9 |
+| C-075 | Redis Cluster provides horizontal scaling across multiple nodes. | [56] | E2 | §6.4, Table 9 |
+| C-076 | Redis transactions use `MULTI`/`EXEC`/`DISCARD`/`WATCH`; commands execute as one isolated operation and Redis does not support transaction rollbacks. | [70] | E2 | §6.4, Table 9 |
+| C-077 | Redis vector sets support adding and removing vectors (`VADD`, `VREM`), and Redis Search indexes documents in hashes or JSON. | [26], [36] | E2 | §6.4, Table 9 |
+| C-078 | Qdrant data operations are point-level upserts, updates and deletions; the reviewed documentation describes no general ACID transaction API. | [57] | E2 | §6.4, Table 9 |
+| C-079 | Qdrant snapshots are tar archives containing the data and configuration of a collection on a node at a point in time. | [58] | E2 | §6.4, Table 9 |
+| C-080 | Qdrant distributed deployment shards collections across nodes and supports a configurable replication factor. | [59] | E2 | §6.4, Table 9 |
+| C-081 | Qdrant exposes a metrics endpoint, a slow-request log and Prometheus/Grafana integration for monitoring. | [60] | E2 | §6.4, Table 9 |
+| C-082 | Qdrant supports API key authentication (admin, read-only and granular keys), TLS and audit logging. | [61] | E2 | §6.4, Table 9 |
+| C-083 | Milvus offers four consistency levels: Strong, Bounded, Session and Eventually. | [62] | E2 | §6.4, Table 9 |
+| C-084 | Milvus RBAC grants privileges to roles at collection, database and instance levels, and assigns roles to users. | [63] | E2 | §6.4, Table 9 |
+| C-085 | Milvus monitoring uses Prometheus and Grafana monitoring services. | [64] | E2 | §6.4, Table 9 |
+| C-086 | Milvus Backup backs up collections and restores them in the same or another instance through a CLI and HTTP API. | [65] | E2 | §6.4, Table 9 |
+| C-087 | Milvus upsert inserts or updates an entity by primary key in override or merge mode. | [66] | E2 | §6.4, Table 9 |
+| C-088 | Milvus deletes entities by primary key or by a filter expression. | [67] | E2 | §6.4, Table 9 |
+| C-089 | Milvus supports user authentication. | [68] | E2 | §6.4, Table 9 |
+| C-090 | Milvus data operations are entity-level upserts and deletes with selectable consistency levels; no general multi-entity transaction API is described in the reviewed documentation. | [62], [66], [67] | E2 | §6.4, Table 9 |
+| C-091 | Faiss is an in-process index library: it provides index serialization (`write_index`/`read_index`) but no server, metadata filtering, transaction manager or telemetry. | [6], [22], [69] | E2 | §6.4, Table 9 |
 
 ## Claims that must wait for our own measurement (E4)
 
