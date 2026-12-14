@@ -15,7 +15,7 @@ log. Update the row in the same pull request as the work. Evidence is a path, co
 | T-003 | D1 | Freeze title, aim, RQ1–RQ4 and scope | Y | Y | [x] | §1.3 and scope table | `DECISIONS.md` D-020; `docs/report/01-introduction.md` §1.3 |
 | T-004 | D1 | Source list v1: papers, official docs, dataset pages | H | H | [x] | 31 sources with IEEE entries | `sources/references.md` |
 | T-005 | D1 | Start the verification log and evidence map | H | H | [x] | V-001…V-031, C-001…C-030 | `sources/verification-log.md` |
-| T-006 | D1 | Data provenance: SIFT1M URL, size, licence, checksum plan | B | B | [~] | `data/README.md` SIFT1M row | `data/README.md` |
+| T-006 | D1 | Data provenance: SIFT1M URL, size, licence, checksum plan | B | H | [x] | `data/README.md` SIFT1M row | `data/README.md`; downloaded 2026-12-14 from TEXMEX, archive SHA-256 `92f1270c…`, shape check 1,000,000x128 / 10,000 queries (helper run by H) |
 | T-007 | D1 | Data provenance: MS MARCO subset and embedding model licence | H | H | [x] | `data/README.md` MS MARCO row | `data/README.md`; ref [32]; D-019 |
 | T-008 | D1 | Pin the Docker environment and record host facts | B | B | [ ] | `benchmark/docker-compose.yml`, `benchmark/env.lock` | — |
 | T-009 | D1 | Session tool, contribution ledger, check scripts | H | H | [x] | `scripts/session.py` + ledger | this commit |
@@ -23,14 +23,14 @@ log. Update the row in the same pull request as the work. Evidence is a path, co
 | T-011 | D2 | Draft Chapter 2 (four subsections) | H | H | [?] | `docs/report/02-background.md` | chapter draft; C-043..C-047; Y reviewed 2026-12-14 (pass with findings); all six applied, awaiting re-check |
 | T-012 | D2 | Draft Chapter 3 (five subsections + Table 1) | H | H | [?] | `docs/report/03-database-technologies.md` | Table 1; C-048..C-050; reviewer N |
 | T-013 | D2 | Harness skeleton: datasets, metrics, run IDs, JSONL writer | B | B | [ ] | `benchmark/run.py`, `benchmark/common.py` | — |
-| T-014 | D2 | SIFT1M loader and exact L2 ground truth | B | B | [ ] | `benchmark/datasets.py`, `scripts/make_ground_truth.py` | — |
+| T-014 | D2 | SIFT1M loader and exact L2 ground truth | B | H | [x] | `benchmark/datasets.py`, `scripts/make_ground_truth.py` | loader reads the real SIFT1M (1,000,000x128); two pilots used the 10K subset with recomputed exact top-10 (helper run by H) |
 | T-015 | D2 | PostgreSQL + pgvector service and adapter | Y | Y | [x] | `benchmark/adapters/pgvector_adapter.py` | service + adapter validated live in WSL Docker: `pgvector/pgvector:pg19` (PostgreSQL 19.0, pgvector 1.0.0), HNSW/IVFFlat/cosine smoke recall 1.000, `python benchmark/test_pgvector_integration.py` PASS; compose volume moved to `/var/lib/postgresql` for PG18+; independently re-run by H on a second host 2026-12-14 with the same result; not a study result |
 | T-016 | D2 | Qdrant service and adapter | B | B | [ ] | `benchmark/adapters/qdrant_adapter.py` | — |
 | T-017 | D2 | FAISS adapter and exact baseline | B | B | [ ] | `benchmark/adapters/faiss_adapter.py` | — |
 | T-018 | D2 | Draft Chapter 4 (seven subsections) | B | B | [ ] | `docs/report/04-algorithms.md` | — |
 | T-019 | D3 | MongoDB local deployment and adapter | H | H | [x] | `benchmark/adapters/mongodb_adapter.py` | MongoDB 9.0.9 local Atlas; `type: vectorSearch` fix; smoke 2,000x128 recall@10 0.995 |
-| T-020 | D3 | Pilot SIFT10K on pgvector, Qdrant, FAISS | B | B | [ ] | pilot run IDs | `results/raw/` |
-| T-021 | D3 | Verify exact ground truth against brute force | B | B | [ ] | ground-truth check output | `results/processed/` |
+| T-020 | D3 | Pilot SIFT10K on pgvector, Qdrant, FAISS | B | H | [~] | pilot run IDs | FAISS `2026-12-14T17-57_…_r1` and pgvector `2026-12-14T17-58_…_r1` done (labels: plumbing, not study results); Qdrant pending T-016 |
+| T-021 | D3 | Verify exact ground truth against brute force | B | H | [x] | ground-truth check output | `scripts/make_ground_truth.py --verify-sample 200`: 200/200 top-100 sets identical to the official file (helper run by H) |
 | T-022 | D3 | Draft Chapter 5 (six subsections) | B | B | [ ] | `docs/report/05-methodology.md` | — |
 | T-023 | D3 | MongoDB go/no-go decision | H | H | [x] | D-016 with reason | `DECISIONS.md` D-016: go, local Atlas MongoDB 9.0.9 |
 | T-024 | D4 | Pilot analysis: recall, latency, failures | N | N | [ ] | pilot tables | `results/processed/pilot.csv` |

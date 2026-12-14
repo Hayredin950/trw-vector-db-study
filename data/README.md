@@ -18,10 +18,28 @@ lives outside the repository in `TRW_DATA_DIR` (default `../trw-data`).
 | Dimension | 128 |
 | Metric | Euclidean (L2) |
 | Ground truth | exact 100-NN per query (`k = 100`) |
-| Archive size | 161 MB compressed (`sift.tar.gz`), larger extracted [16] |
+| Archive size | 168,280,445 bytes compressed (`sift.tar.gz`); 1,000,000 × 128 floats extracted [16] |
 | Licence | copyright and related rights waived by the authors [16] (see C-041); still cite [15], [16] |
-| Checksum | `⟦TBD — record SHA-256 after download on D2 (T-006)⟧` |
+| Checksums | see the table below; recorded from the 2026-12-14 download |
 | Local path | `$TRW_DATA_DIR/sift1m/` |
+
+**Verified download (2026-12-14, T-006).** Retrieved from
+`ftp://ftp.irisa.fr/local/texmex/corpus/sift.tar.gz`, extracted with the path-traversal guard in
+`scripts/download_data.py`. The loader reports `1,000,000 × 128-d` base vectors and `10,000 × 128-d`
+queries, and `scripts/make_ground_truth.py --verify-sample 200` reproduced the official top-100 sets
+identically for 200 queries (T-021). Hashes are also in `dataset.json` next to the files, written by
+the download script.
+
+| File | Bytes | SHA-256 |
+|---|---|---|
+| `sift.tar.gz` | 168,280,445 | `92f1270c5e3a0cb46b89983e72b0511e4df065c31a9fa0276d8c9b1fca5bc81a` |
+| `sift_base.fvecs` | 516,000,000 | `21f66e2975057b5728ba56de1c825bac4f4d89d596609ae985741c6242631816` |
+| `sift_query.fvecs` | 5,160,000 | `f7fc9be140accdfd64116c2fa2365ecdb69b8f084970c6b0532db5ff79ac8fdc` |
+| `sift_learn.fvecs` | 51,600,000 | `331bc82b6a0e89465776a3ba0c2113e0bd0cceaa014ec3ed639bc8b981af72ea` |
+| `sift_groundtruth.ivecs` | 4,040,000 | `2b71de0a8d5a83e6a84eec3e23fb8b611d8801dd9b3a6cd62f070ab65ea65f4f` |
+
+A reader who obtains the same archive can therefore confirm the exact bytes this study measured. The
+files stay outside Git.
 
 **Licence.** The TEXMEX page states that the authors have waived copyright and related rights in the
 datasets [16]. The data is therefore redistributable, but the repository still does **not** carry the

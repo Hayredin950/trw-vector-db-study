@@ -29,6 +29,10 @@ This file answers three questions only: what is **done**, what is **in progress*
 | Chapter 3 drafted (5 subsections + Table 1) and merged | `docs/report/03-database-technologies.md`; commit `a9c0794`; C-048…C-050 |
 | Data licences recorded for MS MARCO and SIFT1M, with the fixed 50K/500 selection rule | `data/README.md`; ref [32]; D-019 |
 | MongoDB local Atlas deployment tested: MongoDB 9.0.9, `$vectorSearch` works, adapter smoke test recall@10 0.995 on 2,000 synthetic vectors | D-016; `benchmark/adapters/mongodb_adapter.py`; T-019, T-023 |
+| SIFT1M downloaded and verified (1,000,000 × 128, 10,000 queries; archive and file SHA-256 recorded) | `data/README.md` checksum block; T-006 (helper run by H, owner B) |
+| Official SIFT1M ground truth cross-checked against brute force: 200/200 queries identical top-100 | `scripts/make_ground_truth.py --verify-sample 200`; T-021 |
+| First two pilot runs on a 10K subset through the full harness → processed tables (plumbing only, not study results) | `results/raw/2026-12-14T17-57_faiss_…_r1`, `…17-58_pgvector_…_r1`; `results/processed/`; T-020 partial |
+| Chapter 3 reviewer corrections merged and chapter marked `final` | commit `31dd88f`; `docs/report/README.md` |
 
 > The fact sheets and dossiers are **drafts**: every fact carries a citation, but none has been
 > independently reviewed yet. Draft status is marked in `docs/report/README.md`.
@@ -39,7 +43,7 @@ This file answers three questions only: what is **done**, what is **in progress*
 |---|---|---|---|
 | Reference verification | H | 38 sources logged, 55 claim rows | finish the V rows on D2, then re-check every citation in the draft chapters (T-042) |
 | System fact sheets | H | six systems drafted; Table 1 merged in Chapter 3 | add the functional comparison rows on D4 (T-026) |
-| Benchmark protocol | B | v1 drafted | pilot on SIFT10K on D3 |
+| Benchmark protocol | B | v1 drafted; two pilot runs done (FAISS, pgvector) | Qdrant pilot (T-016) and the D5 core runs |
 | Chapter 1 draft | Y | complete draft, source-mapped; no measured numbers | Hayredin review (T-010 `[?]`) |
 | Chapter 2 and 3 review | Y / N | Y's six Chapter 2 findings are applied; Chapter 3 corrections merged with N's sign-off | Y re-checks Chapter 2, then both chapters can move to `final` |
 | Figures | N | script ready for Figs 5–7 | generate once `results/processed/main.csv` has real runs (T-041) |
@@ -49,9 +53,8 @@ This file answers three questions only: what is **done**, what is **in progress*
 | Blocker | Blocks | Who can unblock | Needed by |
 |---|---|---|---|
 | Instructor's exact submission time, rubric, word limit, citation style and AI policy not confirmed | final scope, abstract, Appendix E | Yohannes (instructor contact) | Day 1, 2026-12-14 |
-| Bemnet has not started a session yet; T-006, T-008, T-013, T-014, T-016–T-018 and the D5 Qdrant/FAISS runs sit with him | SIFT1M data, harness, pilot runs, Chapters 4–5 | `varus860` (Bemnet) | Day 2, 2026-12-15 |
-| SIFT1M data and the benchmark harness are not ready yet (T-006, T-008, T-014) | all core runs, including MongoDB T-032 | B | Day 2, 2026-12-15 |
-| Dataset download size and disk budget for SIFT1M + MS MARCO subset not yet measured | harness pilot | B | Day 2, 2026-12-15 |
+| Bemnet has not started a session yet; T-008, T-013, T-016–T-018, T-022, T-025, T-030, T-031, T-036, T-043 and the D5 Qdrant/FAISS runs sit with him | Qdrant adapter and pilot, DataFrame-shaped Chapters 4–5, D5 core runs | `varus860` (Bemnet) | Day 2, 2026-12-15 |
+| SIFT1M archive is 168,280,445 B and extract is ~0.73 GB; the 1M-vector RAM envelope is still untested | T-029–T-032 at 1M (`Q-007`) | B / Y | Day 4, 2026-12-17 |
 
 ## Scope at a glance
 

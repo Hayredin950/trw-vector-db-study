@@ -33,12 +33,12 @@ incomplete · `review` = complete draft awaiting reviewer · `final` = reviewed 
 | 2.2 | The curse of dimensionality | H | Y | `02-background.md` | draft |
 | 2.3 | Similarity metrics | H | Y | `02-background.md` | draft |
 | 2.4 | Prior studies, benchmarks, research gap | H | Y | `02-background.md` | draft |
-| 3 | Overview of database technologies | H | N | `03-database-technologies.md` | draft |
-| 3.1 | Relational databases and vector extensions | H | N | `03-database-technologies.md` | draft |
-| 3.2 | NoSQL databases and vector search | H | N | `03-database-technologies.md` | draft |
-| 3.3 | Native vector databases and ANN libraries | H | N | `03-database-technologies.md` | draft |
-| 3.4 | Hybrid approaches | H | N | `03-database-technologies.md` | draft |
-| 3.5 | Architectural and query-model comparison | H | N | `03-database-technologies.md` | draft |
+| 3 | Overview of database technologies | H | N | `03-database-technologies.md` | final |
+| 3.1 | Relational databases and vector extensions | H | N | `03-database-technologies.md` | final |
+| 3.2 | NoSQL databases and vector search | H | N | `03-database-technologies.md` | final |
+| 3.3 | Native vector databases and ANN libraries | H | N | `03-database-technologies.md` | final |
+| 3.4 | Hybrid approaches | H | N | `03-database-technologies.md` | final |
+| 3.5 | Architectural and query-model comparison | H | N | `03-database-technologies.md` | final |
 | 4 | Indexing and search algorithms | B | H | `04-algorithms.md` | scaffold |
 | 4.1 | Exact search | B | H | `04-algorithms.md` | scaffold |
 | 4.2 | HNSW | B | H | `04-algorithms.md` | scaffold |
@@ -94,7 +94,7 @@ A reviewer writes one line per chapter. "Looks fine" is not a sign-off.
 |---|---|---|---|---|
 | 1 | H | | | |
 | 2 | Y | 2026-12-14 | pass with findings | Six items below; the two substantive ones are the §2.2 conditional claim and the unmeasured interactive-rate sentence. All six applied by H on 2026-12-14; Y re-checks before `final`. |
-| 3 | N | 2026-12-14 | pass with corrections | Corrected two rows. Redis: vector sets are HNSW-based; FLAT, SVS-VAMANA and `FT.HYBRID` belong to Redis Search, now [36]. Milvus: hybrid search and scalar filtering were cited to the index page [24]; they now cite [37] and [38]. Evidence V-036–V-038, C-052–C-055. Other claims match [17]–[35]; Table 1 remains documentation evidence, not measurement. |
+| 3 | N | 2026-12-14 | pass with corrections | Corrected two rows. Redis: vector sets are HNSW-based; FLAT, SVS-VAMANA and `FT.HYBRID` belong to Redis Search, now [36]. Milvus: hybrid search and scalar filtering were cited to the index page [24]; they now cite [37] and [38]. Evidence V-036–V-038, C-052–C-055. Other claims match [17]–[35]; Table 1 remains documentation evidence, not measurement. Corrections merged in #10; H marked the chapter `final` 2026-12-14 because no number in it needs a run. |
 | 4 | H | | | |
 | 5 | Y | | | |
 | 6 | B | | | |

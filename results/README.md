@@ -36,7 +36,13 @@ Every run gets a row **before** it is used in the report.
 
 | Run ID | System | Dataset | Index | Params | Status | Notes |
 |---|---|---|---|---|---|---|
-| ⟦none yet⟧ | | | | | | pilot begins D3 |
+| `2026-12-14T17-57_faiss_sift1m-10000_hnsw_r1` | FAISS 1.16.1 | SIFT1M 10K subset | HNSW | M=16, efConstruction=64, efSearch=160 | valid | pilot: plumbing and correctness, 1 extension, not a study result |
+| `2026-12-14T17-58_pgvector_sift1m-10000_hnsw_r1` | PostgreSQL 19.0 / pgvector 1.0.0 | SIFT1M 10K subset | HNSW | m=16, ef_construction=64, ef_search=160 | valid | pilot: plumbing and correctness, 1 repetition, not a study result |
+
+Both pilot runs use the first 10,000 base vectors and 1,000 queries with newly computed exact
+top-10 ground truth; they exist to prove the harness, adapter, timing and JSONL path before the D5
+runs. Their numbers appear in `processed/` and must not be cited as study results. The Qdrant pilot
+is still open (T-016).
 
 Status: `valid` · `invalid` · `failed` · `superseded`.
 
