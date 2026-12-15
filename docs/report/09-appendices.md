@@ -5,14 +5,105 @@
 
 ## Appendix A — System configuration and benchmark commands
 
-Owner: Bemnet. Reviewer: Yohannes.
+Owner: Bemnet. Worker: Hayredin. Reviewer: Yohannes. Every value here is read off the machine that ran
+the benchmarks, not copied from a vendor page.
 
-- Hardware: CPU model, cores, RAM, disk, OS, kernel, Docker, Python.
-- Image tags and digests; client library versions (`benchmark/env.lock`).
-- Per-system index definitions and parameters (Table A.1).
-- Exact commands for load, build, query and processing.
-- Run-ID index: run ID → system → dataset → index → parameters → status.
-- Deviations from the protocol, with dates and affected run IDs.
+### A.1 Host
+
+| Item | Value |
+|---|---|
+| Machine | HP Laptop 15-bs0xx, firmware F.02 (2017-04-07) |
+| CPU | Intel Core i3-7100U @ 2.40 GHz, 2 physical cores, 4 logical threads, L3 3 MiB |
+| RAM / swap | 11.6 GiB / 8.0 GiB |
+| Disk | HS-SSD-E100 1024G SATA SSD; 52 GiB free on `/` when the core runs started |
+| OS / kernel | Ubuntu 24.04.5 LTS, Linux 7.0.0-44-generic |
+| Python / Docker | 3.13.9 / 29.9.0 (build f415da8) |
+| Topology | one node; every server, every client and the benchmark process share the host |
+
+The machine is a dual-core laptop, not a benchmark server. Absolute latencies are properties of this
+host. The comparison is still fair because every system ran on the same host, one at a time, with no
+other benchmark process running.
+
+### A.2 Software and images
+
+| Component | Version | Pin |
+|---|---|---|
+| PostgreSQL / pgvector | 19.0 (Debian 19.0-2.pgdg13+1) / 1.0.0 | `pgvector/pgvector:pg19@sha256:9829500…bb837` |
+| MongoDB Atlas local | 9.0.9 | `mongodb/mongodb-atlas-local:latest@sha256:c0308ff…449fb0` |
+| Qdrant | 1.20.3 server, 1.20.1 client | `qdrant/qdrant:v1.20.3@sha256:688a2aa…f3649` |
+| FAISS | 1.16.1 (CPU) | PyPI wheel |
+| Redis / Milvus | 8.12.2 / 3.0.7 | documented only, never started |
+| Clients | psycopg 3.3.3, pymongo 4.20.3, numpy 2.2.6, PyYAML 6.0.3 | `benchmark/env.lock` |
+
+The full digests are in `benchmark/env.lock`. Containers bind to loopback only
+(`127.0.0.1:5433`, `127.0.0.1:6333`, `127.0.0.1:27018`); the MongoDB URI needs
+`?directConnection=true`.
+
+### A.3 Index definition per system
+
+One parameter point was pre-registered for all four systems (`DECISIONS.md` D-020): graph degree 16,
+build breadth 64, query breadth 160, and `numCandidates` 200 for the one system that exposes a
+candidate list instead of a query breadth.
+
+**Table A.1.** Index definition as sent to each system.
+
+| System | Index | Build parameters | Query parameters | Table/collection |
+|---|---|---|---|---|
+| PostgreSQL + pgvector | HNSW, `vector_l2_ops` | `m = 16`, `ef_construction = 64`, `maintenance_work_mem = 1GB` | `hnsw.ef_search = 160` | `trw_items (id bigint, embedding vector(128))`, dropped and recreated per run |
+| MongoDB Atlas | `vectorSearch` index, `euclidean` | default Lucene HNSW; `numDimensions = 128` | `numCandidates = 200`, `limit = k` | `trw_items` dropped and recreated per run |
+| Qdrant | HNSW, `Distance.EUCLID` | `m = 16`, `ef_construct = 64` (built during upsert) | `hnsw_ef = 160` | collection `trw_items`, recreated per run |
+| FAISS | `IndexHNSWFlat(128, 16, METRIC_L2)` | `efConstruction = 64` | `efSearch = 160` | in-process; index written to `results/` for size |
+
+MongoDB does not expose graph degree or build breadth in the index definition, so the shared point is
+enforced only on the query side (`numCandidates`); the report says so rather than implying the two
+build parameters were matched.
+
+### A.4 Exact commands
+
+```bash
+# data and ground truth (once)
+python scripts/download_data.py --dataset sift1m
+python scripts/make_ground_truth.py --verify-sample 200
+
+# one configuration: warm-up, repetitions, recall, raw JSONL
+python benchmark/run.py --config benchmark/configs/sift1m-pgvector-hnsw.yaml --data-dir "$HOME/trw-data"
+
+# aggregate and plot
+python scripts/process_results.py
+python scripts/make_figures.py
+```
+
+`run.py` loads the dataset, builds the index once, runs 100 warm-up queries, then `repetitions ×
+1,000` measured queries, and writes one immutable JSONL file per repetition into `results/raw/`. A
+run id is a UTC timestamp, so re-running a config never overwrites an earlier result.
+
+### A.5 Run index
+
+Generated from `results/raw/`; `incomplete` means the file has no footer and is excluded from every
+statistic.
+
+| Run ID | System | Dataset | Index | `k` | Rep | Status |
+|---|---|---|---|---|---|---|
+| `2026-12-14T17-57_faiss_sift1m-10000_hnsw_r1` | faiss | sift1m-10000 | hnsw | 10 | 1 | complete |
+| `2026-12-14T17-58_pgvector_sift1m-10000_hnsw_r1` | pgvector | sift1m-10000 | hnsw | 10 | 1 | complete |
+| `2026-12-14T18-02_qdrant_sift1m-10000_hnsw_r1` | qdrant | sift1m-10000 | hnsw | 10 | 1 | complete |
+| `2026-12-14T18-05_mongodb_sift1m-10000_vector_r1` | mongodb | sift1m-10000 | vector | 10 | 1 | complete |
+| `2026-12-14T20-00_mongodb_sift1m_vector_r1` | mongodb | sift1m | vector | 10 | 1 | incomplete |
+| `2026-12-14T21-00_faiss_sift1m_hnsw_r1` | faiss | sift1m | hnsw | 10 | 1 | complete |
+| `2026-12-14T21-00_faiss_sift1m_hnsw_r2` | faiss | sift1m | hnsw | 10 | 2 | complete |
+| `2026-12-14T21-00_faiss_sift1m_hnsw_r3` | faiss | sift1m | hnsw | 10 | 3 | complete |
+| `2026-12-14T21-12_faiss_sift1m_hnsw_r1` | faiss | sift1m | hnsw | 100 | 1 | complete |
+| `2026-12-14T21-12_faiss_sift1m_hnsw_r2` | faiss | sift1m | hnsw | 100 | 2 | complete |
+| `2026-12-14T21-12_faiss_sift1m_hnsw_r3` | faiss | sift1m | hnsw | 100 | 3 | complete |
+
+### A.6 Deviations
+
+Six deviations are recorded in `results/README.md` §Deviations with the run IDs they affect. Three of
+them touch Chapter 6: the 20-query warm-up in the 10K MongoDB pilot (that run is plumbing only), the
+Atlas index timeout raised from 600 s to 1,800 s, and the two pgvector 1M attempts that failed on a
+64 MiB `/dev/shm` before the container was recreated with 1 GiB. The other three are the two interrupted
+MongoDB attempts and the Qdrant run killed by an agent restart; none of them produced a file that is
+used in any statistic.
 
 ## Appendix B — Full results, additional figures and statistical tests
 
