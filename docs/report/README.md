@@ -61,14 +61,14 @@ incomplete · `review` = complete draft awaiting reviewer · `final` = reviewed 
 | 6.4 | Functional and operational comparison | N | B | `06-results.md` | draft |
 | 6.5 | Summary table and decision matrix | N | B | `06-results.md` | scaffold |
 | 7 | Discussion | N | H | `07-discussion.md` | scaffold |
-| 7.1 | Interpretation of findings | N | H | `07-discussion.md` | scaffold |
+| 7.1 | Interpretation of findings | N | H | `07-discussion.md` | draft |
 | 7.2 | Strengths and weaknesses by category | N | H | `07-discussion.md` | draft |
-| 7.3 | Use-case recommendations | N | H | `07-discussion.md` | scaffold |
+| 7.3 | Use-case recommendations | N | H | `07-discussion.md` | draft |
 | 7.4 | Threats to validity | N | H | `07-discussion.md` | draft |
 | 8 | Conclusion and future work | Y | N | `08-conclusion.md` | scaffold |
 | 8.1 | Summary of contributions | Y | N | `08-conclusion.md` | scaffold |
 | 8.2 | Answers to the research questions | Y | N | `08-conclusion.md` | scaffold |
-| 8.3 | Future directions | Y | N | `08-conclusion.md` | scaffold |
+| 8.3 | Future directions | Y | N | `08-conclusion.md` | draft |
 
 ## Length ledger
 

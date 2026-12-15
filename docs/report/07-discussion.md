@@ -5,18 +5,90 @@
 
 ## 7.1 Interpretation of findings
 
-For each observed pattern, offer a mechanism and label it as a hypothesis:
+Every mechanism below is offered as an explanation of a measured pattern, not as a fact about the
+systems in general. Where the data cannot separate two explanations, both are stated and neither is
+asserted. The patterns themselves are in §6.1–6.3; the discussion does not introduce a number that is
+not already there.
 
-- Index design (graph vs list vs scan) explains the shape of the recall–latency curve.
-- Filtering strategy explains the low-selectivity difference: pre-filter, inline traversal or
-  post-filter.
-- Memory layout (in-memory graph, memory-mapped vectors, disk-resident graph) explains RSS and tail
-  latency.
-- Client/server overhead explains part of the FAISS vs database gap; quantify what the data supports,
-  and do not attribute all of it to the index.
-- Dataset properties (128-d SIFT vs 384-d text) limit generalisation.
+### 7.1.1 Why the spread is one order of magnitude
 
-Every explanation is tied to a measured table or explicitly marked as a hypothesis.
+The measured ordering is FAISS at 1.31 ms p50, Qdrant at 4.04 ms and pgvector at 23.04 ms, at recalls
+within a percentage point of each other (`k`=10, Table 7). Three mechanisms could produce that ordering,
+and the study can support two of them.
+
+*Transport is part of the answer, and it is bounded.* FAISS is a library call in the benchmark process;
+the other two are a Docker bridge hop plus a serialisation step in both directions. But the bridge
+alone does not explain 22 ms: Qdrant pays the same hop and answers in 4 ms. The transport explanation
+therefore accounts for the difference between FAISS and Qdrant — single-digit milliseconds on this host
+— and cannot account for the rest. This is a hypothesis about magnitude, and the study did not measure
+a loopback-RPC baseline that would bound it exactly.
+
+*Work per query inside the server is the rest of the answer.* pgvector executes the search inside
+PostgreSQL, so every query passes through the executor, the planner's plan for an `ORDER BY <-> LIMIT`,
+and a shared-memory handoff between the backend and the parallel workers, all of which the FAISS call
+does not have. The 1.43 GB relation it built is also larger than FAISS's 656 MB serialised index for
+the same graph shape, which suggests the graph is stored less densely in the heap (measured, §6.3); a
+larger working set costs more cache misses per hop. Both are mechanisms, not measurements: the study
+did not profile the server during the queries.
+
+*The graph topology cannot explain it, because the graph is the same.* All three were built at `m`=16
+and `ef_construction`=64 and searched at breadth 160. A difference in index quality would show up as a
+difference in recall at fixed search breadth, and the recalls are 0.9845, 0.9887 and 0.9909 — close
+enough that the latency gap cannot be bought accuracy, as §6.1 already notes.
+
+### 7.1.2 Why recall moves differently with `k`
+
+FAISS's recall falls from 0.9845 at `k`=10 to 0.9431 at `k`=100 while pgvector falls only from 0.9909
+to 0.9683 and Qdrant from 0.9887 to 0.9617 (Table 7). A candidate-list explanation fits: all three
+search a bounded list of neighbours determined by the query breadth, and then return the best `k` of
+what they found. At `k`=10 the list is long enough that the top ten are almost always inside it; at
+`k`=100 the tail of the answer has to come from further down the list, and any neighbour the traversal
+missed is now visible as missing recall. The pattern is consistent with a fixed breadth being spent on
+a larger answer, and it predicts that raising `ef_search` would recover the `k`=100 accuracy at a
+latency cost. That prediction was not tested, because the point was pre-registered and not swept, so it
+is stated as a hypothesis and not as a finding.
+
+### 7.1.3 Why Qdrant's repetitions differ
+
+Qdrant's three repetitions returned different recalls and very different medians (0.9926/0.9870/0.9865
+and 30.9/4.0/3.8 ms at `k`=10). The mechanism this study can support is that Qdrant builds and
+optimises segments asynchronously: `upsert` returns once the points are accepted, the HNSW graph for a
+segment is constructed afterwards, and a segment can be optimised again when it grows. The first
+repetition therefore queried an index that was still being reorganised — slower, and closer to
+exhaustive — and the later repetitions queried the settled graph. The direction of both changes is
+consistent with that mechanism: as the exact fallback disappears, latency drops and recall drops with
+it. The alternative explanation — that the later repetitions benefited from a warmer page cache —
+would predict a latency drop but not a *recall* drop, since caching does not change which neighbours a
+graph traversal finds. That asymmetry is why the asynchronous-build explanation is preferred here, and
+it is still a hypothesis: the harness did not read Qdrant's indexer state between repetitions.
+
+The practical consequence matters more than the mechanism. A benchmark that runs one repetition per
+configuration reports whichever of 31 ms or 4 ms the schedule produced, and neither is wrong. This is
+the reason §6.1 reports the spread instead of a single median.
+
+### 7.1.4 Why the build dominates and cannot be ranked
+
+The build took 892 s for FAISS, 1,164 s for pgvector and 171 s for Qdrant (§6.3), which looks like a
+6.8× advantage for Qdrant and is not one. Qdrant's number measures an ingest pipeline that builds in
+the background while the client keeps sending, not a blocking construction; pgvector's number is a
+`CREATE INDEX` that must finish before the first query, and FAISS's is an `add()` call that does the
+same. The three numbers answer three different questions, and the report does not divide them.
+
+The same data contains a warning about build-time comparisons in general: the identical FAISS index
+took 891.7 s in one run and 685.4 s in another, a 30 % difference with no change to code, data or
+parameters. On a two-core laptop with a desktop session running, that is the noise floor. Any published
+"builds N× faster" claim that rests on one build per system is therefore not supported by this class of
+experiment, including any claim this report could have made from a single run.
+
+### 7.1.5 What the dataset does and does not licence
+
+SIFT1M is 128-dimensional SIFT descriptors with exact Euclidean neighbours. Two of its properties
+bound the generalisation. It is *not* an embedding: the vectors are hand-crafted local descriptors, so
+their distance structure is not the distance structure of a sentence-transformer space, and a claim
+about semantic retrieval quality cannot be made from it (§7.4). And it is *small*: a million vectors
+fit in the RAM of an 11.6 GiB host, so every system here was effectively in memory and none of them was
+forced to page a graph from disk. A dataset one or two orders of magnitude larger would test the
+disk-resident part of the design space, which this study does not reach.
 
 ## 7.2 Strengths and weaknesses of each category
 
@@ -49,23 +121,72 @@ not softened here.
 
 ## 7.3 Use-case recommendations and decision guidance
 
-**Fig. 8.** Decision tree. Start with the constraints that eliminate options:
+Table 10 in §6.5 maps priorities to options. This section turns the same evidence into a short
+decision procedure for the three scenarios a course project or a first deployment usually faces, and
+states the cost that the table cannot show: what it takes to run a second system.
 
-1. Do you need multi-row transactions or joins? → relational extension is a strong default.
-2. Is the working set RAM-sized and latency-critical, and is Redis already operated? → in-memory
-   vector sets.
-3. Is vector search the core workload at large scale, with filtering and quantization? → native
-   vector DB.
-4. Are you building a research pipeline or an offline index with no operational requirements? →
-   library baseline.
-5. Are documents and vectors naturally co-located in an existing MongoDB deployment? → MongoDB, if
-   the memory and deployment constraints fit.
+### 7.3.1 The decision procedure
 
-For each recommendation, state the condition and the evidence. Include RAG, recommendation, image
-search and enterprise/transactional scenarios. Discuss the cost of running two systems (dual write,
-consistency, backup, on-call) qualitatively; a full TCO is out of scope.
+Start with the constraints that eliminate options rather than with the benchmark, because the
+benchmark only orders what is left.
 
-Do **not** write "X is best". Write "choose X when …, because … (evidence)".
+1. **Does the application already own a transactional store?** If the vectors describe rows that are
+   already in PostgreSQL, the extension keeps the vector and the row in one transaction, one backup and
+   one authorisation model. Choose pgvector when that co-location, not raw latency, is the deciding
+   constraint — and accept about 23 ms p50 here rather than 1.3 ms (§6.1).
+2. **Does the application already own a document store?** The same argument applies to MongoDB, with
+   the extra caveat that its search index is a separate process with its own build lifecycle and memory
+   (§6.3, §7.4), so the operational saving on the write path is partly paid back on the index path.
+3. **Is vector search the product rather than a feature?** If filtering, hybrid retrieval and a
+   distributed deployment path are on the roadmap, a native vector database is the category built for
+   that, and Qdrant's 4.04 ms at recall 0.9887 with payload filters documented is the measured data
+   point here (§6.1, Table 9).
+4. **Is the index offline or embedded?** If nothing needs a server — an evaluation pipeline, a research
+   prototype, a batch job — FAISS gives the lowest latency and the exact baseline from the same code,
+   and imposes no operational surface at all (§6.3).
+5. **None of the above, and the working set is RAM-sized?** Redis is the documented candidate, and the
+   study did not measure it (§6.0). Treat the category claim as unverified on this host.
+
+### 7.3.2 Three scenarios
+
+**Retrieval-augmented generation over an application's own documents.** The passages usually already
+live in an operational store, and the index must be updated as documents change. The decision is
+dominated by the update path, not by the median query: an extension or a document store keeps the
+write single, a native vector database introduces a second write that has to be made consistent
+(§3.4), and a library has no write path at all beyond a rebuild. The measured latency differences are
+real but secondary, because a RAG request spends most of its budget in the generator, not in the
+retriever.
+
+**Image or media similarity search.** Vectors are produced by a model the application already runs,
+the corpus is large and mostly append-only, and metadata filters (tenant, date, moderation state) are
+routinely required. That combination points to a system with filtering inside the search — the
+relational extension, the document store or a native vector database — and away from a library, whose
+filtering is application-side (Table 9). FAISS remains the right tool for the offline evaluation that
+precedes the choice.
+
+**Analytical or research workload.** A fixed corpus, no concurrent writers, an exact baseline needed
+for validation. The library wins on every axis that matters here, and the 1.3 ms median is a bonus
+rather than the reason.
+
+### 7.3.3 The cost of a second system
+
+Every option except the extension and the document store adds a system to operate. The cost is not the
+licence; it is the dual write and everything downstream of it. A write that succeeds in the application
+database and fails in the vector store leaves the two permanently inconsistent unless the application
+retries, reconciles or rebuilds, and none of the systems in this study provides a transaction that
+spans both. Backups must be taken in two places and restored to a consistent pair. Monitoring, access
+control and on-call all double. A full total-cost-of-ownership model is out of scope for this report,
+and the qualitative statement is enough to explain why co-location often wins: the fastest index is not
+worth a permanently inconsistent corpus.
+
+### 7.3.4 What the guidance refuses to say
+
+No row of Table 10 says a system is best. Each says what to choose under a condition, with the table or
+document that supports it, and what would change the answer. Two of the six systems were never
+measured, so their rows are statements about documented capability and nothing else. The measured
+ordering between the three HNSW systems is a property of a two-core laptop on one dataset (§7.4), and a
+team that adopts it as a general law will be over-fitting to this study in exactly the way §7.4 warns
+against.
 
 ## 7.4 Threats to validity and limitations
 
