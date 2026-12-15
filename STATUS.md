@@ -40,7 +40,12 @@ This file answers three questions only: what is **done**, what is **in progress*
 | Chapter 4 drafted in full (7 subsections + Table 2), owner B to review | `docs/report/04-algorithms.md`; T-018 |
 | Chapter 5 drafted in full (6 subsections + Tables 3–6), owner B to review | `docs/report/05-methodology.md`; T-022 |
 | Appendix C drafted (schema and query examples for all four measured systems) | `docs/report/09-appendices.md` §C |
-| **First SIFT1M 1M-scale study result: FAISS HNSW, `M=16`, `efConstruction=64`, `efSearch=160`, k=10, three valid repetitions** (recall@10 0.9845 in every rep, p50 1.1–1.3 ms, build 891.7 s, index 656 MB) | `results/raw/2026-12-14T21-00_faiss_sift1m_hnsw_r1…r3`; `results/processed/main.csv`; T-031 (helper run by H) |
+| **Core SIFT1M 1M series: FAISS, pgvector and Qdrant at `k`=10 and `k`=100, three valid repetitions each** (22 valid runs; one incomplete MongoDB attempt kept as evidence) | `results/raw/`; `results/processed/main.csv`, `runs.csv`; T-030, T-031 (helper runs by H) |
+| Four-system 10K pilot analysed and separated from the study aggregates: `process_results.py` v3 writes `pilot.csv` and `pilot-summary.csv` and excludes pilot datasets from every study table | `results/processed/pilot*.csv`; `results/README.md`; T-024 |
+| Chapter 6 §6.1–6.3 and §6.5 written from the measured runs (H); §6.2 and Tables 8a–8b written from the processed tables by N and state the RQ2 axes that were not run | `docs/report/06-results.md`; `main.csv`, `iso-recall.csv`; T-037 |
+| Chapter 7 §7.1–7.4 drafted from the measured runs (H); every §7.1 number re-verified by N against `main.csv` and `runs.csv` | `docs/report/07-discussion.md`; T-038 |
+| Data figures 5, 5b and 7 generated from `main.csv`; Fig. 6 skipped because no run records concurrency | `figures/fig-05-*.pdf`, `fig-05b-*.pdf`, `fig-07-*.pdf`; `figures/README.md`; T-041 |
+| MS MARCO series closed as an exclusion with a recorded reason, not as a lost run | `data/README.md` MS MARCO status; `results/README.md` Missing runs; T-034 |
 
 > The fact sheets and dossiers are **drafts**: every fact carries a citation, but none has been
 > independently reviewed yet. Draft status is marked in `docs/report/README.md`.
@@ -49,13 +54,13 @@ This file answers three questions only: what is **done**, what is **in progress*
 
 | Work | Worker | Where it stopped | Next action |
 |---|---|---|---|
-| Core SIFT1M 1M runs (T-029–T-032) | H | FAISS k=10 complete and valid; FAISS k=100, pgvector k=10/k=100, Qdrant k=10/k=100 queued in one sequential chain; MongoDB k=10/k=100 still to run (its Atlas index took ~50 min to build on this host) | let the chain finish, then run the two MongoDB configs; every run is detached so an agent restart does not kill it |
-| Results tables and Chapter 6 | N (Ch 6), H (running the measurements) | §6.4 Table 9 is a draft; 6.1–6.3, 6.5 are scaffolds; `results/processed/main.csv` now has one real 1M aggregate | write 6.1–6.3 and 6.5 from `results/processed/` once all systems have six runs |
+| MongoDB 1M series (T-032) | H | six 1M repetitions not run; the only 1M file is the incomplete `2026-12-14T20-00` attempt (108 of 1,000 queries) | run the six repetitions on an otherwise idle host, or close T-032 as an exclusion before D6 |
+| Chapter 6 and Chapter 7 review | Bemnet (Ch 6), independent (Ch 7) | both chapters drafted from the measured runs; H authored §6.1/§6.3/§6.5 and §7.1–7.4, so their review cannot be H's | review the numbers against `results/processed/`, then mark `[?]`→`final` |
+| Chapter diagrams: Figs 1–4 and 8 | chapter owners | not drawn; they are conceptual, not script output | draw them in the chapters that define them before the full draft is assembled (T-045) |
 | Chapters 4 and 5 review | B | both drafted in full by H as helper | B reviews and either signs off or lists findings |
 | System fact sheets | H | six systems drafted; Table 1 merged in Chapter 3; Table 9 drafted (T-026 `[?]`) | B reviews Table 9 |
 | Chapter 1 draft | Y | complete draft, source-mapped; no measured numbers | Hayredin review (T-010 `[?]`) |
 | Chapter 2 and 3 review | Y / N | Y's six Chapter 2 findings are applied; Chapter 3 corrections merged with N's sign-off | Y re-checks Chapter 2, then both chapters can move to `final` |
-| Figures | N | script ready for Figs 5–7 | generate once `main.csv` has all four systems (T-041) |
 | Abstract, conclusion, appendices A/B/D/E | Y / B / N | not started | need the finished result tables first |
 
 ## Blocked
@@ -63,7 +68,7 @@ This file answers three questions only: what is **done**, what is **in progress*
 | Blocker | Blocks | Who can unblock | Needed by |
 |---|---|---|---|
 | Instructor's exact submission time, rubric, word limit, citation style and AI policy not confirmed | final scope, abstract, Appendix E | Yohannes (instructor contact) | Day 1, 2026-12-14 |
-| Bemnet has not started a session yet; T-008, T-013, T-016–T-018, T-022, T-025, T-030, T-031, T-036, T-043 and the D5 Qdrant/FAISS runs sit with him | Qdrant adapter and pilot, DataFrame-shaped Chapters 4–5, D5 core runs | `varus860` (Bemnet) | Day 2, 2026-12-15 |
+| Bemnet has not started a session yet; T-008, T-013, T-016–T-018, T-022, T-025, T-036 and T-043, the chapters 4–5 review and Table 9 review sit with him | Qdrant adapter sign-off, DataFrame-shaped Chapters 4–5 review, raw-results audit, appendices | `varus860` (Bemnet) | Day 2, 2026-12-15 |
 | The host reboots roughly every two hours (two reboots on 2026-12-14, one took a 1M MongoDB run with it), so long runs are detached and sequenced, and every lost run is recorded as a deviation | MongoDB's ~50-minute Atlas index build, pgvector/Qdrant builds | nobody; mitigations are `setsid` runs, `unless-stopped` containers and a recorded deviation | ongoing |
 | MongoDB 1M query latency is unstable while the Atlas search node is saturated, and its index build is 4–5× slower than pgvector's or Qdrant's on this host | T-032's six valid repetitions | H (run them one at a time on an otherwise idle host) | Day 3, 2026-12-15 |
 | The report body is ~11.8k words against a working assumption of 6,000–8,000, because the rubric is unconfirmed | submission | Yohannes (Q-001) | Day 3, 2026-12-15 |

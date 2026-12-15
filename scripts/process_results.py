@@ -7,11 +7,18 @@ file wins. Missing/failed runs stay visible as failed rows.
 Outputs in ``results/processed/``:
 
 - ``runs.csv``        one row per raw run, with its status and summary;
+- ``pilot.csv``       one row per pilot run, kept out of the study tables;
+- ``pilot-summary.csv`` pilot aggregates with the same CI method;
 - ``main.csv``        system x index x k x params aggregates with bootstrap CIs;
 - ``scaling.csv``     dataset-size / concurrency aggregates (RQ2);
 - ``filters.csv``     filter-sensitivity aggregates (RQ2);
 - ``iso-recall.csv``  interpolated p50/p95 latency at recall 0.90 and 0.95;
 - ``manifest.json``   input hashes, counts, method, seed and timestamp.
+
+A run is a pilot when its ``dataset`` matches ``--pilot-dataset`` (default
+``sift1m-10000``). Pilots are plumbing checks on a subset, not study results, so
+they stay in ``runs.csv`` and ``pilot*.csv`` but never enter ``main.csv`` or the
+other study tables. The rule is written to the manifest.
 
 The bootstrap resamples queries, not runs: the interval describes uncertainty
 over the query sample. Run-to-run spread is reported separately as
@@ -39,9 +46,10 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = "process_results.py v2"
+VERSION = "process_results.py v3"
 CI_LEVEL = 95
 ISO_TARGETS = (0.90, 0.95)
+DEFAULT_PILOT_DATASETS = ["sift1m-10000"]
 
 RUN_FIELDS = [
     "run_id", "dataset", "n_base", "dim", "metric", "system", "system_version",
@@ -57,6 +65,13 @@ MAIN_FIELDS = [
     "recall_ci95_high", "recall_min", "recall_max", "latency_p50_ms",
     "latency_p95_ms", "latency_p99_ms", "qps_mean", "index_build_s",
     "index_size_bytes", "peak_rss_bytes", "status",
+]
+
+PILOT_SUMMARY_FIELDS = [
+    "dataset", "n_base", "system", "system_version", "index", "k", "params",
+    "repetition", "runs", "queries_ok", "recall_mean", "recall_ci95_low",
+    "recall_ci95_high", "latency_p50_ms", "latency_p95_ms", "latency_p99_ms",
+    "qps_mean", "index_build_s", "index_size_bytes", "peak_rss_bytes", "status",
 ]
 
 SCALING_FIELDS = [
@@ -137,9 +152,9 @@ def bootstrap_mean_ci(values: list[float], resamples: int, seed: int) -> tuple[f
 def display_path(path: Path) -> str:
     """Path relative to the repo when possible; raw may live outside during tests."""
     try:
-        return str(path.resolve().relative_to(ROOT))
+        return path.resolve().relative_to(ROOT).as_posix()
     except ValueError:
-        return str(path)
+        return path.resolve().as_posix()
 
 
 def read_run(path: Path) -> dict:
@@ -374,6 +389,13 @@ def main() -> int:
     parser.add_argument("--bootstrap", type=int, default=2000,
                         help="resamples for the 95%% CI; 0 disables the interval")
     parser.add_argument("--seed", type=int, default=20261214)
+    parser.add_argument(
+        "--pilot-dataset",
+        action="append",
+        default=None,
+        help="dataset name treated as a pilot and kept out of the study tables "
+             "(repeatable; default: sift1m-10000)",
+    )
     args = parser.parse_args()
 
     raw = Path(args.raw)
@@ -384,20 +406,36 @@ def main() -> int:
         return 0
 
     runs = [read_run(path) for path in files]
+    pilot_datasets = set(args.pilot_dataset or DEFAULT_PILOT_DATASETS)
+    pilot_runs = [run for run in runs if run.get("dataset") in pilot_datasets]
+    study_runs = [run for run in runs if run.get("dataset") not in pilot_datasets]
     write_csv(out / "runs.csv", runs, RUN_FIELDS)
+    write_csv(out / "pilot.csv", pilot_runs, RUN_FIELDS)
 
+    pilot_rows = aggregate(
+        pilot_runs,
+        ["dataset", "n_base", "system", "system_version", "index", "k", "params", "repetition"],
+        args.bootstrap,
+        args.seed,
+    )
     main_rows = aggregate(
-        runs,
+        study_runs,
         ["dataset", "n_base", "system", "index", "k", "params", "concurrency", "filter"],
         args.bootstrap,
         args.seed,
     )
     scaling_rows = aggregate(
-        runs, ["dataset", "system", "index", "k", "n_base", "concurrency"], args.bootstrap, args.seed
+        study_runs,
+        ["dataset", "system", "index", "k", "n_base", "concurrency"],
+        args.bootstrap,
+        args.seed,
     )
-    filter_rows = aggregate(runs, ["dataset", "system", "index", "k", "filter"], args.bootstrap, args.seed)
+    filter_rows = aggregate(
+        study_runs, ["dataset", "system", "index", "k", "filter"], args.bootstrap, args.seed
+    )
     iso_rows = iso_recall(main_rows)
 
+    write_csv(out / "pilot-summary.csv", pilot_rows, PILOT_SUMMARY_FIELDS)
     write_csv(out / "main.csv", main_rows, MAIN_FIELDS)
     write_csv(out / "scaling.csv", scaling_rows, SCALING_FIELDS)
     write_csv(out / "filters.csv", filter_rows, FILTER_FIELDS)
@@ -414,6 +452,11 @@ def main() -> int:
         "incomplete_runs": counts.get("incomplete", 0),
         "invalid_runs": counts.get("invalid", 0),
         "failed_runs": counts.get("failed", 0),
+        "pilot": {
+            "datasets": sorted(pilot_datasets),
+            "runs": len(pilot_runs),
+            "rule": "a run whose dataset matches --pilot-dataset is plumbing and is excluded from the study tables",
+        },
         "bootstrap": {
             "resamples": args.bootstrap,
             "seed": args.seed,
@@ -425,6 +468,8 @@ def main() -> int:
             "method": "linear interpolation in recall between adjacent configurations",
         },
         "rows": {
+            "pilot": len(pilot_runs),
+            "pilot_summary": len(pilot_rows),
             "main": len(main_rows),
             "scaling": len(scaling_rows),
             "filters": len(filter_rows),
@@ -435,7 +480,9 @@ def main() -> int:
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
     print(f"Wrote {out / 'runs.csv'} ({len(runs)} runs)")
-    print(f"Wrote {out / 'main.csv'} ({len(main_rows)} aggregates)")
+    print(f"Wrote {out / 'pilot.csv'} ({len(pilot_runs)} pilot runs)")
+    print(f"Wrote {out / 'pilot-summary.csv'} ({len(pilot_rows)} pilot aggregates)")
+    print(f"Wrote {out / 'main.csv'} ({len(main_rows)} aggregates from {len(study_runs)} study runs)")
     print(f"Wrote {out / 'scaling.csv'} ({len(scaling_rows)} rows)")
     print(f"Wrote {out / 'filters.csv'} ({len(filter_rows)} rows)")
     print(f"Wrote {out / 'iso-recall.csv'} ({len(iso_rows)} rows)")
@@ -443,10 +490,12 @@ def main() -> int:
     skipped = len(runs) - counts.get("valid", 0)
     if skipped:
         print(f"WARNING: {skipped} run(s) are incomplete, invalid or failed; see runs.csv")
-    if not any(run.get("concurrency") not in ("", None) for run in runs):
-        print("NOTE: no header carries `concurrency`; the concurrency axis will be empty.")
-    if not any(run.get("filter") not in ("", None) for run in runs):
-        print("NOTE: no header carries `filter`; filters.csv contains the header only.")
+    if pilot_runs:
+        print(f"NOTE: {len(pilot_runs)} pilot run(s) excluded from main/scaling/filters/iso-recall.")
+    if not any(run.get("concurrency") not in ("", None) for run in study_runs):
+        print("NOTE: no study header carries `concurrency`; every concurrency value is empty.")
+    if not any(run.get("filter") not in ("", None) for run in study_runs):
+        print("NOTE: no study header carries `filter`; every filter value is empty.")
     return 0
 
 

@@ -56,6 +56,19 @@ collection storage only, not the vector index.
 
 Status: `valid` · `invalid` · `failed` · `superseded`.
 
+## Missing runs
+
+Every planned series that has no raw file is listed here with the reason, so that an empty table cell
+can be traced to a decision rather than to a lost file.
+
+| Planned series | Status | Reason | Where the report says so |
+|---|---|---|---|
+| MS MARCO 50K core runs (T-034) | not run | the conditional subset was never built: no 50K passage embedding, ID-list hash or exact ground truth exists in the data directory, and `sentence-transformers` is not installed in the environment used for this work (T-033 stayed open) | `data/README.md` MS MARCO status; §7.4 |
+| MongoDB 1M core runs (T-032) | attempted, incomplete | `2026-12-14T20-00_mongodb_sift1m_vector_r1` stopped after 108 of 1,000 queries when the host rebooted; no later 1M MongoDB attempt was made | Table 7 note; §7.4; deviation log above |
+| SIFT 100K and 500K subsets | not run | the 1M core fit on all measured systems, so the reduced-scale contingency was not triggered and the D5 window went to four systems at 1M; no subset ground truth was computed | Table 8a; §6.2 |
+| Concurrency 1 vs 8, filter selectivity 1/10/50 % | not run | `benchmark/common.py` has no `concurrency` or `filter` header field, so no adapter could record the axis; `scaling.csv` and `filters.csv` carry the column with no value | Table 8a; §6.2; §7.4 |
+| `ef_search` sweep for iso-recall | not run | one pre-registered parameter point per system (D-020); with one point per `k` the target recall is not bracketed, so `iso-recall.csv` reports `not_bracketed` | Table 8a; §6.2 |
+
 ## Audit (T-036)
 
 - [ ] Every measured configuration in the protocol has three valid repetitions.
@@ -85,11 +98,17 @@ lost to a host restart. State it, do not hide it.
 `scripts/process_results.py` reads `raw/` and writes `processed/`:
 
 - `runs.csv` — one row per run with summary statistics and, for a bad run, the reason;
+- `pilot.csv` — one row per pilot run, and `pilot-summary.csv` its aggregates;
 - `main.csv` — system × index × `k` × params aggregates with bootstrap intervals;
 - `scaling.csv` — dataset-size and concurrency aggregates (RQ2);
 - `filters.csv` — filter-selectivity aggregates (RQ2);
 - `iso-recall.csv` — p50/p95 interpolated at recall 0.90 and 0.95, with the bracketing params;
 - `manifest.json` — input hashes, script version, method, seed and timestamp.
+
+A run whose `dataset` matches `--pilot-dataset` (default `sift1m-10000`) is a pilot. Pilots remain in
+`runs.csv` and `pilot*.csv`, but are excluded from `main.csv`, `scaling.csv`, `filters.csv` and
+`iso-recall.csv`; the rule and the pilot count are written to the manifest. This is what keeps the
+10K plumbing runs out of the 1M study tables.
 
 The bootstrap resamples **queries within a group** (2,000 resamples, seed in the manifest); the
 interval describes uncertainty over the query sample. Run-to-run spread is reported separately as

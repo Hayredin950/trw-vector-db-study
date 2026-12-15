@@ -94,6 +94,15 @@ reader can rebuild it. The model itself is Apache-2.0 [31], which does not chang
 Conditional on D-008 and T-033. If it is not ready by Day 4, it is a qualitative example or it is
 dropped, and §5.3 says so.
 
+**Status at the D5 freeze (T-034): not built, not run.** The resolution is an exclusion, and this is
+the record of it. No MS MARCO run ID exists in `results/raw/`; no 50K passage embedding matrix, no
+ID-list SHA-256 and no exact top-100 file exists in the data directory used here; `sentence-transformers`
+is not installed in the environment used for this work. The semantic series is therefore absent from
+Chapter 6, no result rests on it, and §7.4 states the external-validity cost: the study has no evidence
+about 384-dimensional embedding distributions, only about 128-dimensional SIFT descriptors. If the
+subset is built later it starts a new series with its own run IDs and ground truth; it is not merged
+into the SIFT1M tables and it does not reopen this task.
+
 ### Optional stretch sets
 
 GloVe (100/300-d) and GIST (960-d) are **not** in the core. If used, they follow the same rules and

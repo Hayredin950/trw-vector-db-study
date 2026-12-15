@@ -185,7 +185,9 @@ def fig_resources(rows: list[dict[str, str]], out: Path, plt) -> bool:
     fig, axes = plt.subplots(1, 3, figsize=(9, 3.6))
     for axis, (field, label, divisor) in zip(axes, panels):
         items = [(row, number(row.get(field))) for row in rows]
-        items = [(row, value) for row, value in items if value is not None]
+        # A client that reports 0 for a size has not measured it; a zero bar would
+        # read as "zero bytes", so the row is omitted instead (Qdrant today).
+        items = [(row, value) for row, value in items if value is not None and value > 0]
         if not items:
             axis.set_visible(False)
             continue
@@ -194,7 +196,7 @@ def fig_resources(rows: list[dict[str, str]], out: Path, plt) -> bool:
         axis.set_ylabel(label)
         axis.set_xticks(list(positions))
         axis.set_xticklabels(
-            [f"{row['system']}\n{row['index']}" for row, _ in items],
+            [f"{row['system']}\n{row['index']} k={row.get('k', '?')}" for row, _ in items],
             rotation=30,
             ha="right",
             fontsize=7,

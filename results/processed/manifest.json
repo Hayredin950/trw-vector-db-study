@@ -1,11 +1,18 @@
 {
-  "script": "process_results.py v2",
-  "generated_utc": "2026-12-15T04:26:46Z",
+  "script": "process_results.py v3",
+  "generated_utc": "2026-12-15T07:30:24Z",
   "raw_files": 23,
   "valid_runs": 22,
   "incomplete_runs": 1,
   "invalid_runs": 0,
   "failed_runs": 0,
+  "pilot": {
+    "datasets": [
+      "sift1m-10000"
+    ],
+    "runs": 4,
+    "rule": "a run whose dataset matches --pilot-dataset is plumbing and is excluded from the study tables"
+  },
   "bootstrap": {
     "resamples": 2000,
     "seed": 20261214,
@@ -20,10 +27,12 @@
     "method": "linear interpolation in recall between adjacent configurations"
   },
   "rows": {
-    "main": 10,
-    "scaling": 10,
-    "filters": 10,
-    "iso_recall": 20
+    "pilot": 4,
+    "pilot_summary": 4,
+    "main": 6,
+    "scaling": 6,
+    "filters": 6,
+    "iso_recall": 12
   },
   "inputs": {
     "2026-12-14T17-57_faiss_sift1m-10000_hnsw_r1.jsonl": "c3a918cc08ad1188afe3130d1f6e2050efa8a8abcff9bdb7d835e32893016b1c",
