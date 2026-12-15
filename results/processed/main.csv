@@ -1,4 +1,10 @@
 dataset,n_base,system,index,k,params,concurrency,filter,runs,queries_ok,recall_mean,recall_ci95_low,recall_ci95_high,recall_min,recall_max,latency_p50_ms,latency_p95_ms,latency_p99_ms,qps_mean,index_build_s,index_size_bytes,peak_rss_bytes,status
+sift1m,1000000,faiss,hnsw,10,"{""M"":16,""efConstruction"":64,""efSearch"":160}",,,3,3000,0.9845,0.982867,0.986101,0.9845,0.9845,1.311,1.787,2.274,673.086,891.661,656258362,1260720128,ok
+sift1m,1000000,faiss,hnsw,100,"{""M"":16,""efConstruction"":64,""efSearch"":160}",,,3,3000,0.94308,0.940863,0.945163,0.94308,0.94308,1.822,2.614,3.067,416.129,685.352,656258362,1260748800,ok
+sift1m,1000000,pgvector,hnsw,10,"{""ef_construction"":64,""ef_search"":160,""m"":16,""maintenance_work_mem"":""1GB""}",,,3,3000,0.9909,0.989667,0.992134,0.9909,0.9909,23.043,34.384,44.669,39.128,1163.99,1427808256,1063247872,ok
+sift1m,1000000,pgvector,hnsw,100,"{""ef_construction"":64,""ef_search"":160,""m"":16,""maintenance_work_mem"":""1GB""}",,,3,3000,0.96828,0.966783,0.969663,0.96828,0.96828,23.366,31.148,39.561,40.373,1027.354,1427800064,1062445056,ok
+sift1m,1000000,qdrant,hnsw,10,"{""ef_construct"":64,""hnsw_ef"":160,""m"":16}",,,3,3000,0.9887,0.987267,0.990067,0.9865,0.9926,4.037,31.789,52.069,59.358,170.858,0,1063362560,ok
+sift1m,1000000,qdrant,hnsw,100,"{""ef_construct"":64,""hnsw_ef"":160,""m"":16}",,,3,3000,0.961717,0.959969,0.963504,0.95621,0.96832,8.393,23.49,38.469,79.994,194.161,0,1063337984,ok
 sift1m-10000,10000,faiss,hnsw,10,"{""M"":16,""efConstruction"":64,""efSearch"":160}",,,1,1000,1.0,1.0,1.0,1.0,1.0,0.215,0.26,0.282,4008.222,0.389,6560442,1063501824,ok
 sift1m-10000,10000,mongodb,vector,10,"{""numCandidates"":200}",,,1,1000,1.0,1.0,1.0,1.0,1.0,7.039,12.864,17.42,126.716,8.295,4096,1063481344,ok
 sift1m-10000,10000,pgvector,hnsw,10,"{""ef_construction"":64,""ef_search"":160,""m"":16,""maintenance_work_mem"":""1GB""}",,,1,1000,0.9997,0.9993,1.0,0.9997,0.9997,1.738,2.05,2.387,557.662,4.687,14458880,1063698432,ok

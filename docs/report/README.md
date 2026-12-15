@@ -98,7 +98,7 @@ first so that trimming is a subtraction, not a rewrite. When Q-001 is answered, 
 | Ref | Component | Owner | Reviewer | File | Status |
 |---|---|---|---|---|---|
 | BM-01 | References | H | All | `../../sources/references.md` | draft |
-| BM-02 | Appendix A: configuration and commands | B | Y | `09-appendices.md` §A | scaffold |
+| BM-02 | Appendix A: configuration and commands | B | Y | `09-appendices.md` §A | draft (H) |
 | BM-03 | Appendix B: full results and statistics | N | B | `09-appendices.md` §B | scaffold |
 | BM-04 | Appendix C: schema and query examples | H | N | `09-appendices.md` §C | draft |
 | BM-05 | Appendix D: reproducibility package | B | N | `09-appendices.md` §D | draft |

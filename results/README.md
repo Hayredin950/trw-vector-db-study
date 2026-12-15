@@ -40,6 +40,12 @@ Every run gets a row **before** it is used in the report.
 | `2026-12-14T17-58_pgvector_sift1m-10000_hnsw_r1` | PostgreSQL 19.0 / pgvector 1.0.0 | SIFT1M 10K subset | HNSW | m=16, ef_construction=64, ef_search=160 | valid | pilot: plumbing and correctness, 1 repetition, not a study result |
 | `2026-12-14T18-02_qdrant_sift1m-10000_hnsw_r1` | Qdrant 1.20.3 | SIFT1M 10K subset | HNSW | m=16, ef_construct=64, hnsw_ef=160 | valid | pilot: plumbing and correctness, 1 repetition, not a study result; collection size reported as 0 B (not measured by the adapter yet) |
 | `2026-12-14T18-05_mongodb_sift1m-10000_vector_r1` | MongoDB 9.0.9 (local Atlas) | SIFT1M 10K subset | vectorSearch | numCandidates=200 | valid | pilot: plumbing and correctness, 1 repetition, not a study result; size 4096 B is collection storage only, not the search index |
+| `2026-12-14T21-00_faiss_sift1m_hnsw_r1..r3` | FAISS 1.16.1 | SIFT1M | HNSW | M=16, efConstruction=64, efSearch=160 | valid | core study, k=10, 3 repetitions; build 891.7 s, index 656,258,362 B |
+| `2026-12-14T21-12_faiss_sift1m_hnsw_r1..r3` | FAISS 1.16.1 | SIFT1M | HNSW | M=16, efConstruction=64, efSearch=160 | valid | core study, k=100, 3 repetitions; the same index definition rebuilt, 685.4 s this time (build time varies ~30 % run to run on this host) |
+| `2026-12-15T03-51_pgvector_sift1m_hnsw_r1..r3` | PostgreSQL 19.0 / pgvector 1.0.0 | SIFT1M | HNSW | m=16, ef_construction=64, ef_search=160 | valid | core study, k=10, 3 repetitions; ingest 291.0 s, build 1164.0 s, index 1,427,808,256 B |
+| `2026-12-15T04-13_pgvector_sift1m_hnsw_r1..r3` | PostgreSQL 19.0 / pgvector 1.0.0 | SIFT1M | HNSW | m=16, ef_construction=64, ef_search=160 | valid | core study, k=100, 3 repetitions |
+| `2026-12-15T04-17_qdrant_sift1m_hnsw_r1..r3` | Qdrant 1.20.3 | SIFT1M | HNSW | m=16, ef_construct=64, hnsw_ef=160 | valid | core study, k=10, 3 repetitions; build 170.9 s; client reports 0 B, container `du` measured 752,024,113 B after the k=100 build |
+| `2026-12-15T04-23_qdrant_sift1m_hnsw_r1..r3` | Qdrant 1.20.3 | SIFT1M | HNSW | m=16, ef_construct=64, hnsw_ef=160 | valid | core study, k=100, 3 repetitions; recall falls and latency drops between repetitions because Qdrant keeps building and optimising segments asynchronously |
 
 Both pilot runs use the first 10,000 base vectors and 1,000 queries with newly computed exact
 top-10 ground truth; they exist to prove the harness, adapter, timing and JSONL path before the D5

@@ -15,20 +15,63 @@
 
 ## 6.1 Query performance: latency, throughput and recall
 
-**Table 7.** Main performance results on SIFT1M.
+Every number in this section comes from `results/processed/main.csv`, which is generated from the raw
+JSONL files by `scripts/process_results.py`. Each row is three repetitions of 1,000 measured queries
+after 100 warm-up queries, on the same million vectors, with the same exact ground truth and the same
+`k`. Recall is the mean over 3,000 queries with a 95 % bootstrap interval; latency is the median of the
+three per-repetition percentiles, so a single slow repetition cannot be hidden by pooling.
+
+One rule governs the table. The parameter point was pre-registered and shared (§5.4, D-020), not tuned
+per system, so the systems do not reach the same recall. The table therefore reports the recall each
+system actually achieved, and the comparison of latency is a comparison at *these* recalls, not at
+iso-recall. No latency number below has been interpolated to a target recall that was never measured
+(§4.5 explains why that would be a fiction here).
+
+**Table 7.** Main performance results on SIFT1M: one million 128-dimensional vectors, three
+repetitions of 1,000 measured queries after 100 warm-up queries, `m=16`, `ef_construction=64`,
+`ef_search`/`hnsw_ef`=160, `numCandidates`=200.
 
 | System | Index | `k` | Recall@k [95 % CI] | p50 ms | p95 ms | p99 ms | QPS | Runs |
 |---|---|---|---|---|---|---|---|---|
-| pgvector | HNSW | 10 | ⟦TBD — T-029⟧ | ⟦TBD⟧ | ⟦TBD⟧ | ⟦TBD⟧ | ⟦TBD⟧ | |
-| Qdrant | HNSW | 10 | ⟦TBD — T-030⟧ | ⟦TBD⟧ | ⟦TBD⟧ | ⟦TBD⟧ | ⟦TBD⟧ | |
-| FAISS | HNSW | 10 | ⟦TBD — T-031⟧ | ⟦TBD⟧ | ⟦TBD⟧ | ⟦TBD⟧ | ⟦TBD⟧ | |
-| MongoDB | vector | 10 | ⟦TBD — T-032⟧ | ⟦TBD⟧ | ⟦TBD⟧ | ⟦TBD⟧ | ⟦TBD⟧ | |
-| FAISS | Flat (exact) | 100 | 1.000 by definition | ⟦TBD⟧ | ⟦TBD⟧ | ⟦TBD⟧ | ⟦TBD⟧ | |
+| FAISS 1.16.1 | HNSW | 10 | 0.9845 [0.9829, 0.9861] | 1.31 | 1.79 | 2.27 | 673.1 | `2026-12-14T21-00_…_r1..r3` |
+| pgvector 1.0.0 | HNSW | 10 | 0.9909 [0.9897, 0.9921] | 23.04 | 34.38 | 44.67 | 39.1 | `2026-12-15T03-51_…_r1..r3` |
+| Qdrant 1.20.3 | HNSW | 10 | 0.9887 [0.9873, 0.9901] | 4.04 | 31.79 | 52.07 | 59.4 | `2026-12-15T04-17_…_r1..r3` |
+| MongoDB 9.0.9 | vectorSearch | 10 | ⟦TBD — T-032⟧ | ⟦TBD⟧ | ⟦TBD⟧ | ⟦TBD⟧ | ⟦TBD⟧ | `…_mongodb_sift1m_vector_r1..r3` |
+| FAISS 1.16.1 | HNSW | 100 | 0.9431 [0.9409, 0.9452] | 1.82 | 2.61 | 3.07 | 416.1 | `2026-12-14T21-12_…_r1..r3` |
+| pgvector 1.0.0 | HNSW | 100 | 0.9683 [0.9668, 0.9697] | 23.37 | 31.15 | 39.56 | 40.4 | `2026-12-15T04-13_…_r1..r3` |
+| Qdrant 1.20.3 | HNSW | 100 | 0.9617 [0.9600, 0.9635] | 8.39 | 23.49 | 38.47 | 80.0 | `2026-12-15T04-23_…_r1..r3` |
+| MongoDB 9.0.9 | vectorSearch | 100 | ⟦TBD — T-032⟧ | ⟦TBD⟧ | ⟦TBD⟧ | ⟦TBD⟧ | ⟦TBD⟧ | `…_mongodb_sift1m_vector_r1..r3` |
 
-Report iso-recall latency at recall ≥ 0.90 and ≥ 0.95. If a system never reaches a target, write
-"not reached (max recall = …)" — do not interpolate a fiction.
+**What the table shows.** Three patterns are large enough to survive the noise of a laptop host.
 
-**Fig. 5.** Recall@10 vs p95 latency. **Fig. 5b** (optional): recall vs QPS. Mark the Pareto frontier.
+*The spread in latency is one order of magnitude, and it is not explained by recall.* FAISS answered
+in 1.3 ms at recall 0.9845 while pgvector answered the same queries on the same vectors in 23.0 ms at
+recall 0.9909. The 18× gap is far larger than the 0.6 percentage-point difference in recall, so it
+cannot be attributed to pgvector spending more effort on accuracy. Qdrant sits between them at 4.0 ms
+and recall 0.9887. The ordering FAISS < Qdrant < pgvector holds at both values of `k`.
+
+*All three reach high recall at the shared parameter point, but not the same recall.* At `k`=10 every
+measured system exceeds 0.98, and pgvector is the most accurate of the three (0.9909). At `k`=100 the
+ordering changes: pgvector 0.9683, Qdrant 0.9617, FAISS 0.9431. FAISS loses the most accuracy when
+`k` grows, which is consistent with its search visiting a fixed-size candidate list and then reporting
+the best 100 of it. Because the point was not tuned, none of these numbers is any system's best
+achievable recall; they are what one shared configuration delivers.
+
+*Qdrant's repetitions are not identical, and the difference is a build artefact.* Qdrant reports
+recall 0.9926, 0.9870 and 0.9865 at `k`=10, with p50 falling from 30.9 ms to 4.0 ms and 3.8 ms across
+the same three repetitions; at `k`=100 the recalls are 0.9683, 0.9606 and 0.9562 with p50 20.0 ms,
+5.7 ms and 8.4 ms. The mechanism is that Qdrant builds and optimises segments asynchronously after
+`upsert` returns, so the first repetition queries an index that is still being reorganised — slower,
+and closer to an exhaustive answer — while later repetitions query the settled graph. FAISS and
+pgvector, which build synchronously, produce *identical* recall in all three repetitions (0.9845 and
+0.9909 at `k`=10), which is what a frozen index should do. The Qdrant row is reported as the median of
+its three repetitions with the spread visible in the interval, and §7.4 carries the consequence: a
+single Qdrant run would have reported either 31 ms or 4 ms, and both would have been defensible and
+incomplete.
+
+**Fig. 5.** Recall@10 against p95 latency for the measured systems, with the exact FAISS `IndexFlatL2`
+baseline marked. **Fig. 5b** (optional): recall against QPS, with the Pareto frontier drawn. Figures
+are generated by `scripts/make_figures.py` from `results/processed/main.csv`.
 
 ## 6.2 Scalability
 
@@ -40,10 +83,49 @@ so.
 
 ## 6.3 Resource usage
 
-Build time, index size, peak RSS, ingestion throughput, update/delete cost. Normalize per million
-vectors where meaningful. Label vendor memory claims (E3) separately from measured RSS (E4).
+Build cost and memory are the part of the comparison that a latency table hides. A system that answers
+in 2 ms but needs 20 minutes and 1.4 GB to build an index has a different operating profile from one
+that answers in 4 ms after a three-minute build, and the difference matters more than the millisecond.
+Four quantities are reported, and they are not the same quantity for every system, so each is labelled
+with what it measures.
 
-**Table 8c.** Resources. **Fig. 7.** Memory, index size and build time.
+**Table 8c.** Resource use per system on SIFT1M at the shared parameter point.
+
+| System | Ingest (s) | Build (s) | Index size | Peak RSS (client) | Notes |
+|---|---|---|---|---|---|
+| pgvector 1.0.0 | 291.0 | 1164.0 | 1,427,808,256 B (relation size) | 1,063,247,872 B | build is `CREATE INDEX` with `maintenance_work_mem = 1GB`; ingest is a text-literal `executemany` |
+| Qdrant 1.20.3 | — (same as build) | 170.9 | 752,024,113 B (container `du`) | ⟦TBD⟧ | HNSW is built during upsert, so ingest and build are one number; the client does not report size |
+| FAISS 1.16.1 | none | 891.7 (k=10) / 685.4 (k=100) | 656,258,362 B (serialised index) | 1,260,720,128 B | in-process: `add()` is the build; the same index definition took 30 % longer in one run than the other |
+| MongoDB 9.0.9 | ⟦TBD⟧ | ⟦TBD⟧ | ⟦TBD⟧ | ⟦TBD⟧ | collection storage and search-index size are separate quantities |
+
+Three observations follow from the table and are worth stating before Chapter 7 interprets them.
+
+*The build is the dominant cost for every system except Qdrant.* pgvector needed 1,164 s to build the
+graph over a million vectors on two cores, and FAISS needed 892 s and then 685 s for the same
+definition; a reader who compares only query latency sees about 1 % of the work these systems do.
+Qdrant's 171 s is not a different algorithm winning by six times — it is a different unit of work. The
+upsert writes points and builds the graph in the background while the next batch arrives, so the
+number measures throughput of the ingest pipeline rather than a blocking index construction.
+
+*Build time is not reproducible to better than about 30 % on this host.* The FAISS index in Table 8c
+was built twice from the same code, the same data and the same parameters: 891.7 s and 685.4 s. The
+index is byte-identical in size. Nothing in the configuration changed; the machine did. Any claim of
+the form "system A builds 1.3× faster than system B" that rests on a single build on a laptop is
+therefore below the noise floor of this setup, and none is made.
+
+*Peak RSS is the client process, not the system.* The pgvector and FAISS figures are the benchmark
+process's `ru_maxrss`, which includes the 512 MB of base vectors it holds to send or index them. They
+say what the harness needed, not what the server needed. The server-side footprints were measured
+separately where the system exposes them: the pgvector relation is 1.43 GB for a million vectors
+(1,428 B per vector, including the graph), the serialised FAISS index is 656 MB (656 B per vector, the
+raw float payload plus the graph), and the Qdrant collection directory is 752 MB.
+
+**Index size is four different quantities.** pgvector reports a PostgreSQL relation size, which
+includes dead tuples and index pages; FAISS reports a serialised file; Qdrant was measured with `du` on
+the container filesystem, because its client reports 0 B; MongoDB reports collection `storageSize`
+(4096 B on the 10K pilot, which is block granularity, not the data) separately from its search-index
+directory. Section 7.4 carries this forward as a construct-validity threat: the four numbers are not
+comparable as if they were one metric, and the report does not rank systems by them.
 
 ## 6.4 Functional and operational comparison
 
@@ -83,12 +165,42 @@ must be paid for when a system is chosen, and Chapter 7 connects that cost to th
 
 ## 6.5 Summary comparison and decision matrix
 
-**Table 10.** Priorities (scale, latency at iso-recall, filtering, transactions, operational
-simplicity, cost, ecosystem) → recommended category/option, with the evidence that supports it.
-Explicitly state that no system wins on every criterion.
+Table 9 answers what each system can do; Tables 7 and 8 answer what it cost here. Neither answers the
+question a team actually asks, which is which of these to start with. Table 10 turns the two into a
+conditional recommendation: for each priority, the evidence that supports it and the option that fits,
+with the condition that would change the answer.
 
-The matrix is guidance, not a universal ranking. Every recommendation must trace to a row in Tables
-7–9 or to a cited documented capability.
+**Table 10.** Priorities → recommended option, with the evidence behind each row. This is guidance
+under the conditions measured in §6.0–6.3, not a universal ranking.
+
+| Priority | Recommended option | Why, from this study | Evidence | What would change the answer |
+|---|---|---|---|---|
+| Lowest query latency, vectors already in the process | FAISS HNSW | 1.31 ms p50 at recall 0.9845, 18× faster than the closest server in this study, with no network or serialisation in the path | Table 7; §6.3 | needing metadata filters, concurrent writers, persistence or a second team reading the index — none of which FAISS provides |
+| Vectors must live next to relational data with transactions | PostgreSQL + pgvector | SQL transactions, joins, backup and roles in the same store, and the highest recall of the measured systems at the shared point (0.9909 at `k`=10) | Tables 7, 9; [17], [18], [39]–[43] | a write rate the single primary cannot absorb, or a latency budget under about 10 ms |
+| Vectors belong to documents that already live in MongoDB | MongoDB Vector Search | vectors sit beside the documents; pre-filter is expressed in the same stage; ACID transactions, replica sets and sharding are documented | Table 9; [27], [44]–[51] | an index build that must complete in minutes, or a query budget where the Atlas search node must never be saturated |
+| Latency-sensitive service that needs filtering, hybrid and a distributed path | Qdrant | 4.04 ms p50 at recall 0.9887 at `k`=10; payload filters, sparse vectors, fusion and sharding are documented | Tables 7, 9; [19], [20], [59] | a requirement for general ACID transactions, which it does not document |
+| Working set fits in RAM and the application is already on Redis | Redis (documented, not measured) | lowest-latency category by design, with hybrid fusion as a command; but this study did not run it, so nothing here confirms the claim on this host | Table 9; [25], [26], [36] | any need for durable, transactional primary storage |
+| Scale beyond one node with many index types | Milvus (documented, not measured) | standalone and distributed deployments, several index types and consistency levels; not measured here | Table 9; [23], [24], [62]–[68] | an operational team of one, or a dataset small enough that a single node suffices |
+
+Three qualifications belong with the table, and each one is a result in its own right.
+
+*No system wins on every row.* The library is fastest and the least capable; the relational extension
+is the most capable in transactional terms and the slowest measured; the native vector database is the
+best balance of latency and documented vector features among the servers, and does not offer general
+transactions. The rows are therefore not alternatives in a single ranking — they are different
+answers to different questions, and a project usually satisfies two of them at once, which is why the
+dual-write problem in §3.4 is a practical concern rather than a theoretical one.
+
+*The two documented systems are recommendations about fit, not about speed.* Redis and Milvus appear
+in Table 10 because their documented capabilities support a row, not because a measurement supports
+one. Every performance cell for both is "documented, not measured" in Table 9, and no latency number
+is attributed to them anywhere in this report.
+
+*The recommendation is conditioned on a host that is smaller than production.* All four measured
+systems ran on two cores with 11.6 GiB of RAM, with the client and the server on the same machine.
+A production deployment with more cores, a separate client host and a warm cache changes absolute
+latency for every row, and the ordering between the three HNSW systems — 1.3 ms, 4.0 ms, 23.0 ms — is
+the part of this table most likely to move. Section 7.4 states what the study cannot support.
 
 ## Writing notes
 

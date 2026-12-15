@@ -1,9 +1,9 @@
 {
   "script": "process_results.py v2",
-  "generated_utc": "2026-12-14T18:05:58Z",
-  "raw_files": 4,
-  "valid_runs": 4,
-  "incomplete_runs": 0,
+  "generated_utc": "2026-12-15T04:26:46Z",
+  "raw_files": 23,
+  "valid_runs": 22,
+  "incomplete_runs": 1,
   "invalid_runs": 0,
   "failed_runs": 0,
   "bootstrap": {
@@ -20,15 +20,34 @@
     "method": "linear interpolation in recall between adjacent configurations"
   },
   "rows": {
-    "main": 4,
-    "scaling": 4,
-    "filters": 4,
-    "iso_recall": 8
+    "main": 10,
+    "scaling": 10,
+    "filters": 10,
+    "iso_recall": 20
   },
   "inputs": {
     "2026-12-14T17-57_faiss_sift1m-10000_hnsw_r1.jsonl": "c3a918cc08ad1188afe3130d1f6e2050efa8a8abcff9bdb7d835e32893016b1c",
     "2026-12-14T17-58_pgvector_sift1m-10000_hnsw_r1.jsonl": "e9ff1584d7a0a8ca1e21134db38a19704e62a681db298d84beb38340084278c2",
     "2026-12-14T18-02_qdrant_sift1m-10000_hnsw_r1.jsonl": "6cc61e650693010a927521698989b515f36e89835faa039f564255f2360c2262",
-    "2026-12-14T18-05_mongodb_sift1m-10000_vector_r1.jsonl": "c5540d2030b4cef5bc5d763c13b3ccfe016af1364016703b8af2b270401c9cdc"
+    "2026-12-14T18-05_mongodb_sift1m-10000_vector_r1.jsonl": "c5540d2030b4cef5bc5d763c13b3ccfe016af1364016703b8af2b270401c9cdc",
+    "2026-12-14T20-00_mongodb_sift1m_vector_r1.jsonl": "a47320d7f2123ffea6f68c4e35bdfcc09c0eb2f08cf4ae2432547bc90829b82e",
+    "2026-12-14T21-00_faiss_sift1m_hnsw_r1.jsonl": "7c45ba6ed07ee8ae00e19f401f6061f5cc45208a4b53051cf2c219b035ae3783",
+    "2026-12-14T21-00_faiss_sift1m_hnsw_r2.jsonl": "3d69d87fba4c2a909ee284b3c33247d0d0d27310366fba44179327d81bf06e11",
+    "2026-12-14T21-00_faiss_sift1m_hnsw_r3.jsonl": "a79aa39b87fbbccbde3f162ed6f124220ffbdb5cf4d5369b756e7ed68dd6c210",
+    "2026-12-14T21-12_faiss_sift1m_hnsw_r1.jsonl": "97ad2779e15fe2b8fced5cae890d89d5eb2a293da9355bdae5e33ff9a8b58be1",
+    "2026-12-14T21-12_faiss_sift1m_hnsw_r2.jsonl": "266ab54e75127327401ebfb7709d9fdfc6d43b9868bb6a18a5b1433cb5cb1fba",
+    "2026-12-14T21-12_faiss_sift1m_hnsw_r3.jsonl": "ea338457a2c23243885f54643ed30e6dcecf0703d2e77ad64cd55b9a7510860c",
+    "2026-12-15T03-51_pgvector_sift1m_hnsw_r1.jsonl": "d18bf1c66b9fbcbf9fb5451326c8c9e51ffa43987d0250c0023885f3f575ff51",
+    "2026-12-15T03-52_pgvector_sift1m_hnsw_r2.jsonl": "b253ddb391f81b01c43c74c5dc05aaf3f6aa1ca783bd5a771060765e366478c6",
+    "2026-12-15T03-52_pgvector_sift1m_hnsw_r3.jsonl": "262e54d3f7fad1994d0aafc0187f7e982c1ac9a83a627fe55d6104ce2ea0b431",
+    "2026-12-15T04-13_pgvector_sift1m_hnsw_r1.jsonl": "7a092a764dfa0a1a436feb8dc7e9ff5a63759c1e8e4945f11af8c3045d1fc6fb",
+    "2026-12-15T04-13_pgvector_sift1m_hnsw_r2.jsonl": "bfd8a20e0878eca28fb285cf70548ab8fe1d3c9227c41aed2a2446a60e1eaae2",
+    "2026-12-15T04-14_pgvector_sift1m_hnsw_r3.jsonl": "cc81483f311b096e308676ff9aa54c36b3e5dd40d47ce1b4abc32e3241124c22",
+    "2026-12-15T04-17_qdrant_sift1m_hnsw_r1.jsonl": "05415b68ec0261e6b1f839ed4bf941cdbe438b20af6f1c91ee03f7514e5fa69e",
+    "2026-12-15T04-18_qdrant_sift1m_hnsw_r2.jsonl": "309b9ba9773d8f6909882372764b4114f07b88a944ab73a724743c3a7b8d0284",
+    "2026-12-15T04-18_qdrant_sift1m_hnsw_r3.jsonl": "9632ab5a4dd933b9eb7c2cf7febd0ac7953abfb01eb0897bdfadfab8bbaa7bfc",
+    "2026-12-15T04-23_qdrant_sift1m_hnsw_r1.jsonl": "fdd687b4a371dcd5b6b015930411cfbcdb9ad9b754693c7b0cd40e4fc77a0b52",
+    "2026-12-15T04-23_qdrant_sift1m_hnsw_r2.jsonl": "6c51c9e729994224709c5e11c73f89832b1b47348a893c4a072587074dc68be4",
+    "2026-12-15T04-23_qdrant_sift1m_hnsw_r3.jsonl": "5c446af2d3e8f419f32fa726510bff5a8a232be935802f401c4300e2fa92ef54"
   }
 }
