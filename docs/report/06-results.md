@@ -96,17 +96,17 @@ them with an interpolation.
 
 | Axis | Planned points | In the raw files | Evidence | What follows |
 |---|---|---|---|---|
-| Dataset size | 10K, 100K, 500K, 1M | 10K pilot and 1M core | 4 pilot runs, 22 study runs; `scaling.csv` holds one `n_base` per system | no scaling curve: 100K and 500K were never run, and nothing is interpolated between 10K and 1M |
+| Dataset size | 10K, 100K, 500K, 1M | 10K pilot and 1M core | 4 pilot runs; 19 study-run files, 18 valid plus one incomplete MongoDB attempt; `scaling.csv` holds one `n_base` per system | no scaling curve: 100K and 500K were never run, and nothing is interpolated between 10K and 1M |
 | `k` | 10, 100 | 10 and 100 at 1M | Table 7; `runs.csv` | the only axis with two measured points at the study scale |
 | Concurrency | 1, 8 | none | `scaling.csv`: `concurrency` empty in all six rows | the concurrency half of RQ2 is unanswered |
 | Filter selectivity | 1 / 10 / 50 % | none | `filters.csv`: `filter` empty in all six rows | the filtering half of RQ2 is unanswered |
 | Iso-recall | p50/p95 at recall 0.90 and 0.95 | none bracketed | `iso-recall.csv`: 11 `not_bracketed` and 1 `not_reached` of 12 rows | latency is compared at fixed parameters, not at fixed recall |
 
-*Why the missing axes are missing.* The million-vector core fit in RAM on all four measured systems,
+*Why the missing axes are missing.* The million-vector core fit in RAM on this host,
 so the reduced-scale contingency in the risk table was never triggered and the subset series was not
-run; the D5 window went to four systems × three repetitions at 1M instead. That was a sequencing
-choice, and its cost is visible here: the study can say what one scale costs, but not how the cost
-grows. The concurrency and filter axes have a different cause. `benchmark/common.py` has no
+run; the D5 window went to three systems × two values of `k` × three repetitions at 1M instead. That
+was a sequencing choice, and its cost is visible here: the study can say what one scale costs, but not
+how the cost grows. The concurrency and filter axes have a different cause. `benchmark/common.py` has no
 `concurrency` or `filter` key, so no adapter could write one, and `process_results.py` prints a note
 and leaves the column empty rather than guessing a value. A number typed into those columns after the
 runs would be an invented measurement, so the columns stay empty and the gap is reported. **Fig. 6**
