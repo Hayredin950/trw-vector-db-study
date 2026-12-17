@@ -66,8 +66,23 @@ def main() -> int:
             computed = exact_topk(base, queries[:sample], k=args.k, metric="l2", batch=64)
             expected = official[:sample, : args.k]
             same = np.mean([set(a.tolist()) == set(b.tolist()) for a, b in zip(computed, expected)])
-            print(f"Cross-check on {sample} queries: {same:.3%} identical top-{args.k} sets")
-            if same < 1.0:
+            # Sets can differ when two base vectors are exactly tied at the k-th distance and the
+            # BLAS kernel breaks the tie differently. What must agree is the multiset of
+            # distances: if it does, the returned neighbours are as close as the official ones.
+            def distances(ids: np.ndarray) -> np.ndarray:
+                diff = base[ids] - queries[:sample, None, :]
+                return np.sort(np.einsum("ijk,ijk->ij", diff, diff), axis=1)
+
+            computed_d = distances(computed)
+            expected_d = distances(expected)
+            delta = np.abs(computed_d - expected_d)
+            relative = delta <= 1e-4 * np.maximum(expected_d, 1.0)
+            same_distance = float(np.mean(np.all(relative, axis=1)))
+            print(
+                f"Cross-check on {sample} queries: {same:.3%} identical top-{args.k} sets, "
+                f"{same_distance:.3%} identical distance multisets (max delta {float(delta.max()):.3g})"
+            )
+            if same_distance < 1.0:
                 print("error: loader or metric does not reproduce the official ground truth", file=sys.stderr)
                 return 1
             print(f"Using official {gt_path} ({official.shape})")
