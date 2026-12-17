@@ -1,0 +1,203 @@
+name: bench-core
+
+# Runs the whole measurement matrix on a GitHub-hosted runner so the benchmark does not
+# occupy the authors' laptop. One runner, one job, one configuration at a time: the
+# timings are only comparable if nothing else runs beside them, and every run therefore
+# comes from the same host. Results are uploaded as artifacts and committed by hand
+# after inspection; this workflow never writes to the repository.
+#
+# The SIFT1M archive is fetched from the upstream TEXMEX FTP if the runner allows FTP,
+# and otherwise from the ann-benchmarks HDF5 mirror, converted to fvecs/ivecs and
+# verified against the hashes in data/README.md. Every file's SHA-256 is checked before
+# any benchmark runs; a mismatch stops the job.
+
+on:
+  workflow_dispatch:
+    inputs:
+      series:
+        description: "which configs to run: core, subset, exact, all"
+        default: all
+        type: choice
+        options:
+          - all
+          - core
+          - subset
+          - exact
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      TRW_DATA_DIR: ${{ github.workspace }}/../trw-data
+      PGPASSWORD: trwtest
+      PGVECTOR_DSN: postgresql://postgres@127.0.0.1:5433/postgres
+      QDRANT_URL: http://localhost:6333
+      MONGODB_URI: mongodb://127.0.0.1:27018/?directConnection=true
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install benchmark dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r benchmark/requirements.txt
+
+      - name: Record host facts
+        run: |
+          {
+            echo "hostname: $(hostname)"
+            echo "date_utc: $(date -u +%FT%TZ)"
+            echo "kernel: $(uname -sr)"
+            echo "os: $(lsb_release -ds 2>/dev/null || cat /etc/os-release | head -1)"
+            echo "nproc: $(nproc)"
+            echo "cpu: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2- | xargs)"
+            echo "mem_gib: $(awk '/MemTotal/ {printf "%.1f", $2/1048576}' /proc/meminfo)"
+            echo "disk: $(df -h / | tail -1)"
+            echo "python: $(python -V 2>&1)"
+            echo "docker: $(docker --version)"
+            echo "runner_image: ${ImageOS:-unknown} ${ImageVersion:-unknown}"
+          } | tee runner-host.txt
+
+      - name: Fetch and verify SIFT1M
+        run: |
+          set -u
+          mkdir -p "$TRW_DATA_DIR/sift1m"
+          cd "$TRW_DATA_DIR/sift1m"
+          ARCHIVE=sift.tar.gz
+          WANT_ARCHIVE=92f1270c5e3a0cb46b89983e72b0511e4df065c31a9fa0276d8c9b1fca5bc81a
+          WANT_BASE=21f66e2975057b5728ba56de1c825bac4f4d89d596609ae985741c6242631816
+          WANT_QUERY=f7fc9be140accdfd64116c2fa2365ecdb69b8f084970c6b0532db5ff79ac8fdc
+          WANT_GT=2b71de0a8d5a83e6a84eec3e23fb8b611d8801dd9b3a6cd62f070ab65ea65f4f
+
+          got_ftp=0
+          echo "Trying upstream FTP …"
+          if curl -fsSL --max-time 600 \
+               ftp://ftp.irisa.fr/local/texmex/corpus/sift.tar.gz -o "$ARCHIVE"; then
+            if [ "$(sha256sum "$ARCHIVE" | cut -d' ' -f1)" = "$WANT_ARCHIVE" ]; then
+              echo "FTP archive matches the pinned SHA-256"
+              got_ftp=1
+            else
+              echo "FTP archive hash mismatch; discarding"
+              rm -f "$ARCHIVE"
+            fi
+          fi
+
+          if [ "$got_ftp" = "1" ]; then
+            python "$GITHUB_WORKSPACE/scripts/download_data.py" --dataset sift1m --dest "$TRW_DATA_DIR"
+          else
+            echo "Falling back to the ann-benchmarks HDF5 mirror"
+            pip install h5py
+            curl -fsSL --max-time 900 \
+              http://ann-benchmarks.com/sift-128-euclidean.hdf5 -o sift-128-euclidean.hdf5
+            python "$GITHUB_WORKSPACE/scripts/hdf5_to_fvecs.py" sift-128-euclidean.hdf5 .
+            python "$GITHUB_WORKSPACE/scripts/download_data.py" --dataset sift1m --dest "$TRW_DATA_DIR"
+          fi
+
+          echo "$WANT_BASE  sift_base.fvecs" | sha256sum -c -
+          echo "$WANT_QUERY  sift_query.fvecs" | sha256sum -c -
+          echo "$WANT_GT  sift_groundtruth.ivecs" | sha256sum -c -
+          rm -f sift.tar.gz sift-128-euclidean.hdf5
+          df -h / | tail -1
+
+      - name: Verify ground truth against the official file
+        run: python scripts/make_ground_truth.py --verify-sample 200
+
+      - name: Start the three containers
+        run: |
+          docker pull pgvector/pgvector:pg19
+          docker pull qdrant/qdrant:v1.20.3
+          docker pull mongodb/mongodb-atlas-local:latest
+          docker run -d --name trw-pg-test --shm-size=1g \
+            -p 127.0.0.1:5433:5432 -e POSTGRES_PASSWORD=trwtest -e POSTGRES_DB=postgres \
+            pgvector/pgvector:pg19
+          for i in $(seq 1 40); do
+            if python -c "import psycopg; psycopg.connect('postgresql://postgres@127.0.0.1:5433/postgres').close()" 2>/dev/null; then
+              echo "postgres ready after $((i*2))s"; break
+            fi
+            sleep 2
+          done
+          python - <<'PY'
+          import psycopg
+          with psycopg.connect("postgresql://postgres@127.0.0.1:5433/postgres", autocommit=True) as conn:
+              conn.execute("CREATE EXTENSION IF NOT EXISTS vector")
+              print("pgvector", conn.execute("select extversion from pg_extension where extname='vector'").fetchone())
+          PY
+          docker run -d --name trw-qdrant-test -p 127.0.0.1:6333:6333 -p 127.0.0.1:6334:6334 \
+            qdrant/qdrant:v1.20.3
+          docker run -d --name trw-mongodb -p 127.0.0.1:27018:27017 \
+            mongodb/mongodb-atlas-local:latest
+          for i in $(seq 1 60); do
+            st=$(docker inspect trw-mongodb --format '{{.State.Health.Status}}' 2>/dev/null || echo starting)
+            if [ "$st" = "healthy" ]; then echo "mongodb healthy after $((i*3))s"; break; fi
+            sleep 3
+          done
+          docker ps --format '{{.Names}} {{.Status}}'
+          df -h / | tail -1
+
+      - name: Choose configs
+        id: choose
+        run: |
+          core="benchmark/configs/sift1m-faiss-hnsw.yaml
+          benchmark/configs/sift1m-faiss-hnsw-k100.yaml
+          benchmark/configs/sift1m-pgvector-hnsw.yaml
+          benchmark/configs/sift1m-pgvector-hnsw-k100.yaml
+          benchmark/configs/sift1m-qdrant-hnsw.yaml
+          benchmark/configs/sift1m-qdrant-hnsw-k100.yaml
+          benchmark/configs/sift1m-mongodb.yaml
+          benchmark/configs/sift1m-mongodb-k100.yaml"
+          subset="benchmark/configs/sift1m-faiss-hnsw-100k.yaml
+          benchmark/configs/sift1m-pgvector-hnsw-100k.yaml
+          benchmark/configs/sift1m-qdrant-hnsw-100k.yaml
+          benchmark/configs/sift1m-mongodb-100k.yaml"
+          exact="benchmark/configs/sift1m-faiss-flat.yaml"
+          case "${{ inputs.series }}" in
+            core)   echo "configs<<EOF" >> "$GITHUB_OUTPUT"; echo "$core" >> "$GITHUB_OUTPUT"; echo EOF >> "$GITHUB_OUTPUT" ;;
+            subset) echo "configs<<EOF" >> "$GITHUB_OUTPUT"; echo "$subset" >> "$GITHUB_OUTPUT"; echo EOF >> "$GITHUB_OUTPUT" ;;
+            exact)  echo "configs<<EOF" >> "$GITHUB_OUTPUT"; echo "$exact" >> "$GITHUB_OUTPUT"; echo EOF >> "$GITHUB_OUTPUT" ;;
+            *)      echo "configs<<EOF" >> "$GITHUB_OUTPUT"; printf '%s\n%s\n%s\n' "$core" "$subset" "$exact" >> "$GITHUB_OUTPUT"; echo EOF >> "$GITHUB_OUTPUT" ;;
+          esac
+          cat "$GITHUB_OUTPUT"
+
+      - name: Run benchmarks sequentially
+        run: |
+          set +e
+          while IFS= read -r cfg; do
+            [ -z "$cfg" ] && continue
+            name=$(basename "$cfg" .yaml)
+            echo "=== $(date -u +%H:%M:%S) $name"
+            start=$(date +%s)
+            python benchmark/run.py --config "$cfg" --data-dir "$TRW_DATA_DIR" > "/tmp/${name}.log" 2>&1
+            rc=$?
+            echo "exit=$rc elapsed=$(( $(date +%s) - start ))s" >> "/tmp/${name}.log"
+            tail -6 "/tmp/${name}.log"
+          done <<< "${{ steps.choose.outputs.configs }}"
+          echo "=== $(date -u +%H:%M:%S) series done"
+
+      - name: Process results
+        if: always()
+        run: |
+          python scripts/process_results.py || true
+          mkdir -p ci-artifacts/logs
+          cp -f /tmp/*.log ci-artifacts/logs/ 2>/dev/null || true
+          cp -f runner-host.txt ci-artifacts/ 2>/dev/null || true
+          ls -la results/raw | tail -20
+          df -h / | tail -1
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bench-results-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            results/raw/
+            results/processed/
+            ci-artifacts/
+          retention-days: 30
