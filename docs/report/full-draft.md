@@ -1323,7 +1323,7 @@ is attributed to them anywhere in this report.
 *The recommendation is conditioned on a shared virtual machine.* All four measured systems ran on
 one 4-vCPU GitHub-hosted runner with 15.6 GiB of RAM, with the client and the server on the same
 machine. A production deployment with more cores, a separate client host and a warm cache changes
-absolute latency for every row, and the ordering between the three HNSW systems — 0.33 ms, 2.72 ms,
+absolute latency for every row, and the ordering between the four systems — 0.33 ms, 2.72 ms,
 8.55 ms and 18.07 ms by median — is the part of this table most likely to move. Section 7.4 states
 what the study cannot support.
 
@@ -2092,7 +2092,7 @@ summary generated from it, and every claim here can be checked against a ledger 
 
 | Member | Sections and artefacts | Runs and analysis | Review | Ledger entries |
 |---|---|---|---|---|
-| H (Hayredin) | repository foundation, rules and tooling; Chapters 4 and 5; §§6.1, 6.3, 6.5; Chapter 7; Appendices A–D; reference audit; CI-series rewrite of Chapters 5–8, Appendices A/B/D, the abstract and the figures (as helper) | the SIFT1M dataset and ground truth; the four-system harness and adapters; the 10K pilot; the CI benchmark workflow and artifact import; all processed tables and the raw-results audit | Chapter 1 review; the Table 9 draft; cross-reference audit; CI-rewrite read-through | 45 |
+| H (Hayredin) | repository foundation, rules and tooling; Chapters 4 and 5; §§6.1, 6.3, 6.5; Chapter 7; Appendices A–D; reference audit; CI-series rewrite of Chapters 5–8, Appendices A/B/D, the abstract and the figures (as helper) | the SIFT1M dataset and ground truth; the four-system harness and adapters; the 10K pilot; the CI benchmark workflow and artifact import; all processed tables and the raw-results audit | Chapter 1 review; the Table 9 draft; cross-reference audit; CI-rewrite read-through | 46 |
 | N (Nahom) | §6.2 (scale, `k` and the unmeasured axes); §6.4 edits; re-verification of Chapter 7; owner of the figure and Chapter 6 tasks | figures 5, 5b and 7 and the figure script in the first data series (regenerated for the CI series by H under T-041); re-verification of recalls, percentiles and build figures against `main.csv` and `runs.csv` | Chapter 6 and 7 figures and tables | 8 |
 | Y (Yohannes) | Chapter 1 draft; scope and coordination notes; owner of the abstract, title page, final assembly and submission tasks | — | Chapter 1 review threshold; scope decisions D-020 and D-022 | 8 |
 | B (Bemnet) | Chapter 4, 5 and Table 9 were *owned* by B and drafted by H as helper under the ownership rule | — | — | 0 recorded |
@@ -2108,9 +2108,9 @@ while Y and N retained ownership of the tasks they own. Both names are recorded 
 ### E.2 Work distribution
 
 The distribution is uneven and the report says so. Of the 1,575 timed minutes in the ledger, H
-accounts for 1,130 (72 %), N for 415 (26 %), Y for 30 (2 %), and B logged none. H also has eleven
-untimed entries for the CI import and rewrite, which are counted as rows but not as minutes; the
-ledger has 45 H rows, eight N rows, eight Y rows and no B row (61 rows in total). The imbalance is visible in the ledger
+accounts for 1,130 (72 %), N for 415 (26 %), Y for 30 (2 %), and B logged none. H also has twelve
+untimed entries for the CI import, rewrite and QA pass, which are counted as rows but not as minutes; the
+ledger has 46 H rows, eight N rows, eight Y rows and no B row (62 rows in total). The imbalance is visible in the ledger
 rather than normalised away: most of H's time went into building the harness, running the
 measurements, importing the CI series and drafting chapters whose owners were unavailable, while N
 returned on the second day and contributed §6.2, the figures and a re-verification pass, and Y

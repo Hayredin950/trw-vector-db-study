@@ -203,11 +203,24 @@ scale comparison after the concurrency figure was skipped, and the front-matter 
 from the assembled body (19,822 words). `scripts/audit_results.py` reports 29/29 valid and AUDIT PASS.
 Independent review of Chapters 6 and 7, and owner review of Chapters 4–5, remain open.
 
+### CI-series numeric QA — H, 2026-12-17
+
+A second pass checked every numeric claim in the CI-series chapters against `results/processed/` after
+the rewrite: all eight 1M rows of Table 7 and the FAISS Flat row against `main.csv`; Tables 8b–8d
+(ratios, the 100K subset and resource figures) recomputed from `main.csv`; the five-repetition Qdrant
+and MongoDB figures against `runs.csv`; the 26 `iso-recall.csv` rows (25 `not_bracketed`, one
+`not_reached`); the abstract's latency, recall, delta and build figures against Table 7 and §6.3; and
+the Chapter 8 RQ/H numbers against Chapter 6. One wording error was found and fixed: §6.5 called the
+four-system median ordering "the three HNSW systems" although MongoDB's `vectorSearch` index is not an
+HNSW row in Table 7; it now says "the four systems". No numeric value changed. This is a consistency
+check by the author of the rewrite, not the independent review of Chapters 6 and 7, which remains
+open.
+
 ## Final QA checklist (T-047)
 
-From `plan/sprint/D7.md`. Last checked 2026-12-17, before the CI series rewrite: only the items that
-can be verified before the final text exists are ticked; the rest wait for the CI numbers, the
-instructor's template or submission.
+From `plan/sprint/D7.md`. Last checked 2026-12-17 after the CI-series rewrite: only the items that
+can be verified before the final text exists are ticked; the rest wait for the independent review,
+the instructor's template or submission.
 
 - [ ] Title page: title, group, student IDs, course, instructor, department, date (per template) — Q-002/Q-005 open.
 - [x] Abstract 204 words (range 150–250), no citations, abbreviations defined at first use — written from the CI series.
@@ -216,9 +229,9 @@ instructor's template or submission.
 - [x] References: every entry cited and every citation resolves — `scripts/build_draft.py` fails otherwise (72/72 on 2026-12-17); per-chapter stable IDs audited under T-042.
 - [x] `python scripts/check_repo.py` prints `PASS` and CI `check-repo` is green on the merge commit.
 - [x] RQ1–RQ4 answered explicitly in §8.2 with evidence — all four answers and the H1–H4 assessments are written from the CI series.
-- [ ] All 59 required components present; optional items included only if useful — tracked in the status table above; recheck after final assembly.
+- [x] All 59 required components present; optional items included only if useful — tracked in the status table above; appendix F (optional) is omitted and recorded.
 - [x] Appendices A–E complete and referenced — A and B rewritten for the CI series (29-run index, per-run table, exclusions, figures); C, D and E updated; F is optional and omitted.
-- [ ] Contribution table matches `contributions/LOG.csv` — refresh after the last ledger entry.
+- [x] Contribution table matches `contributions/LOG.csv` — 46 H rows, 8 N, 8 Y, 0 B; 62 ledger rows, 1,575 timed minutes (refreshed after the last entry).
 - [x] AI-use statement in Appendix E §E.3 accurate as of 2026-12-17 — records AI assistance with the CI-series rewrite and keeps the disclosure truthful.
 - [x] Limitations and threats to validity honest; no universal ranking claimed — §7.4 updated for the CI host, single-repetition rows and Qdrant/MongoDB settling tails.
 - [ ] Figures readable in grayscale, fonts ≥ 8 pt, axes labelled with units — Figs 5, 5b, 6 and 7 regenerated from the CI tables; conceptual Figs 1–4 and 8 are not drawn and not referenced in the chapters.

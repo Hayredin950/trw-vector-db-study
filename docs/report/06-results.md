@@ -341,7 +341,7 @@ is attributed to them anywhere in this report.
 *The recommendation is conditioned on a shared virtual machine.* All four measured systems ran on
 one 4-vCPU GitHub-hosted runner with 15.6 GiB of RAM, with the client and the server on the same
 machine. A production deployment with more cores, a separate client host and a warm cache changes
-absolute latency for every row, and the ordering between the three HNSW systems — 0.33 ms, 2.72 ms,
+absolute latency for every row, and the ordering between the four systems — 0.33 ms, 2.72 ms,
 8.55 ms and 18.07 ms by median — is the part of this table most likely to move. Section 7.4 states
 what the study cannot support.
 
