@@ -1,8 +1,8 @@
 {
   "script": "process_results.py v2",
-  "generated_utc": "2026-12-15T04:26:46Z",
-  "raw_files": 23,
-  "valid_runs": 22,
+  "generated_utc": "2026-12-17T07:05:20Z",
+  "raw_files": 26,
+  "valid_runs": 25,
   "incomplete_runs": 1,
   "invalid_runs": 0,
   "failed_runs": 0,
@@ -20,10 +20,10 @@
     "method": "linear interpolation in recall between adjacent configurations"
   },
   "rows": {
-    "main": 10,
-    "scaling": 10,
-    "filters": 10,
-    "iso_recall": 20
+    "main": 11,
+    "scaling": 11,
+    "filters": 11,
+    "iso_recall": 22
   },
   "inputs": {
     "2026-12-14T17-57_faiss_sift1m-10000_hnsw_r1.jsonl": "c3a918cc08ad1188afe3130d1f6e2050efa8a8abcff9bdb7d835e32893016b1c",
@@ -48,6 +48,9 @@
     "2026-12-15T04-18_qdrant_sift1m_hnsw_r3.jsonl": "9632ab5a4dd933b9eb7c2cf7febd0ac7953abfb01eb0897bdfadfab8bbaa7bfc",
     "2026-12-15T04-23_qdrant_sift1m_hnsw_r1.jsonl": "fdd687b4a371dcd5b6b015930411cfbcdb9ad9b754693c7b0cd40e4fc77a0b52",
     "2026-12-15T04-23_qdrant_sift1m_hnsw_r2.jsonl": "6c51c9e729994224709c5e11c73f89832b1b47348a893c4a072587074dc68be4",
-    "2026-12-15T04-23_qdrant_sift1m_hnsw_r3.jsonl": "5c446af2d3e8f419f32fa726510bff5a8a232be935802f401c4300e2fa92ef54"
+    "2026-12-15T04-23_qdrant_sift1m_hnsw_r3.jsonl": "5c446af2d3e8f419f32fa726510bff5a8a232be935802f401c4300e2fa92ef54",
+    "2026-12-15T04-39_mongodb_sift1m_vector_r1.jsonl": "60f171823761eff06decb462531556cd24aeabdbdb0ee617021218c573c1a904",
+    "2026-12-15T04-42_mongodb_sift1m_vector_r2.jsonl": "2250340ded1db8b3c405cd9aae1f3c68e70d7c756978d134298d34211ed2f7d5",
+    "2026-12-15T04-42_mongodb_sift1m_vector_r3.jsonl": "ab842ff8f1fb2fe84d1ef4cfd15fe756d5a8306903f2c949f4ce5272a3d31cf3"
   }
 }

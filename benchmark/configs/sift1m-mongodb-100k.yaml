@@ -1,0 +1,14 @@
+system: mongodb
+dataset: sift1m
+index: vector
+k: 10
+metric: l2
+limit: 100000
+batch_size: 1000
+warmup: 100
+measured_queries: 1000
+repetitions: 1
+seed: 42
+params:
+  numCandidates: 200
+index_timeout_s: 1800

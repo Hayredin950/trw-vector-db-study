@@ -1,0 +1,15 @@
+system: faiss
+dataset: sift1m
+index: hnsw
+k: 10
+metric: l2
+limit: 100000
+batch_size: 1000
+warmup: 100
+measured_queries: 1000
+repetitions: 1
+seed: 42
+params:
+  M: 16
+  efConstruction: 64
+  efSearch: 160

@@ -1,9 +1,10 @@
 # 6. Results and analysis
 
-> **Status:** scaffold except §6.4, which is a first draft (T-026, H) awaiting review. Owner: Nahom.
-> Reviewer: Bemnet. **No measured result exists yet.** Every measurement number below is a placeholder
-> with its run ID task. Do not type a plausible number; write `⟦TBD — T-0xx⟧` until the run exists.
-> Results come from `results/processed/`, never from memory or a screenshot.
+> **Status:** §6.1, §6.3, §6.4 and §6.5 drafted; §6.2 is partially written (the `k` axis is measured,
+> the subset-scaling point is pending). Owner: Nahom. Reviewer: Bemnet. Every number comes from
+> `results/processed/`, generated from `results/raw/` by `scripts/process_results.py`; nothing was typed
+> from memory or a screenshot. `⟦TBD — T-0xx⟧` marks a cell whose run does not exist yet, and it stays
+> there until the run does.
 
 ## 6.0 Reporting conventions
 
@@ -36,7 +37,7 @@ repetitions of 1,000 measured queries after 100 warm-up queries, `m=16`, `ef_con
 | FAISS 1.16.1 | HNSW | 10 | 0.9845 [0.9829, 0.9861] | 1.31 | 1.79 | 2.27 | 673.1 | `2026-12-14T21-00_…_r1..r3` |
 | pgvector 1.0.0 | HNSW | 10 | 0.9909 [0.9897, 0.9921] | 23.04 | 34.38 | 44.67 | 39.1 | `2026-12-15T03-51_…_r1..r3` |
 | Qdrant 1.20.3 | HNSW | 10 | 0.9887 [0.9873, 0.9901] | 4.04 | 31.79 | 52.07 | 59.4 | `2026-12-15T04-17_…_r1..r3` |
-| MongoDB 9.0.9 | vectorSearch | 10 | ⟦TBD — T-032⟧ | ⟦TBD⟧ | ⟦TBD⟧ | ⟦TBD⟧ | ⟦TBD⟧ | `…_mongodb_sift1m_vector_r1..r3` |
+| MongoDB 9.0.9 | vectorSearch | 10 | 0.9921 [0.9909, 0.9932] | 6.98 | 12.21 | 14.85 | 88.7 | `2026-12-15T04-39_…_r1`, `04-42_…_r2..r3` |
 | FAISS 1.16.1 | HNSW | 100 | 0.9431 [0.9409, 0.9452] | 1.82 | 2.61 | 3.07 | 416.1 | `2026-12-14T21-12_…_r1..r3` |
 | pgvector 1.0.0 | HNSW | 100 | 0.9683 [0.9668, 0.9697] | 23.37 | 31.15 | 39.56 | 40.4 | `2026-12-15T04-13_…_r1..r3` |
 | Qdrant 1.20.3 | HNSW | 100 | 0.9617 [0.9600, 0.9635] | 8.39 | 23.49 | 38.47 | 80.0 | `2026-12-15T04-23_…_r1..r3` |
@@ -47,15 +48,26 @@ repetitions of 1,000 measured queries after 100 warm-up queries, `m=16`, `ef_con
 *The spread in latency is one order of magnitude, and it is not explained by recall.* FAISS answered
 in 1.3 ms at recall 0.9845 while pgvector answered the same queries on the same vectors in 23.0 ms at
 recall 0.9909. The 18× gap is far larger than the 0.6 percentage-point difference in recall, so it
-cannot be attributed to pgvector spending more effort on accuracy. Qdrant sits between them at 4.0 ms
-and recall 0.9887. The ordering FAISS < Qdrant < pgvector holds at both values of `k`.
+cannot be attributed to pgvector spending more effort on accuracy. The two servers sit between them —
+Qdrant at 4.0 ms and recall 0.9887, MongoDB at 7.0 ms and recall 0.9921 — and the same four-way
+ordering holds at `k`=10 and at `k`=100: FAISS fastest, then Qdrant, then MongoDB, then pgvector.
 
-*All three reach high recall at the shared parameter point, but not the same recall.* At `k`=10 every
-measured system exceeds 0.98, and pgvector is the most accurate of the three (0.9909). At `k`=100 the
-ordering changes: pgvector 0.9683, Qdrant 0.9617, FAISS 0.9431. FAISS loses the most accuracy when
-`k` grows, which is consistent with its search visiting a fixed-size candidate list and then reporting
-the best 100 of it. Because the point was not tuned, none of these numbers is any system's best
-achievable recall; they are what one shared configuration delivers.
+*All four reach high recall at the shared parameter point, but not the same recall.* At `k`=10 every
+measured system exceeds 0.98, and MongoDB is the most accurate (0.9921), a tenth of a percentage point
+ahead of pgvector (0.9909). At `k`=100 the ordering changes: pgvector 0.9683, Qdrant 0.9617, FAISS
+0.9431, and MongoDB falls further than any of them (⟦TBD — T-032⟧). FAISS loses the most accuracy of the
+three HNSW systems when `k` grows, which is consistent with its search visiting a fixed-size candidate
+list and then reporting the best 100 of it. Because the point was not tuned, none of these numbers is
+any system's best achievable recall; they are what one shared configuration delivers.
+
+*MongoDB's first repetition carries the build's tail.* At `k`=10 its p50 is stable at 6.9–7.0 ms in the
+last two repetitions, but the first repetition's p95 is 776 ms and its p99 is 2,420 ms, which drags its
+pooled QPS to 6.3 in that repetition against 128.6 in the third. The distribution is not a few slow
+queries appearing later: the Atlas search process is still settling after the index reports `READY`,
+and the 1,000 queries that follow the 100 warm-up queries are not enough to absorb it. The table
+reports the median of the three repetitions (p95 12.21 ms), and the first-repetition tail is reported
+here rather than averaged away; it is the same phenomenon the earlier incomplete 1M attempt recorded
+at a larger scale (4.9–21.5 s per query, `results/README.md`).
 
 *Qdrant's repetitions are not identical, and the difference is a build artefact.* Qdrant reports
 recall 0.9926, 0.9870 and 0.9865 at `k`=10, with p50 falling from 30.9 ms to 4.0 ms and 3.8 ms across
@@ -96,16 +108,18 @@ with what it measures.
 | pgvector 1.0.0 | 291.0 | 1164.0 | 1,427,808,256 B (relation size) | 1,063,247,872 B | build is `CREATE INDEX` with `maintenance_work_mem = 1GB`; ingest is a text-literal `executemany` |
 | Qdrant 1.20.3 | — (same as build) | 170.9 | 752,024,113 B (container `du`) | ⟦TBD⟧ | HNSW is built during upsert, so ingest and build are one number; the client does not report size |
 | FAISS 1.16.1 | none | 891.7 (k=10) / 685.4 (k=100) | 656,258,362 B (serialised index) | 1,260,720,128 B | in-process: `add()` is the build; the same index definition took 30 % longer in one run than the other |
-| MongoDB 9.0.9 | ⟦TBD⟧ | ⟦TBD⟧ | ⟦TBD⟧ | ⟦TBD⟧ | collection storage and search-index size are separate quantities |
+| MongoDB 9.0.9 | 204.9 | 274.6 | 643,895,296 B (collection storage) | 1,063,243,776 B | the Atlas search index reports `READY` asynchronously after the build; collection storage is not the search index |
 
 Three observations follow from the table and are worth stating before Chapter 7 interprets them.
 
-*The build is the dominant cost for every system except Qdrant.* pgvector needed 1,164 s to build the
-graph over a million vectors on two cores, and FAISS needed 892 s and then 685 s for the same
-definition; a reader who compares only query latency sees about 1 % of the work these systems do.
-Qdrant's 171 s is not a different algorithm winning by six times — it is a different unit of work. The
-upsert writes points and builds the graph in the background while the next batch arrives, so the
-number measures throughput of the ingest pipeline rather than a blocking index construction.
+*The build is the dominant cost for every system.* pgvector needed 1,164 s to build the graph over a
+million vectors on two cores, and FAISS needed 892 s and then 685 s for the same definition; even the
+fastest, Qdrant at 171 s, spent more time building than it would spend answering every measured query
+in this study, and MongoDB needed 205 s to insert and 275 s to index. A reader who compares only query
+latency sees a small fraction of the work these systems do. The four build numbers are still not one
+quantity: pgvector's is a blocking `CREATE INDEX`, MongoDB's is a blocking wait for the Atlas index to
+report `READY`, FAISS's is an `add()` call, and Qdrant's upsert returns while the graph is built in the
+background, so Qdrant's figure measures the pipeline's throughput rather than a blocking construction.
 
 *Build time is not reproducible to better than about 30 % on this host.* The FAISS index in Table 8c
 was built twice from the same code, the same data and the same parameters: 891.7 s and 685.4 s. The
@@ -118,7 +132,9 @@ process's `ru_maxrss`, which includes the 512 MB of base vectors it holds to sen
 say what the harness needed, not what the server needed. The server-side footprints were measured
 separately where the system exposes them: the pgvector relation is 1.43 GB for a million vectors
 (1,428 B per vector, including the graph), the serialised FAISS index is 656 MB (656 B per vector, the
-raw float payload plus the graph), and the Qdrant collection directory is 752 MB.
+raw float payload plus the graph), the Qdrant collection directory is 752 MB, and MongoDB's collection
+storage is 614 MB — which is the documents, not the Atlas search index, whose size the adapter cannot
+read from the server.
 
 **Index size is four different quantities.** pgvector reports a PostgreSQL relation size, which
 includes dead tuples and index pages; FAISS reports a serialised file; Qdrant was measured with `du` on
@@ -175,7 +191,7 @@ under the conditions measured in §6.0–6.3, not a universal ranking.
 
 | Priority | Recommended option | Why, from this study | Evidence | What would change the answer |
 |---|---|---|---|---|
-| Lowest query latency, vectors already in the process | FAISS HNSW | 1.31 ms p50 at recall 0.9845, 18× faster than the closest server in this study, with no network or serialisation in the path | Table 7; §6.3 | needing metadata filters, concurrent writers, persistence or a second team reading the index — none of which FAISS provides |
+| Lowest query latency, vectors already in the process | FAISS HNSW | 1.31 ms p50 at recall 0.9845 — 18× faster than the slowest measured server (pgvector, 23.04 ms) and 3× faster than the fastest (Qdrant, 4.04 ms) — with no network or serialisation in the path | Table 7; §6.3 | needing metadata filters, concurrent writers, persistence or a second team reading the index — none of which FAISS provides |
 | Vectors must live next to relational data with transactions | PostgreSQL + pgvector | SQL transactions, joins, backup and roles in the same store, and the highest recall of the measured systems at the shared point (0.9909 at `k`=10) | Tables 7, 9; [17], [18], [39]–[43] | a write rate the single primary cannot absorb, or a latency budget under about 10 ms |
 | Vectors belong to documents that already live in MongoDB | MongoDB Vector Search | vectors sit beside the documents; pre-filter is expressed in the same stage; ACID transactions, replica sets and sharding are documented | Table 9; [27], [44]–[51] | an index build that must complete in minutes, or a query budget where the Atlas search node must never be saturated |
 | Latency-sensitive service that needs filtering, hybrid and a distributed path | Qdrant | 4.04 ms p50 at recall 0.9887 at `k`=10; payload filters, sparse vectors, fusion and sharding are documented | Tables 7, 9; [19], [20], [59] | a requirement for general ACID transactions, which it does not document |

@@ -4,7 +4,7 @@ index: flat
 k: 100
 metric: l2
 batch_size: 1000
-warmup: 20
+warmup: 100
 measured_queries: 1000
 repetitions: 1
 seed: 42
