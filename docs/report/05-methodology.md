@@ -60,7 +60,8 @@ cell, which is the honest label rather than an omission (Chapter 6, Table 9).
 | Dataset | Size | Dim | Metric | Queries | Ground truth | Role | Licence |
 |---|---|---|---|---|---|---|---|
 | SIFT1M [16] | 1,000,000 | 128 | L2 | 10,000 | official exact top-100, reproduced | primary benchmark | research use, TEXMEX |
-| SIFT 10K / 100K / 500K subsets | 10K–500K | 128 | L2 | 1,000 | recomputed exactly per subset | plumbing and scaling | as above |
+| SIFT 100K subset | 100,000 | 128 | L2 | 1,000 | recomputed exactly on the subset | one smaller-scale point | as above |
+| SIFT 10K / 500K subsets | 10K–500K | 128 | L2 | 1,000 | recomputed exactly per subset | not reported: 10K pilots are superseded, 500K was not built | as above |
 | MS MARCO passages [14] | 50,000 | 384 | cosine | 500 | exact top-100 after embedding | conditional, semantic realism | non-commercial research only [32] |
 
 SIFT1M is the primary dataset for three reasons: it is the standard benchmark of the ANN literature,
@@ -82,16 +83,23 @@ against the exact top-`k` for the same `k` and the same query, and never against
 
 ## 5.4 Experimental setup
 
-Every system ran on one host: an HP laptop with an Intel Core i3-7100U (2 physical cores, 4 threads,
-2.40 GHz), 11.6 GiB of RAM, 8 GiB of swap and a SATA SSD, running Ubuntu 24.04.5 with kernel
-7.0.0-44. All containers bind to loopback, and the benchmark process runs on the same machine, so
-server-based systems pay a Docker bridge hop while FAISS pays none. That asymmetry is part of what is
-being measured, not an accident: it is the deployment a student team can actually run, and §7.4
-states how it limits the generalisation. Versions and image digests are pinned in `benchmark/env.lock`
-and repeated in Appendix A.
+Every reported measurement ran on one host: a GitHub-hosted `ubuntu-latest` runner
+(`runnervm5g69j`, Azure VM) with a 4-vCPU Intel Xeon Platinum 8573C, 15.6 GiB of RAM, Ubuntu 26.04.1
+with kernel 7.0.0-1020-azure, Python 3.13.18 and Docker 29.4.2, in Actions run `50003338380` on
+2026-12-17 (D-021). The virtual machine had a 145 GB root filesystem with 87 GB free at the start.
+All containers bind to loopback, and the benchmark process runs on the same machine, so server-based
+systems pay a Docker bridge hop while FAISS pays none. That asymmetry is part of what is being
+measured, not an accident: it is a deployment a student team can run without owning benchmark
+hardware, and §7.4 states how it limits the generalisation. An earlier series on the authors' laptop
+(2026-12-14/15) is superseded under D-021, kept unedited under
+`results/raw/superseded-laptop-2026-12-15/` and excluded from every table. Versions, host facts and
+the exact container tags are recorded in `benchmark/env.lock` and repeated in Appendix A; image
+digests and exact resolved client-library versions were not captured by the workflow and are not
+claimed.
 
-**Sequencing.** Only one system is benchmarked at a time. Running two servers concurrently on two
-physical cores would make every latency number a function of the other system's load. Each run builds
+**Sequencing.** Only one configuration is benchmarked at a time, on one runner, because running two
+servers concurrently on four shared vCPUs would make every latency number a function of the other
+system's load. Each run builds
 its own index from scratch, measures build and ingest time, performs 100 warm-up queries outside the
 timed region, and then runs the measured queries in three repetitions. Each repetition is written to
 its own immutable JSONL file with a header (versions, shape, parameters, config hash, start time) and
@@ -148,11 +156,14 @@ results index as a failed row rather than being deleted.
 ## 5.6 Validity controls and reproducibility
 
 **Internal validity.** The same vectors, the same query ids, the same `k`, the same host and the same
-warm-up protocol apply to every system; runs are sequential; versions are pinned by digest, so a
-silent upgrade cannot change a number. The two threats that remain are thermal and load drift on a
-laptop-class CPU and the Docker bridge hop discussed above. Both are reported, and the run index in
-`results/README.md` records every deviation with its reason — including the runs lost to host restarts
-and the parameter that had to be changed because of them.
+warm-up protocol apply to every system; runs are sequential; container images are pinned by tag
+(`pgvector/pgvector:pg19`, `qdrant/qdrant:v1.20.3`, `mongodb/mongodb-atlas-local:latest`) and
+system versions are recorded in every raw header. Image digests and exact resolved client versions
+were not captured, so a silent upstream change to a `latest` or minor-version tag cannot be ruled
+out. The threats that remain are load from the shared virtual machine and the Docker bridge hop
+discussed above. Both are reported, and the run index in `results/README.md` records every deviation
+with its reason — including the single-repetition subset and exact-baseline rows and the
+first-repetition settling behaviour of Qdrant and MongoDB.
 
 **External validity.** One host, one node, one primary dataset, four systems. The results support
 statements of the form "on this hardware, at this scale, with this index family", and the report
@@ -170,7 +181,8 @@ interval. No significance test is applied to a comparison the design cannot supp
 
 **Reproducibility.** Every stage is one command: `scripts/download_data.py` for the data,
 `scripts/make_ground_truth.py` for the ground truth, `python benchmark/run.py --config …` for a run,
-`scripts/process_results.py` for the tables. Configuration files are in `benchmark/configs/`, run ids
-encode system, dataset, index and repetition, and Appendix D maps each claim to the file that
-produces it. A reader with the repository and the data can regenerate every number in Chapter 6; a
-reader without the data can still audit the method.
+`scripts/process_results.py` for the tables; the reported matrix is also reproducible on a fresh
+runner through `.github/workflows/bench-core.yml` (D-021). Configuration files are in
+`benchmark/configs/`, run ids encode system, dataset, index and repetition, and Appendix D maps each
+claim to the file that produces it. A reader with the repository and the data can regenerate every
+number in Chapter 6; a reader without the data can still audit the method.

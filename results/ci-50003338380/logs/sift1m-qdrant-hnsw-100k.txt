@@ -1,0 +1,7 @@
+Loading sift1m from /home/runner/work/trw-vector-db-study/trw-vector-db-study/../trw-data …
+  base=(100000, 128), queries=(10000, 128), gt=(10000, 10), metric=l2
+Building qdrant index hnsw on 100,000 vectors …
+  build=4.999s size=0B version=Qdrant 1.20.3
+  rep 1: recall@10=0.9973 p50=2.986ms p95=7.793ms failures=0 -> results/raw/2026-12-17T08-20_qdrant_sift1m-100000_hnsw_r1.jsonl
+Done. Raw files are immutable; process them with scripts/process_results.py.
+exit=0 elapsed=20s

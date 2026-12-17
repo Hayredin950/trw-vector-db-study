@@ -1,0 +1,9 @@
+Loading sift1m from /home/runner/work/trw-vector-db-study/trw-vector-db-study/../trw-data …
+  base=(1000000, 128), queries=(10000, 128), gt=(10000, 100), metric=l2
+Building faiss index hnsw on 1,000,000 vectors …
+  build=49.522s size=656258362B version=1.16.1
+  rep 1: recall@100=0.94308 p50=0.369ms p95=0.432ms failures=0 -> results/raw/2026-12-17T07-47_faiss_sift1m_hnsw_r1.jsonl
+  rep 2: recall@100=0.94308 p50=0.367ms p95=0.428ms failures=0 -> results/raw/2026-12-17T07-47_faiss_sift1m_hnsw_r2.jsonl
+  rep 3: recall@100=0.94308 p50=0.371ms p95=0.444ms failures=0 -> results/raw/2026-12-17T07-47_faiss_sift1m_hnsw_r3.jsonl
+Done. Raw files are immutable; process them with scripts/process_results.py.
+exit=0 elapsed=51s

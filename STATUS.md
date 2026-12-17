@@ -25,14 +25,15 @@ This file answers three questions only: what is **done**, what is **in progress*
 | Four-system 10K pilot through the full harness → processed tables (plumbing only, not study results) | `results/processed/pilot*.csv`; `results/README.md`; T-016, T-020, T-024 |
 | Results and figure scripts: bootstrap query-level CIs, iso-recall, scaling/filter aggregates, input-hash manifest; figures from processed tables, empty axes skipped rather than drawn | `scripts/process_results.py`; `scripts/make_figures.py`; `results/README.md`; `figures/README.md` |
 | **D-021**: the reported measurement series is run on a GitHub-hosted `ubuntu-latest` runner through `.github/workflows/bench-core.yml`; the laptop series is kept as evidence and excluded from processed tables | `DECISIONS.md` D-021; `.github/workflows/bench-core.yml`; `scripts/hdf5_to_fvecs.py` |
-| Benchmark workflow: 13 configs sequentially on one runner (4 systems × k=10/100 at 1M, 4 × 100K subset, FAISS Flat exact baseline), SHA-256 data verification, containers started once, artifacts uploaded, no repository writes | `.github/workflows/bench-core.yml`; `bench-core` run `50003338380` triggered 2026-12-17 |
+| **Reported CI series imported**: GitHub Actions run `50003338380` completed green (38 min 46 s); the artifact's 29 raw JSONL files, `runner-host.txt` and 13 per-configuration logs are in `results/raw/` and `results/ci-50003338380/`; the 26 laptop raw files are kept unedited under `results/raw/superseded-laptop-2026-12-15/` and excluded (D-021) | `.github/workflows/bench-core.yml`; `results/processed/main.csv` (13 aggregates); `scripts/audit_results.py` → 29/29 valid, AUDIT PASS; `benchmark/env.lock`; `results/README.md` |
+| Chapters 5–8, Appendices A/B/D, the abstract and figures 5/5b/6/7 rewritten from the CI series: Table 7 (all four systems, `k`=10/100), FAISS Flat exact baseline, Table 8a axes, 8b `k` axis, 8c 100K subset, 8d resources, RQ1–RQ4 and H1–H4 answered; Fig. 6 repurposed as the 100K-vs-1M scale comparison | `docs/report/05-methodology.md`–`09-appendices.md`; `docs/report/00-front-matter.md` (204-word abstract; body 19,822 words); `figures/`; `scripts/make_figures.py`; `figures/README.md` |
 | Chapters 1–8 drafted; Chapter 3 `final` after N's corrections; front-matter figure and table captions aligned with the chapters | `docs/report/`; `docs/report/README.md`; T-010–T-012, T-018, T-022, T-026, T-037–T-039 |
 | Chapter 4 and Chapter 5 read-through (H, 2026-12-17): corrected an unsupported "two independent implementations" ground-truth sentence, `nprobe` wording, the Table 1 reference, the filter-axis tense and the query-sample seed wording | `docs/report/04-algorithms.md`; `docs/report/05-methodology.md`; `docs/report/README.md` review notes |
-| Chapter 8 partial draft (Y's task, H as helper): problem, method and contribution paragraphs, RQ3 answer, H4 assessment; measured findings and RQ1/RQ2/RQ4 marked `⟦TBD⟧` | `docs/report/08-conclusion.md`; T-039 |
-| Appendix E drafted (contributions and AI-use statement from the ledger); Appendix B scaffold with the processing method and statistical notes; Appendices A, C, D drafted | `docs/report/09-appendices.md`; T-043, T-044 |
+| Chapter 8 complete draft (Y's task, H as helper): measured findings, RQ1/RQ2/RQ4 answers in Table 11, H1–H4 assessments (all partial) and future work, every number restating Chapter 6 | `docs/report/08-conclusion.md`; T-039 |
+| Appendices A–E drafted for the CI series: A host/commands/29-run index/deviations, B per-run table/exclusions/figures, C query examples, D costs/code map, E contributions (45 H rows, 1,575 timed minutes) and truthful AI-use statement; Appendix F omitted as optional | `docs/report/09-appendices.md`; T-043, T-044 |
 | Full-draft assembler: concatenates chapters, generates table of contents and figure/table lists, strips drafting scaffolding, renumbers citations in order of first citation (D-011), and fails on unresolved or uncited references | `scripts/build_draft.py`; `docs/report/full-draft.md`; T-045 |
 | Front-matter abbreviation list checked against the body (four entries that never appear removed, body abbreviations added) | `docs/report/00-front-matter.md` §6 |
-| Report status table and length ledger refreshed; body currently 19,022 words against the unconfirmed 6,000–8,000 working assumption | `docs/report/README.md` |
+| Report status table and length ledger refreshed for the CI rewrite; body is 19,822 words against the unconfirmed 6,000–8,000 working assumption | `docs/report/README.md` |
 
 > The fact sheets and dossiers are **drafts**: every fact carries a citation, but none has been
 > independently reviewed yet. Draft status is marked in `docs/report/README.md`.
@@ -41,13 +42,10 @@ This file answers three questions only: what is **done**, what is **in progress*
 
 | Work | Worker | Where it stopped | Next action |
 |---|---|---|---|
-| Full measurement series on GitHub Actions (T-029–T-032, T-037) | H / CI | `bench-core` run `50003338380` (`series=all`) started 2026-12-17 07:43 UTC; one watcher is running in the background | when it finishes: download the artifact, move the laptop raw files to `results/raw/superseded-laptop-2026-12-15/`, import the CI raw files + `runner-host.txt`, run `process_results.py`, then rewrite Chapter 6/7/8 numbers |
-| Chapter 6, 7 and appendices A/B/D rewrite for the CI host | H | current numbers come from the superseded laptop series; Appendix A and `benchmark/env.lock` still describe the laptop host | replace every number and host fact from the CI artifacts; regenerate figures; state the 100K subset point |
-| Chapter 6 and Chapter 7 review | Bemnet (Ch 6), independent (Ch 7) | both chapters drafted from the laptop series; H authored §6.1/§6.3/§6.5 and §7.1–7.4, so their review cannot be H's | review numbers against `results/processed/`, then move to `final` |
+| Chapter 6 and Chapter 7 review | Bemnet (Ch 6), independent (Ch 7) | both chapters rewritten from the CI series by H, who authored §6.1/§6.3/§6.5 and §7.1–7.4, so their review cannot be H's | review every number against `results/processed/`, then move to `final` |
 | Chapter 4 and Chapter 5 owner review | Bemnet | H's read-through corrections applied 2026-12-17; owner has not signed off | owner reviews and either signs off or lists findings |
-| Abstract and numeric cells of Chapter 8 / Table 10 (FM-02, T-040) | Y | cannot be written until Chapter 6 is frozen | write after the CI series rewrite; every abstract number must already appear in Chapter 6 |
 | Chapter diagrams: Figs 1–4 and 8 | chapter owners | not drawn; they are conceptual, not script output | draw them in the chapters that define them before the final assembly (T-045) |
-| Full draft v1 regeneration | Y (H helper) | `scripts/build_draft.py` generates `full-draft.md`; it currently carries 22 `⟦TBD⟧` markers | re-run the script after the CI rewrite and front-matter completion, then review/export |
+| Final text freeze and cross-review (T-046, T-047) | All / Y | full draft regenerated from the CI series with 1 `⟦TBD⟧` left (course code Q-002); Chapters 4–6 owner/reviewer sign-off and independent Ch 7 review still open | review notes in `docs/report/README.md`, resolve Q-002, then freeze before T-050 compiles the PDF/DOCX |
 
 ## Blocked
 
@@ -55,7 +53,7 @@ This file answers three questions only: what is **done**, what is **in progress*
 |---|---|---|---|
 | Instructor's exact submission time, rubric, word limit, citation style, template and AI policy not confirmed (Q-001…Q-006, Q-008) | final title page, trim to rubric length, abstract format, submission record | Yohannes (instructor contact) | as soon as possible |
 | Bemnet has not started a session yet; T-033/T-036, the reviews of Chapters 4–6 and Table 9 sit with him | owner sign-offs, raw-results audit | Bemnet | before the freeze |
-| Report body is 19,022 words against a working assumption of 6,000–8,000; trim order is recorded but not applied because the rubric is unconfirmed | submission length | Yohannes (Q-001) | Day 5–6 |
+| Report body is 19,822 words against a working assumption of 6,000–8,000; trim order is recorded but not applied because the rubric is unconfirmed | submission length | Yohannes (Q-001) | Day 5–6 |
 | MS MARCO 50K subset and embeddings were never built (T-033); the semantic series is closed as an exclusion, not a lost run | semantic realism claim | not planned in this sprint | recorded in `data/README.md`, §7.4 |
 | No hypothesis test is reported and no iso-recall interpolation exists because the design has a single pre-registered parameter point (Q-008 open) | statistical claims | design decision, recorded in §4.6/§6.0 | settled |
 

@@ -12,32 +12,31 @@ image.
 | Fig. 2 | `fig-02-landscape.pdf` | technology landscape | — (diagram) | — |
 | Fig. 3 | `fig-03-indexes.pdf` | HNSW / IVF / PQ concepts | — (diagram) | — |
 | Fig. 4 | `fig-04-workflow.pdf` | benchmark workflow and timing points | — (diagram) | protocol §7 |
-| Fig. 5 | `fig-05-recall-latency.pdf` | recall vs p95, iso-recall lines | `make_figures.py` | `processed/main.csv` |
-| Fig. 5b | `fig-05b-recall-qps.pdf` | recall vs QPS (optional) | `make_figures.py` | `processed/main.csv` |
-| Fig. 6 | `fig-06-concurrency.pdf` | QPS and p95 vs concurrency | `make_figures.py` | `processed/scaling.csv` |
-| Fig. 7 | `fig-07-resources.pdf` | index size, RSS, build time | `make_figures.py` | `processed/main.csv` |
+| Fig. 5 | `fig-05-recall-latency.pdf` | recall vs p95 at 1M, `k`=10/100, iso-recall lines | `make_figures.py` | `processed/main.csv` (1M HNSW rows) |
+| Fig. 5b | `fig-05b-recall-qps.pdf` | recall vs QPS at 1M (optional) | `make_figures.py` | `processed/main.csv` (1M HNSW rows) |
+| Fig. 6 | `fig-06-scaling.pdf` | median latency and QPS at 100K vs 1M, `k`=10 | `make_figures.py` | `processed/main.csv` (100K and 1M `k`=10 rows) |
+| Fig. 7 | `fig-07-resources.pdf` | index size, client peak RSS, build time at 1M | `make_figures.py` | `processed/main.csv` (1M HNSW rows) |
 | Fig. 8 | `fig-08-decision.pdf` | decision tree | — (diagram) | Table 10 |
 
 Figures 1–4 and 8 are conceptual diagrams drawn for their chapters; `make_figures.py` only plots
-the data figures. Fig. 6 is skipped when fewer than two distinct concurrency values exist, and a
-figure whose table is missing is skipped rather than faked.
+the data figures. Fig. 6 is a scale comparison (100K subset vs 1M at `k`=10), not a concurrency
+curve: no reported raw header carries `concurrency`. A figure whose table is missing or whose axis
+cannot be plotted is skipped rather than faked.
 
 ## Generation record
 
-Last run: 2026-12-15, from `results/processed/manifest.json` (`process_results.py` v3, 23 raw files,
-22 valid runs, 6 study aggregates; the four 10K pilot runs are excluded by the pilot rule).
+Last run: 2026-12-17, from `results/processed/manifest.json` (`process_results.py` v3, 29 raw files,
+29 valid runs, 13 study aggregates; the four 10K pilot runs are superseded and excluded).
 
 | Figure | Output | Produced | Note |
 |---|---|---|---|
-| Fig. 5 | `fig-05-recall-latency.pdf` | yes | 6 points (3 systems × `k`=10, 100), 0.90 and 0.95 reference lines; markers per system so it reads in grayscale |
-| Fig. 5b | `fig-05b-recall-qps.pdf` | yes | same 6 points against achieved QPS; log x axis |
-| Fig. 6 | — | skipped | no study header carries `concurrency`, so there is one point, not a trend; the script refuses to draw a line over it |
-| Fig. 7 | `fig-07-resources.pdf` | yes | one bar group per system and `k`; Qdrant is absent from the size panel because its client reports 0 B, and the `du` figure (752,024,113 B, §6.3) is server-side, not the same quantity as the other two bars |
+| Fig. 5 | `fig-05-recall-latency.pdf` | yes | 8 points (4 systems × `k`=10, 100 at 1M), 0.90 and 0.95 reference lines; markers per system so it reads in grayscale |
+| Fig. 5b | `fig-05b-recall-qps.pdf` | yes | same 8 points against achieved QPS; log x axis |
+| Fig. 6 | `fig-06-scaling.pdf` | yes | 8 points: 4 systems at 100,000 and 1,000,000 base vectors, `k`=10; median latency and QPS panels, log x axis |
+| Fig. 7 | `fig-07-resources.pdf` | yes | one bar group per system and `k` at 1M; Qdrant is absent from the size panel because its client reports 0 B and no container-filesystem measurement was captured in the CI run |
 
-The regeneration is idempotent: the three PNG copies rendered from the same inputs outside the repo
-were checked for non-blank output (7.5 %, 6.4 % and 38.2 % non-white pixels) before the PDFs were
-accepted. A figure that renders blank or with a single point where a trend is claimed is a defect, not
-an illustration.
+The regeneration is idempotent: a figure that renders blank or with a single point where a trend is
+claimed is a defect, not an illustration.
 
 ## Rules
 

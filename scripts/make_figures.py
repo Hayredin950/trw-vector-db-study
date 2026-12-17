@@ -9,9 +9,9 @@ missing or empty is skipped with a message, and the script still exits 0.
 
 Sources (see ``figures/README.md``):
 
-- ``main.csv``       Fig. 5  recall@k vs p95 latency, plus the optional 5b;
-- ``scaling.csv``    Fig. 6  QPS and p95 vs concurrency;
-- ``main.csv``       Fig. 7  index size, peak RSS and build time.
+- ``main.csv``       Fig. 5  recall@k vs p95 latency for the 1M rows, plus the optional 5b;
+- ``main.csv``       Fig. 6  median latency and QPS at the 100K subset and 1M, k=10;
+- ``main.csv``       Fig. 7  index size, peak RSS and build time for the 1M HNSW rows.
 
 If ``main.csv`` is empty, no figure is produced. A figure without data is worse
 than no figure.
@@ -71,7 +71,8 @@ def series_key(row: dict[str, str]) -> str:
 
 
 def fig_recall_latency(rows: list[dict[str, str]], out: Path, plt) -> bool:
-    """Fig. 5: recall@k against p95 latency, with the iso-recall targets."""
+    """Fig. 5: recall@k against p95 latency on SIFT1M, with iso-recall targets."""
+    rows = [row for row in rows if row.get("dataset") == "sift1m" and row.get("index") != "flat"]
     points = [
         (number(row.get("latency_p95_ms")), number(row.get("recall_mean")), series_key(row))
         for row in rows
@@ -108,7 +109,8 @@ def fig_recall_latency(rows: list[dict[str, str]], out: Path, plt) -> bool:
 
 
 def fig_recall_qps(rows: list[dict[str, str]], out: Path, plt) -> bool:
-    """Optional Fig. 5b: recall@k against achieved QPS."""
+    """Optional Fig. 5b: recall@k against achieved QPS on SIFT1M."""
+    rows = [row for row in rows if row.get("dataset") == "sift1m" and row.get("index") != "flat"]
     points = [
         (number(row.get("qps_mean")), number(row.get("recall_mean")), series_key(row))
         for row in rows
@@ -136,46 +138,54 @@ def fig_recall_qps(rows: list[dict[str, str]], out: Path, plt) -> bool:
     return True
 
 
-def fig_concurrency(rows: list[dict[str, str]], out: Path, plt) -> bool:
-    """Fig. 6: QPS and p95 against client concurrency, one line per system."""
-    usable = [row for row in rows if number(row.get("concurrency")) is not None]
-    workers = sorted({number(row["concurrency"]) for row in usable})
-    if len(workers) < 2:
-        # One concurrency point is a dot, not a trend. Do not draw a line over it.
+def fig_scaling(rows: list[dict[str, str]], out: Path, plt) -> bool:
+    """Fig. 6: median latency and QPS at the 100K subset and 1M, k=10."""
+    usable = [
+        row
+        for row in rows
+        if row.get("k") == "10"
+        and number(row.get("n_base")) in (100000, 1000000)
+        and row.get("index") != "flat"
+    ]
+    sizes = sorted({int(number(row["n_base"])) for row in usable})
+    if len(sizes) < 2:
+        # One size is a dot, not a scaling comparison.
         return False
 
     series: dict[str, list[dict[str, str]]] = defaultdict(list)
     for row in usable:
-        series[series_key(row)].append(row)
+        series[row.get("system", "?")].append(row)
 
     fig, (top, bottom) = plt.subplots(2, 1, figsize=(6, 5.4), sharex=True)
     for index, (label, items) in enumerate(sorted(series.items())):
-        items = sorted(items, key=lambda row: number(row["concurrency"]) or 0)
-        xs = [number(row["concurrency"]) for row in items]
+        items = sorted(items, key=lambda row: number(row["n_base"]) or 0)
+        xs = [number(row["n_base"]) for row in items]
         qps = [number(row.get("qps_mean")) for row in items]
-        p95 = [number(row.get("latency_p95_ms")) for row in items]
+        p50 = [number(row.get("latency_p50_ms")) for row in items]
         marker = MARKERS[index % len(MARKERS)]
         if all(value is not None for value in qps):
             top.plot(xs, qps, marker=marker, label=label)
-        if all(value is not None for value in p95):
-            bottom.plot(xs, p95, marker=marker, label=label)
+        if all(value is not None for value in p50):
+            bottom.plot(xs, p50, marker=marker, label=label)
 
     top.set_ylabel("Throughput (queries/s)")
-    bottom.set_ylabel("p95 query latency (ms)")
-    bottom.set_xlabel("Client concurrency (workers)")
-    bottom.set_xticks(workers)
-    bottom.set_xscale("log", base=2)
+    bottom.set_ylabel("Median query latency (ms)")
+    bottom.set_xlabel("Base vectors")
+    bottom.set_xticks(sizes)
+    bottom.set_xticklabels([f"{size:,}" for size in sizes])
+    bottom.set_xscale("log")
     top.grid(True, alpha=0.3)
     bottom.grid(True, alpha=0.3)
     if top.get_legend_handles_labels()[0]:
         top.legend(frameon=False)
-    fig.savefig(out / "fig-06-concurrency.pdf")
+    fig.savefig(out / "fig-06-scaling.pdf")
     plt.close(fig)
     return True
 
 
 def fig_resources(rows: list[dict[str, str]], out: Path, plt) -> bool:
-    """Fig. 7: index size, peak RSS and build time, one panel per metric."""
+    """Fig. 7: index size, peak RSS and build time for the 1M HNSW rows."""
+    rows = [row for row in rows if row.get("dataset") == "sift1m" and row.get("index") != "flat"]
     panels = [
         ("index_size_bytes", "Index size (GiB)", 1024 ** 3),
         ("peak_rss_bytes", "Peak client RSS (GiB)", 1024 ** 3),
@@ -219,7 +229,6 @@ def main() -> int:
 
     source = Path(args.input)
     main_rows = read_csv(source / "main.csv")
-    scaling_rows = read_csv(source / "scaling.csv")
     out = Path(args.output)
     out.mkdir(parents=True, exist_ok=True)
     if not main_rows:
@@ -235,7 +244,7 @@ def main() -> int:
         made.append("Fig. 5")
     if fig_recall_qps(main_rows, out, plt):
         made.append("Fig. 5b")
-    if fig_concurrency(scaling_rows, out, plt):
+    if fig_scaling(main_rows, out, plt):
         made.append("Fig. 6")
     if fig_resources(main_rows, out, plt):
         made.append("Fig. 7")

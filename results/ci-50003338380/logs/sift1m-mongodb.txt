@@ -1,0 +1,9 @@
+Loading sift1m from /home/runner/work/trw-vector-db-study/trw-vector-db-study/../trw-data …
+  base=(1000000, 128), queries=(10000, 128), gt=(10000, 100), metric=l2
+Building mongodb index vector on 1,000,000 vectors …
+  build=124.479s size=642404352B version=MongoDB 9.0.9
+  rep 1: recall@10=0.9936 p50=11.064ms p95=23.556ms failures=0 -> results/raw/2026-12-17T08-16_mongodb_sift1m_vector_r1.jsonl
+  rep 2: recall@10=0.9933 p50=8.552ms p95=13.451ms failures=0 -> results/raw/2026-12-17T08-16_mongodb_sift1m_vector_r2.jsonl
+  rep 3: recall@10=0.9934 p50=8.036ms p95=11.727ms failures=0 -> results/raw/2026-12-17T08-16_mongodb_sift1m_vector_r3.jsonl
+Done. Raw files are immutable; process them with scripts/process_results.py.
+exit=0 elapsed=201s

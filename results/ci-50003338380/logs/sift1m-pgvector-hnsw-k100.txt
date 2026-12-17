@@ -1,0 +1,9 @@
+Loading sift1m from /home/runner/work/trw-vector-db-study/trw-vector-db-study/../trw-data …
+  base=(1000000, 128), queries=(10000, 128), gt=(10000, 100), metric=l2
+Building pgvector index hnsw on 1,000,000 vectors …
+  build=554.986s size=1427980288B version=PostgreSQL 19.0 (Debian 19.0-2.pgdg13+1) / pgvector 1.0.0
+  rep 1: recall@100=0.96812 p50=18.34ms p95=23.248ms failures=0 -> results/raw/2026-12-17T08-09_pgvector_sift1m_hnsw_r1.jsonl
+  rep 2: recall@100=0.96812 p50=18.209ms p95=22.657ms failures=0 -> results/raw/2026-12-17T08-09_pgvector_sift1m_hnsw_r2.jsonl
+  rep 3: recall@100=0.96812 p50=18.162ms p95=22.709ms failures=0 -> results/raw/2026-12-17T08-09_pgvector_sift1m_hnsw_r3.jsonl
+Done. Raw files are immutable; process them with scripts/process_results.py.
+exit=0 elapsed=675s

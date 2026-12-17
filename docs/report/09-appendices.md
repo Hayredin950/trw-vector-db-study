@@ -1,7 +1,8 @@
 # Appendices
 
-> **Status:** Appendix C drafted (H); A, B, D, E, F are scaffolds with owners. Only include what is
-> referenced from the main text. An appendix is evidence, not a dump.
+> **Status:** Appendices A–E drafted from the reported CI series (D-021, Actions run
+> `50003338380`) and the ledger. Appendix C was drafted by H; A, B, D and E were rewritten for the CI
+> host by H. Only include what is referenced from the main text. An appendix is evidence, not a dump.
 
 ## Appendix A — System configuration and benchmark commands
 
@@ -12,32 +13,35 @@ the benchmarks, not copied from a vendor page.
 
 | Item | Value |
 |---|---|
-| Machine | HP Laptop 15-bs0xx, firmware F.02 (2017-04-07) |
-| CPU | Intel Core i3-7100U @ 2.40 GHz, 2 physical cores, 4 logical threads, L3 3 MiB |
-| RAM / swap | 11.6 GiB / 8.0 GiB |
-| Disk | HS-SSD-E100 1024G SATA SSD; 52 GiB free on `/` when the core runs started |
-| OS / kernel | Ubuntu 24.04.5 LTS, Linux 7.0.0-44-generic |
-| Python / Docker | 3.13.9 / 29.9.0 (build f415da8) |
+| Machine | GitHub Actions hosted runner `runnervm5g69j`, Azure VM, runner image `ubuntu26 20261129.15.1` |
+| CPU | Intel Xeon Platinum 8573C, 4 logical CPUs |
+| RAM | 15.6 GiB |
+| Disk | 145 GB root filesystem, 87 GB free at the start (41 % used) |
+| OS / kernel | Ubuntu 26.04.1 LTS, Linux 7.0.0-1020-azure |
+| Python / Docker | 3.13.18 / 29.4.2 (build 055a478) |
 | Topology | one node; every server, every client and the benchmark process share the host |
 
-The machine is a dual-core laptop, not a benchmark server. Absolute latencies are properties of this
-host. The comparison is still fair because every system ran on the same host, one at a time, with no
-other benchmark process running.
+The machine is a shared 4-vCPU virtual machine, not a dedicated benchmark server. Absolute latencies
+are properties of this host. The comparison is still fair because every system ran on the same host,
+one configuration at a time, with no other benchmark process running; the host facts are preserved
+verbatim in `results/ci-50003338380/runner-host.txt`. The earlier laptop host is described in
+`benchmark/env.lock` only as the superseded series (D-021).
 
 ### A.2 Software and images
 
 | Component | Version | Pin |
 |---|---|---|
-| PostgreSQL / pgvector | 19.0 (Debian 19.0-2.pgdg13+1) / 1.0.0 | `pgvector/pgvector:pg19@sha256:9829500…bb837` |
-| MongoDB Atlas local | 9.0.9 | `mongodb/mongodb-atlas-local:latest@sha256:c0308ff…449fb0` |
-| Qdrant | 1.20.3 server, 1.20.1 client | `qdrant/qdrant:v1.20.3@sha256:688a2aa…f3649` |
-| FAISS | 1.16.1 (CPU) | PyPI wheel |
+| PostgreSQL / pgvector | 19.0 (Debian 19.0-2.pgdg13+1) / 1.0.0 | tag `pgvector/pgvector:pg19` |
+| MongoDB Atlas local | 9.0.9 | tag `mongodb/mongodb-atlas-local:latest` |
+| Qdrant | 1.20.3 server | tag `qdrant/qdrant:v1.20.3` |
+| FAISS | 1.16.1 (CPU) | `faiss-cpu==1.16.1` in `benchmark/requirements.txt` |
 | Redis / Milvus | 8.12.2 / 3.0.7 | documented only, never started |
-| Clients | psycopg 3.3.3, pymongo 4.20.3, numpy 2.2.6, PyYAML 6.0.3 | `benchmark/env.lock` |
+| Clients | installed from `benchmark/requirements.txt` (`numpy>=1.26,<3`, `psycopg>=3.2,<4`, `qdrant-client>=1.12,<2`, `pymongo>=4.8,<5`, `PyYAML>=6,<7`, `matplotlib>=3.8,<4`) | `benchmark/env.lock` |
 
-The full digests are in `benchmark/env.lock`. Containers bind to loopback only
-(`127.0.0.1:5433`, `127.0.0.1:6333`, `127.0.0.1:27018`); the MongoDB URI needs
-`?directConnection=true`.
+The versions above come from every raw header and the workflow logs. Image digests and exact resolved
+client-library versions were not captured by the workflow and are not claimed in `benchmark/env.lock`.
+Containers bind to loopback only (`127.0.0.1:5433`, `127.0.0.1:6333`, `127.0.0.1:27018`); the MongoDB
+URI needs `?directConnection=true`.
 
 ### A.3 Index definition per system
 
@@ -61,7 +65,7 @@ build parameters were matched.
 ### A.4 Exact commands
 
 ```bash
-# data and ground truth (once)
+# data and ground truth (once; the workflow performs SHA-256 checks on every file)
 python scripts/download_data.py --dataset sift1m
 python scripts/make_ground_truth.py --verify-sample 200
 
@@ -73,37 +77,63 @@ python scripts/process_results.py
 python scripts/make_figures.py
 ```
 
-`run.py` loads the dataset, builds the index once, runs 100 warm-up queries, then `repetitions ×
-1,000` measured queries, and writes one immutable JSONL file per repetition into `results/raw/`. A
-run id is a UTC timestamp, so re-running a config never overwrites an earlier result.
+The reported series ran the 13 configurations sequentially through
+`.github/workflows/bench-core.yml` (`series=all`, Actions run `50003338380`); the workflow starts the
+three containers once, verifies the data hashes and the 200-query ground-truth sample, invokes the
+same `benchmark/run.py` command per configuration, uploads the raw files and logs as an artifact, and
+never writes to the repository. `run.py` loads the dataset, builds the index once, runs 100 warm-up
+queries, then `repetitions × 1,000` measured queries, and writes one immutable JSONL file per
+repetition into `results/raw/`. A run id is a UTC timestamp, so re-running a config never overwrites
+an earlier result.
 
 ### A.5 Run index
 
-Generated from `results/raw/`; `incomplete` means the file has no footer and is excluded from every
-statistic.
+Generated from `results/processed/runs.csv`; all 29 files in `results/raw/` are valid runs from the
+GitHub Actions artifact (2026-12-17). The superseded laptop files in
+`results/raw/superseded-laptop-2026-12-15/` are not listed here.
 
 | Run ID | System | Dataset | Index | `k` | Rep | Status |
 |---|---|---|---|---|---|---|
-| `2026-12-14T17-57_faiss_sift1m-10000_hnsw_r1` | faiss | sift1m-10000 | hnsw | 10 | 1 | complete |
-| `2026-12-14T17-58_pgvector_sift1m-10000_hnsw_r1` | pgvector | sift1m-10000 | hnsw | 10 | 1 | complete |
-| `2026-12-14T18-02_qdrant_sift1m-10000_hnsw_r1` | qdrant | sift1m-10000 | hnsw | 10 | 1 | complete |
-| `2026-12-14T18-05_mongodb_sift1m-10000_vector_r1` | mongodb | sift1m-10000 | vector | 10 | 1 | complete |
-| `2026-12-14T20-00_mongodb_sift1m_vector_r1` | mongodb | sift1m | vector | 10 | 1 | incomplete |
-| `2026-12-14T21-00_faiss_sift1m_hnsw_r1` | faiss | sift1m | hnsw | 10 | 1 | complete |
-| `2026-12-14T21-00_faiss_sift1m_hnsw_r2` | faiss | sift1m | hnsw | 10 | 2 | complete |
-| `2026-12-14T21-00_faiss_sift1m_hnsw_r3` | faiss | sift1m | hnsw | 10 | 3 | complete |
-| `2026-12-14T21-12_faiss_sift1m_hnsw_r1` | faiss | sift1m | hnsw | 100 | 1 | complete |
-| `2026-12-14T21-12_faiss_sift1m_hnsw_r2` | faiss | sift1m | hnsw | 100 | 2 | complete |
-| `2026-12-14T21-12_faiss_sift1m_hnsw_r3` | faiss | sift1m | hnsw | 100 | 3 | complete |
+| `2026-12-17T07-46_faiss_sift1m_hnsw_r1` | faiss | sift1m | hnsw | 10 | 1 | valid |
+| `2026-12-17T07-46_faiss_sift1m_hnsw_r2` | faiss | sift1m | hnsw | 10 | 2 | valid |
+| `2026-12-17T07-46_faiss_sift1m_hnsw_r3` | faiss | sift1m | hnsw | 10 | 3 | valid |
+| `2026-12-17T07-47_faiss_sift1m_hnsw_r1` | faiss | sift1m | hnsw | 100 | 1 | valid |
+| `2026-12-17T07-47_faiss_sift1m_hnsw_r2` | faiss | sift1m | hnsw | 100 | 2 | valid |
+| `2026-12-17T07-47_faiss_sift1m_hnsw_r3` | faiss | sift1m | hnsw | 100 | 3 | valid |
+| `2026-12-17T07-57_pgvector_sift1m_hnsw_r1` | pgvector | sift1m | hnsw | 10 | 1 | valid |
+| `2026-12-17T07-58_pgvector_sift1m_hnsw_r2` | pgvector | sift1m | hnsw | 10 | 2 | valid |
+| `2026-12-17T07-58_pgvector_sift1m_hnsw_r3` | pgvector | sift1m | hnsw | 10 | 3 | valid |
+| `2026-12-17T08-09_pgvector_sift1m_hnsw_r1` | pgvector | sift1m | hnsw | 100 | 1 | valid |
+| `2026-12-17T08-09_pgvector_sift1m_hnsw_r2` | pgvector | sift1m | hnsw | 100 | 2 | valid |
+| `2026-12-17T08-09_pgvector_sift1m_hnsw_r3` | pgvector | sift1m | hnsw | 100 | 3 | valid |
+| `2026-12-17T08-11_qdrant_sift1m_hnsw_r1` | qdrant | sift1m | hnsw | 10 | 1 | valid |
+| `2026-12-17T08-11_qdrant_sift1m_hnsw_r2` | qdrant | sift1m | hnsw | 10 | 2 | valid |
+| `2026-12-17T08-11_qdrant_sift1m_hnsw_r3` | qdrant | sift1m | hnsw | 10 | 3 | valid |
+| `2026-12-17T08-12_qdrant_sift1m_hnsw_r1` | qdrant | sift1m | hnsw | 100 | 1 | valid |
+| `2026-12-17T08-13_qdrant_sift1m_hnsw_r2` | qdrant | sift1m | hnsw | 100 | 2 | valid |
+| `2026-12-17T08-13_qdrant_sift1m_hnsw_r3` | qdrant | sift1m | hnsw | 100 | 3 | valid |
+| `2026-12-17T08-16_mongodb_sift1m_vector_r1` | mongodb | sift1m | vector | 10 | 1 | valid |
+| `2026-12-17T08-16_mongodb_sift1m_vector_r2` | mongodb | sift1m | vector | 10 | 2 | valid |
+| `2026-12-17T08-16_mongodb_sift1m_vector_r3` | mongodb | sift1m | vector | 10 | 3 | valid |
+| `2026-12-17T08-19_mongodb_sift1m_vector_r1` | mongodb | sift1m | vector | 100 | 1 | valid |
+| `2026-12-17T08-19_mongodb_sift1m_vector_r2` | mongodb | sift1m | vector | 100 | 2 | valid |
+| `2026-12-17T08-19_mongodb_sift1m_vector_r3` | mongodb | sift1m | vector | 100 | 3 | valid |
+| `2026-12-17T08-20_faiss_sift1m-100000_hnsw_r1` | faiss | sift1m-100000 | hnsw | 10 | 1 | valid |
+| `2026-12-17T08-20_pgvector_sift1m-100000_hnsw_r1` | pgvector | sift1m-100000 | hnsw | 10 | 1 | valid |
+| `2026-12-17T08-20_qdrant_sift1m-100000_hnsw_r1` | qdrant | sift1m-100000 | hnsw | 10 | 1 | valid |
+| `2026-12-17T08-21_faiss_sift1m_flat_r1` | faiss | sift1m | flat | 100 | 1 | valid |
+| `2026-12-17T08-21_mongodb_sift1m-100000_vector_r1` | mongodb | sift1m-100000 | vector | 10 | 1 | valid |
 
 ### A.6 Deviations
 
-Six deviations are recorded in `results/README.md` §Deviations with the run IDs they affect. Three of
-them touch Chapter 6: the 20-query warm-up in the 10K MongoDB pilot (that run is plumbing only), the
-Atlas index timeout raised from 600 s to 1,800 s, and the two pgvector 1M attempts that failed on a
-64 MiB `/dev/shm` before the container was recreated with 1 GiB. The other three are the two interrupted
-MongoDB attempts and the Qdrant run killed by an agent restart; none of them produced a file that is
-used in any statistic.
+The deviations that touch the reported series are recorded in `results/README.md` §Deviations with
+the run IDs they affect: the 100K subset and FAISS Flat rows ran once rather than three times (D-017),
+Qdrant repetitions 1–3 differ because segments optimise asynchronously, and MongoDB's first
+repetition carries a settling tail after the Atlas index reports `READY`. There are no incomplete,
+invalid or failed files in the reported raw set; every run exited 0 and every file has a header, 1,000
+measured queries after 100 warm-up queries and a footer. The superseded laptop series, retained for
+audit only, contained one incomplete file (`2026-12-14T20-00_mongodb_sift1m_vector_r1`, 108 of 1,000
+queries) and four 10K pilot files; none is used in any statistic.
 
 ## Appendix B — Full results, additional figures and statistical tests
 
@@ -123,15 +153,68 @@ Each `benchmark/run.py` invocation writes one immutable JSONL file per repetitio
 
 ### B.2 Per-run results
 
-⟦TBD — regenerate from runs.csv after the CI series completes⟧
+Generated from `results/processed/runs.csv` (29 valid files from Actions run `50003338380`). A dash
+means the adapter did not record that quantity (FAISS has no separate ingest stage; Qdrant's client
+reports 0 B for collection size and the CI run did not measure the container filesystem separately).
+
+| Run ID | System | Dataset (`n`) | Index | `k` | Rep | Recall | p50 ms | p95 ms | p99 ms | QPS | Build s | Ingest s | Size B | Peak RSS B |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `2026-12-17T07-46_faiss_sift1m_hnsw_r1` | faiss | sift1m (1,000,000) | hnsw | 10 | 1 | 0.9845 | 0.336 | 0.398 | 0.446 | 2832.345 | 49.77 | — | 656258362 | 1279741952 |
+| `2026-12-17T07-46_faiss_sift1m_hnsw_r2` | faiss | sift1m (1,000,000) | hnsw | 10 | 2 | 0.9845 | 0.329 | 0.386 | 0.408 | 2912.172 | 49.77 | — | 656258362 | 1279741952 |
+| `2026-12-17T07-46_faiss_sift1m_hnsw_r3` | faiss | sift1m (1,000,000) | hnsw | 10 | 3 | 0.9845 | 0.33 | 0.393 | 0.485 | 2874.521 | 49.77 | — | 656258362 | 1279741952 |
+| `2026-12-17T07-47_faiss_sift1m_hnsw_r1` | faiss | sift1m (1,000,000) | hnsw | 100 | 1 | 0.94308 | 0.369 | 0.432 | 0.486 | 2377.057 | 49.522 | — | 656258362 | 1279614976 |
+| `2026-12-17T07-47_faiss_sift1m_hnsw_r2` | faiss | sift1m (1,000,000) | hnsw | 100 | 2 | 0.94308 | 0.367 | 0.428 | 0.453 | 2393.62 | 49.522 | — | 656258362 | 1279614976 |
+| `2026-12-17T07-47_faiss_sift1m_hnsw_r3` | faiss | sift1m (1,000,000) | hnsw | 100 | 3 | 0.94308 | 0.371 | 0.444 | 0.526 | 2339.535 | 49.522 | — | 656258362 | 1279614976 |
+| `2026-12-17T07-57_pgvector_sift1m_hnsw_r1` | pgvector | sift1m (1,000,000) | hnsw | 10 | 1 | 0.9906 | 18.155 | 22.64 | 24.036 | 56.871 | 556.704 | 69.535 | 1427898368 | 1068589056 |
+| `2026-12-17T07-58_pgvector_sift1m_hnsw_r2` | pgvector | sift1m (1,000,000) | hnsw | 10 | 2 | 0.9906 | 18.068 | 22.636 | 23.935 | 56.739 | 556.704 | 69.535 | 1427898368 | 1068589056 |
+| `2026-12-17T07-58_pgvector_sift1m_hnsw_r3` | pgvector | sift1m (1,000,000) | hnsw | 10 | 3 | 0.9906 | 17.972 | 22.721 | 24.35 | 57.221 | 556.704 | 69.535 | 1427898368 | 1068589056 |
+| `2026-12-17T08-09_pgvector_sift1m_hnsw_r1` | pgvector | sift1m (1,000,000) | hnsw | 100 | 1 | 0.96812 | 18.34 | 23.248 | 25.191 | 55.315 | 554.986 | 64.326 | 1427980288 | 1068552192 |
+| `2026-12-17T08-09_pgvector_sift1m_hnsw_r2` | pgvector | sift1m (1,000,000) | hnsw | 100 | 2 | 0.96812 | 18.209 | 22.657 | 24.083 | 56.608 | 554.986 | 64.326 | 1427980288 | 1068552192 |
+| `2026-12-17T08-09_pgvector_sift1m_hnsw_r3` | pgvector | sift1m (1,000,000) | hnsw | 100 | 3 | 0.96812 | 18.162 | 22.709 | 24.416 | 56.534 | 554.986 | 64.326 | 1427980288 | 1068552192 |
+| `2026-12-17T08-11_qdrant_sift1m_hnsw_r1` | qdrant | sift1m (1,000,000) | hnsw | 10 | 1 | 0.9879 | 28.208 | 30.682 | 35.637 | 35.899 | 60.722 | 60.722 | 0 (not reported) | 1068580864 |
+| `2026-12-17T08-11_qdrant_sift1m_hnsw_r2` | qdrant | sift1m (1,000,000) | hnsw | 10 | 2 | 0.9816 | 2.566 | 28.213 | 29.261 | 173.539 | 60.722 | 60.722 | 0 (not reported) | 1068580864 |
+| `2026-12-17T08-11_qdrant_sift1m_hnsw_r3` | qdrant | sift1m (1,000,000) | hnsw | 10 | 3 | 0.9815 | 2.722 | 5.799 | 8.448 | 297.121 | 60.722 | 60.722 | 0 (not reported) | 1068580864 |
+| `2026-12-17T08-12_qdrant_sift1m_hnsw_r1` | qdrant | sift1m (1,000,000) | hnsw | 100 | 1 | 0.97907 | 27.766 | 38.719 | 50.565 | 43.646 | 57.957 | 57.957 | 0 (not reported) | 1068396544 |
+| `2026-12-17T08-13_qdrant_sift1m_hnsw_r2` | qdrant | sift1m (1,000,000) | hnsw | 100 | 2 | 0.97521 | 6.538 | 10.653 | 14.249 | 154.479 | 57.957 | 57.957 | 0 (not reported) | 1068396544 |
+| `2026-12-17T08-13_qdrant_sift1m_hnsw_r3` | qdrant | sift1m (1,000,000) | hnsw | 100 | 3 | 0.97521 | 6.864 | 10.808 | 14.888 | 135.119 | 57.957 | 57.957 | 0 (not reported) | 1068396544 |
+| `2026-12-17T08-16_mongodb_sift1m_vector_r1` | mongodb | sift1m (1,000,000) | vector | 10 | 1 | 0.9936 | 11.064 | 23.556 | 28.912 | 77.794 | 124.479 | 41.343 | 642404352 | 1068576768 |
+| `2026-12-17T08-16_mongodb_sift1m_vector_r2` | mongodb | sift1m (1,000,000) | vector | 10 | 2 | 0.9933 | 8.552 | 13.451 | 19.448 | 105.992 | 124.479 | 41.343 | 642404352 | 1068576768 |
+| `2026-12-17T08-16_mongodb_sift1m_vector_r3` | mongodb | sift1m (1,000,000) | vector | 10 | 3 | 0.9934 | 8.036 | 11.727 | 15.866 | 113.644 | 124.479 | 41.343 | 642404352 | 1068576768 |
+| `2026-12-17T08-19_mongodb_sift1m_vector_r1` | mongodb | sift1m (1,000,000) | vector | 100 | 1 | 0.98123 | 14.177 | 22.626 | 31.245 | 65.569 | 117.924 | 30.361 | 633180160 | 1065349120 |
+| `2026-12-17T08-19_mongodb_sift1m_vector_r2` | mongodb | sift1m (1,000,000) | vector | 100 | 2 | 0.98292 | 10.08 | 13.854 | 16.866 | 94.097 | 117.924 | 30.361 | 633180160 | 1065349120 |
+| `2026-12-17T08-19_mongodb_sift1m_vector_r3` | mongodb | sift1m (1,000,000) | vector | 100 | 3 | 0.98287 | 9.88 | 13.952 | 21.154 | 94.539 | 117.924 | 30.361 | 633180160 | 1065349120 |
+| `2026-12-17T08-20_faiss_sift1m-100000_hnsw_r1` | faiss | sift1m-100000 (100,000) | hnsw | 10 | 1 | 0.9967 | 0.233 | 0.311 | 0.352 | 3918.221 | 5.304 | — | 65633274 | 1080066048 |
+| `2026-12-17T08-20_pgvector_sift1m-100000_hnsw_r1` | pgvector | sift1m-100000 (100,000) | hnsw | 10 | 1 | 0.9968 | 2.25 | 2.897 | 3.134 | 439.772 | 12.46 | 6.292 | 144056320 | 1080033280 |
+| `2026-12-17T08-20_qdrant_sift1m-100000_hnsw_r1` | qdrant | sift1m-100000 (100,000) | hnsw | 10 | 1 | 0.9973 | 2.986 | 7.793 | 10.839 | 258.327 | 4.999 | 4.999 | 0 (not reported) | 1080057856 |
+| `2026-12-17T08-21_faiss_sift1m_flat_r1` | faiss | sift1m (1,000,000) | flat | 100 | 1 | 0.99984 | 45.608 | 59.043 | 64.857 | 21.044 | 0.314 | — | 512000045 | 1108013056 |
+| `2026-12-17T08-21_mongodb_sift1m-100000_vector_r1` | mongodb | sift1m-100000 (100,000) | vector | 10 | 1 | 0.997 | 4.718 | 5.22 | 5.715 | 207.658 | 10.182 | 2.369 | 65388544 | 1080115200 |
 
 ### B.3 Excluded and incomplete runs
 
-⟦TBD — regenerate from runs.csv + results/README.md deviations⟧
+The reported raw directory contains 29 valid files and no incomplete, invalid or failed file. The
+following files are excluded from every processed table and kept only for audit:
+
+| Path / run ID | Status | Reason |
+|---|---|---|
+| `results/raw/superseded-laptop-2026-12-15/2026-12-14T20-00_mongodb_sift1m_vector_r1.jsonl` | incomplete | stopped after 108 of 1,000 queries with no footer; laptop series superseded by D-021 |
+| `results/raw/superseded-laptop-2026-12-15/2026-12-14T17-57_faiss_sift1m-10000_hnsw_r1.jsonl` | superseded pilot | 10K plumbing run; pilot dataset excluded by the pilot rule and the series superseded by D-021 |
+| `results/raw/superseded-laptop-2026-12-15/2026-12-14T17-58_pgvector_sift1m-10000_hnsw_r1.jsonl` | superseded pilot | 10K plumbing run; as above |
+| `results/raw/superseded-laptop-2026-12-15/2026-12-14T18-02_qdrant_sift1m-10000_hnsw_r1.jsonl` | superseded pilot | 10K plumbing run; as above |
+| `results/raw/superseded-laptop-2026-12-15/2026-12-14T18-05_mongodb_sift1m-10000_vector_r1.jsonl` | superseded pilot | 10K plumbing run; as above |
+| 25 valid laptop study files in `results/raw/superseded-laptop-2026-12-15/` | superseded | the laptop series (2026-12-14/15) is kept unedited as evidence for D-021 and replaced by the CI series |
+
+There are no MS MARCO runs (the subset was never built; §7.4), no 500K runs, no concurrency or filter
+runs, and no iso-recall parameter sweep; `results/README.md` §Missing runs records each one with the
+reason.
 
 ### B.4 Figures
 
-⟦TBD — list from figures/README.md⟧
+The data figures in `figures/` are generated by `scripts/make_figures.py` from `results/processed/` and
+documented in `figures/README.md`: Fig. 5 (`fig-05-recall-latency.pdf`, 1M rows), Fig. 5b
+(`fig-05b-recall-qps.pdf`, 1M rows), Fig. 6 (`fig-06-scaling.pdf`, 100K subset vs 1M at `k`=10) and
+Fig. 7 (`fig-07-resources.pdf`, 1M build/resource rows). Figures 1–4 and 8 are conceptual diagrams
+drawn for their chapters, not script output. A figure whose source table is present is regenerated
+from it; none is hand-edited.
 
 ### B.5 Statistical notes
 
@@ -283,19 +366,20 @@ harness refuses to write a file that already exists.
 
 | Stage | Time | Disk |
 |---|---|---|
-| SIFT1M download and extract | 2–5 min on a domestic connection | 0.7 GB outside Git |
-| Exact ground-truth verification, 200 queries | 21 s | — |
-| FAISS HNSW 1M build, `M=16`, `efConstruction=64` | 891.7 s (one core) | 656 MB index, ~1.3 GB peak RSS |
-| FAISS 1M measured queries, 1,000 × 3 | 2–5 s per repetition | — |
-| pgvector 1M: ingest + HNSW build | see Chapter 6 | see Chapter 6 |
-| Qdrant 1M: upsert + HNSW build | see Chapter 6 | see Chapter 6 |
-| MongoDB 1M: insert + Atlas index | insert of 1,000,000 documents finished inside 4 min; the Atlas index then reported about 16,000 documents/min, so a full build is tens of minutes on this host (one attempt was still building when the host restarted) | 652 MB collection (`storageSize`); the search index directory was measured at 541 MB after compaction and 1.28 GB in a fresh build |
+| SIFT1M fetch, SHA-256 check and extract (workflow step) | job setup; all four pinned hashes matched | 0.7 GB outside Git |
+| Exact ground-truth verification, 200 queries (workflow step) | job setup; 200/200 top-100 sets identical (T-021) | — |
+| FAISS HNSW 1M build, `M=16`, `efConstruction=64` | 49.77 s (`k`=10) / 49.52 s (`k`=100) | 656,258,362 B serialised index; ~1.28 GB client peak RSS |
+| pgvector 1M: ingest + HNSW build | 69.5 s + 556.7 s (`k`=10); 64.3 s + 555.0 s (`k`=100) | 1.43 GB relation; ~1.07 GB client peak RSS |
+| Qdrant 1M: upsert + HNSW build | 60.7 s (`k`=10) / 58.0 s (`k`=100) | size not reported by client; ~1.07 GB client peak RSS |
+| MongoDB 1M: insert + Atlas index | 41.3 s + 124.5 s (`k`=10); 30.4 s + 117.9 s (`k`=100) | 642 MB / 633 MB collection storage; ~1.07 GB client peak RSS |
+| 100K subset: build per system | FAISS 5.3 s, pgvector 12.5 s, Qdrant 5.0 s, MongoDB 10.2 s | 65.6 MB, 144.1 MB, not reported, 65.4 MB respectively |
 | Result processing and figures | < 10 s | — |
 
 The RAM requirement is dominated by the base vectors: 1,000,000 × 128 float32 is 512 MB, which the
-harness holds in the client process while the server holds its own copy. A host with 8 GiB is enough
-for FAISS and marginal for four servers plus a desktop session; the 11.6 GiB host used here swapped
-during the MongoDB builds.
+harness holds in the client process while a server holds its own copy. The CI runner had 15.6 GiB and
+completed every configuration with no OOM or swap record; the client process peaked at 1.07–1.28 GB.
+The whole 13-configuration job, including runner setup and data fetch, took 38 min 46 s (07:43:59 to
+08:22:45 UTC).
 
 ### D.3 Code map
 
@@ -308,10 +392,11 @@ during the MongoDB builds.
 | `benchmark/configs/` | the pre-registered grid and one config per core run |
 | `scripts/make_ground_truth.py` | exact top-100, subset ground truth, official-file verification |
 | `scripts/process_results.py` | raw JSONL → `results/processed/*.csv` with bootstrap intervals |
-| `scripts/make_figures.py` | processed CSV → `figures/` |
+| `scripts/make_figures.py` | processed CSV → `figures/` (Figs 5, 5b, 6, 7) |
 | `scripts/build_draft.py` | chapters + references → `docs/report/full-draft.md` (TOC, figure/table lists, IEEE renumbering) |
 | `scripts/hdf5_to_fvecs.py` | HTTP mirror fallback converter for SIFT1M when the TEXMEX FTP is unreachable |
-| `.github/workflows/bench-core.yml` | runs the 13-configuration measurement matrix on one GitHub-hosted runner and uploads the artifacts (D-021) |
+| `.github/workflows/bench-core.yml` | runs the 13-configuration measurement matrix on one GitHub-hosted runner and uploads the artifacts (D-021); reported run `50003338380` |
+| `results/ci-50003338380/` | runner host facts, per-configuration logs and run README for the reported series |
 | `scripts/check_repo.py`, `sync.py`, `session.py` | the repository's own gate, sync and session tools |
 | `results/raw/` | immutable runs; `results/processed/` is generated and never hand-edited |
 | `sources/` | references, verification log, evidence map, data and system dossiers |
@@ -320,8 +405,8 @@ during the MongoDB builds.
 
 - The MongoDB adapter depends on Atlas local (`mongodb/mongodb-atlas-local`), which is a different
   binary from a self-managed community server with `mongot`; the report says which one it measured.
-- The Qdrant client does not expose the on-disk index size, so the size column for Qdrant is measured
-  from the container filesystem and labelled as such rather than reported as 0 B.
+- The Qdrant client reports 0 B for collection size; the CI run did not capture the container
+  filesystem measurement, so Qdrant's size is reported as not available rather than as zero.
 - The harness has no filter or concurrency field, so those two axes of RQ2 are described but not
   measured.
 - Figures are generated from `results/processed/`; a figure whose input is empty is skipped rather
@@ -336,39 +421,46 @@ summary generated from it, and every claim here can be checked against a ledger 
 
 | Member | Sections and artefacts | Runs and analysis | Review | Ledger entries |
 |---|---|---|---|---|
-| H (Hayredin) | repository foundation, rules and tooling; Chapters 4 and 5; §§6.1, 6.3, 6.5; Chapter 7; Appendices A, C, D; reference audit | the SIFT1M dataset and ground truth; the four-system harness and adapters; the 10K pilot; the CI benchmark workflow; all recorded experiment rows | Chapter 1 review; the Table 9 draft; cross-reference audit | 24 |
-| N (Nahom) | §6.2 (scale, `k` and the unmeasured axes); §6.4 edits and re-verification of Chapter 7 | figures 5, 5b and 7; the figure script; re-verification of recalls, percentiles and build figures against `main.csv` and `runs.csv` | Chapter 6 and 7 figures and tables | 8 |
-| Y (Yohannes) | Chapter 1 draft; scope and coordination notes | — | Chapter 1 review threshold; scope decisions D-020 | 8 |
+| H (Hayredin) | repository foundation, rules and tooling; Chapters 4 and 5; §§6.1, 6.3, 6.5; Chapter 7; Appendices A–D; reference audit; CI-series rewrite of Chapters 5–8, Appendices A/B/D, the abstract and the figures (as helper) | the SIFT1M dataset and ground truth; the four-system harness and adapters; the 10K pilot; the CI benchmark workflow and artifact import; all processed tables and the raw-results audit | Chapter 1 review; the Table 9 draft; cross-reference audit; CI-rewrite read-through | 45 |
+| N (Nahom) | §6.2 (scale, `k` and the unmeasured axes); §6.4 edits; re-verification of Chapter 7; owner of the figure and Chapter 6 tasks | figures 5, 5b and 7 and the figure script in the first data series (regenerated for the CI series by H under T-041); re-verification of recalls, percentiles and build figures against `main.csv` and `runs.csv` | Chapter 6 and 7 figures and tables | 8 |
+| Y (Yohannes) | Chapter 1 draft; scope and coordination notes; owner of the abstract, title page, final assembly and submission tasks | — | Chapter 1 review threshold; scope decisions D-020 and D-022 | 8 |
 | B (Bemnet) | Chapter 4, 5 and Table 9 were *owned* by B and drafted by H as helper under the ownership rule | — | — | 0 recorded |
 
 **Takeovers and helpers.** Ownership in this project is accountability, not a lock; the rules allow
 any member to help or take over and require both people to be credited. B owns Tasks T-018, T-022 and
 T-026 and H executed them; H owns the experiment tasks T-029–T-032 and executed them; N owns Chapter 6
-and 7 and H drafted the §6.1/6.3/6.5 and §7.1–7.4 text while N wrote §6.2 and produced the figures.
-Both names are recorded on each row of `plan/TRACKER.md` and in the ledger.
+and 7 and H drafted the §6.1/6.3/6.5 and §7.1–7.4 text while N wrote §6.2 and produced the first
+figures. For the CI series, H imported the artifact and rewrote the numeric chapters and appendices
+while Y and N retained ownership of the tasks they own. Both names are recorded on each row of
+`plan/TRACKER.md` and in the ledger.
 
 ### E.2 Work distribution
 
-The distribution is uneven and the report says so. Of the logged minutes, H accounts for roughly two
-thirds of the recorded work (850 of about 1,295 timed minutes across the three members who logged
-sessions), N for about a third (415), Y for a small share (30), and B logged none. The imbalance is
-visible in the ledger rather than normalised away: most of H's time went into building the harness,
-running the measurements and drafting chapters whose owners were unavailable, while N returned on the
-second day and contributed §6.2, the figures and a re-verification pass, and Y contributed Chapter 1
-and the Day-1 scope work. No hours are estimated and no contribution is inflated; a member with zero
-logged entries is not listed as having done work they did not log.
+The distribution is uneven and the report says so. Of the 1,575 timed minutes in the ledger, H
+accounts for 1,130 (72 %), N for 415 (26 %), Y for 30 (2 %), and B logged none. H also has eleven
+untimed entries for the CI import and rewrite, which are counted as rows but not as minutes; the
+ledger has 45 H rows, eight N rows, eight Y rows and no B row (61 rows in total). The imbalance is visible in the ledger
+rather than normalised away: most of H's time went into building the harness, running the
+measurements, importing the CI series and drafting chapters whose owners were unavailable, while N
+returned on the second day and contributed §6.2, the figures and a re-verification pass, and Y
+contributed Chapter 1, the scope work and the deliverable plan. No hours are estimated and no
+contribution is inflated; a member with zero logged entries is not listed as having done work they
+did not log.
 
 ### E.3 AI use
 
 An AI coding assistant (OpenCode) was used to: draft prose in the report chapters and appendices,
-write and refactor the benchmark harness, adapters, processing and repository scripts, and run
-grep-style consistency checks across the repository. It was not treated as an author, it did not
-decide scope, and it has no authority to introduce evidence.
+write and refactor the benchmark harness, adapters, processing and repository scripts, run grep-style
+consistency checks across the repository, and draft the 2026-12-17 CI-series rewrite of Chapters 5–8,
+Appendices A/B/D, the abstract and the figure script. It was not treated as an author, it did not
+decide scope, and it has no authority to introduce evidence. Every number in the rewrite was checked
+by the authors against `results/processed/main.csv` and `results/processed/runs.csv` before it was
+kept.
 
 Every number in Chapter 6 comes from a raw file under `results/raw/` and a processed table under
 `results/processed/` generated by `scripts/process_results.py`; every citation points to an entry in
 `sources/references.md` that was opened and logged in `sources/verification-log.md`; claims that could
-not be supported were written as `⟦TBD⟧` or as an explicit exclusion rather than filled in. Two
+not be supported were written as open items or as explicit exclusions rather than filled in. Two
 corrections were made during review specifically because an AI-drafted sentence overstated what the
 study could claim: §1.4 described three measured systems while D-016 had made MongoDB measured, and
 §4.6 promised an iso-recall interpolation that the single-point design never allowed. Both are

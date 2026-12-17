@@ -32,35 +32,36 @@ incomplete and is treated as failed.
 
 ## Run index
 
-Every run gets a row **before** it is used in the report.
+Every run gets a row **before** it is used in the report. The reported study series is the
+GitHub Actions run `50003338380` (D-021); all 29 raw files in `results/raw/` come from that single
+`ubuntu-latest` runner. The earlier laptop series (2026-12-14/15) is kept unedited in
+`results/raw/superseded-laptop-2026-12-15/`, is excluded from every processed table and is not cited
+as a study result.
 
-| Run ID | System | Dataset | Index | Params | Status | Notes |
+| Run IDs | System | Dataset | Index | Params | Status | Notes |
 |---|---|---|---|---|---|---|
-| `2026-12-14T17-57_faiss_sift1m-10000_hnsw_r1` | FAISS 1.16.1 | SIFT1M 10K subset | HNSW | M=16, efConstruction=64, efSearch=160 | valid | pilot: plumbing and correctness, 1 extension, not a study result |
-| `2026-12-14T17-58_pgvector_sift1m-10000_hnsw_r1` | PostgreSQL 19.0 / pgvector 1.0.0 | SIFT1M 10K subset | HNSW | m=16, ef_construction=64, ef_search=160 | valid | pilot: plumbing and correctness, 1 repetition, not a study result |
-| `2026-12-14T18-02_qdrant_sift1m-10000_hnsw_r1` | Qdrant 1.20.3 | SIFT1M 10K subset | HNSW | m=16, ef_construct=64, hnsw_ef=160 | valid | pilot: plumbing and correctness, 1 repetition, not a study result; collection size reported as 0 B (not measured by the adapter yet) |
-| `2026-12-14T18-05_mongodb_sift1m-10000_vector_r1` | MongoDB 9.0.9 (local Atlas) | SIFT1M 10K subset | vectorSearch | numCandidates=200 | valid | pilot: plumbing and correctness, 1 repetition, not a study result; size 4096 B is collection storage only, not the search index |
-| `2026-12-14T21-00_faiss_sift1m_hnsw_r1`, `2026-12-14T21-00_faiss_sift1m_hnsw_r2`, `2026-12-14T21-00_faiss_sift1m_hnsw_r3` | FAISS 1.16.1 | SIFT1M | HNSW | M=16, efConstruction=64, efSearch=160 | valid | core study, k=10, 3 repetitions; build 891.7 s, index 656,258,362 B |
-| `2026-12-14T21-12_faiss_sift1m_hnsw_r1`, `2026-12-14T21-12_faiss_sift1m_hnsw_r2`, `2026-12-14T21-12_faiss_sift1m_hnsw_r3` | FAISS 1.16.1 | SIFT1M | HNSW | M=16, efConstruction=64, efSearch=160 | valid | core study, k=100, 3 repetitions; the same index definition rebuilt, 685.4 s this time (build time varies ~30 % run to run on this host) |
-| `2026-12-15T03-51_pgvector_sift1m_hnsw_r1`, `2026-12-15T03-52_pgvector_sift1m_hnsw_r2`, `2026-12-15T03-52_pgvector_sift1m_hnsw_r3` | PostgreSQL 19.0 / pgvector 1.0.0 | SIFT1M | HNSW | m=16, ef_construction=64, ef_search=160 | valid | core study, k=10, 3 repetitions; ingest 291.0 s, build 1164.0 s, index 1,427,808,256 B |
-| `2026-12-15T04-13_pgvector_sift1m_hnsw_r1`, `2026-12-15T04-13_pgvector_sift1m_hnsw_r2`, `2026-12-15T04-14_pgvector_sift1m_hnsw_r3` | PostgreSQL 19.0 / pgvector 1.0.0 | SIFT1M | HNSW | m=16, ef_construction=64, ef_search=160 | valid | core study, k=100, 3 repetitions |
-| `2026-12-15T04-17_qdrant_sift1m_hnsw_r1`, `2026-12-15T04-18_qdrant_sift1m_hnsw_r2`, `2026-12-15T04-18_qdrant_sift1m_hnsw_r3` | Qdrant 1.20.3 | SIFT1M | HNSW | m=16, ef_construct=64, hnsw_ef=160 | valid | core study, k=10, 3 repetitions; build 170.9 s; client reports 0 B, container `du` measured 752,024,113 B after the k=100 build |
-| `2026-12-15T04-23_qdrant_sift1m_hnsw_r1`, `2026-12-15T04-23_qdrant_sift1m_hnsw_r2`, `2026-12-15T04-23_qdrant_sift1m_hnsw_r3` | Qdrant 1.20.3 | SIFT1M | HNSW | m=16, ef_construct=64, hnsw_ef=160 | valid | core study, k=100, 3 repetitions; recall falls and latency drops between repetitions because Qdrant keeps building and optimising segments asynchronously |
-| `2026-12-15T04-39_mongodb_sift1m_vector_r1`, `2026-12-15T04-42_mongodb_sift1m_vector_r2`, `2026-12-15T04-42_mongodb_sift1m_vector_r3` | MongoDB 9.0.9 (local Atlas) | SIFT1M | vectorSearch | numCandidates=200 | valid | core study, k=10, 3 repetitions; index 643,895,296 B (collection storage); first repetition carries the Atas build tail (p99 2,420 ms) |
+| `2026-12-17T07-46_faiss_sift1m_hnsw_r1`, `2026-12-17T07-46_faiss_sift1m_hnsw_r2`, `2026-12-17T07-46_faiss_sift1m_hnsw_r3` | FAISS 1.16.1 | SIFT1M | HNSW | M=16, efConstruction=64, efSearch=160 | valid | k=10, 3 repetitions; build 49.77 s, index 656,258,362 B |
+| `2026-12-17T07-47_faiss_sift1m_hnsw_r1`, `2026-12-17T07-47_faiss_sift1m_hnsw_r2`, `2026-12-17T07-47_faiss_sift1m_hnsw_r3` | FAISS 1.16.1 | SIFT1M | HNSW | M=16, efConstruction=64, efSearch=160 | valid | k=100, 3 repetitions; build 49.52 s |
+| `2026-12-17T07-57_pgvector_sift1m_hnsw_r1`, `2026-12-17T07-58_pgvector_sift1m_hnsw_r2`, `2026-12-17T07-58_pgvector_sift1m_hnsw_r3` | PostgreSQL 19.0 / pgvector 1.0.0 | SIFT1M | HNSW | m=16, ef_construction=64, ef_search=160 | valid | k=10, 3 repetitions; ingest 69.5 s, build 556.7 s, index 1,427,898,368 B |
+| `2026-12-17T08-09_pgvector_sift1m_hnsw_r1`, `2026-12-17T08-09_pgvector_sift1m_hnsw_r2`, `2026-12-17T08-09_pgvector_sift1m_hnsw_r3` | PostgreSQL 19.0 / pgvector 1.0.0 | SIFT1M | HNSW | m=16, ef_construction=64, ef_search=160 | valid | k=100, 3 repetitions; ingest 64.3 s, build 555.0 s |
+| `2026-12-17T08-11_qdrant_sift1m_hnsw_r1`, `2026-12-17T08-11_qdrant_sift1m_hnsw_r2`, `2026-12-17T08-11_qdrant_sift1m_hnsw_r3` | Qdrant 1.20.3 | SIFT1M | HNSW | m=16, ef_construct=64, hnsw_ef=160 | valid | k=10, 3 repetitions; build 60.7 s; client reports 0 B for collection size; repetitions differ because segments keep optimising asynchronously |
+| `2026-12-17T08-12_qdrant_sift1m_hnsw_r1`, `2026-12-17T08-13_qdrant_sift1m_hnsw_r2`, `2026-12-17T08-13_qdrant_sift1m_hnsw_r3` | Qdrant 1.20.3 | SIFT1M | HNSW | m=16, ef_construct=64, hnsw_ef=160 | valid | k=100, 3 repetitions; build 58.0 s |
+| `2026-12-17T08-16_mongodb_sift1m_vector_r1`, `2026-12-17T08-16_mongodb_sift1m_vector_r2`, `2026-12-17T08-16_mongodb_sift1m_vector_r3` | MongoDB 9.0.9 (local Atlas) | SIFT1M | vectorSearch | numCandidates=200 | valid | k=10, 3 repetitions; ingest 41.3 s, build 124.5 s, collection storage 642,404,352 B |
+| `2026-12-17T08-19_mongodb_sift1m_vector_r1`, `2026-12-17T08-19_mongodb_sift1m_vector_r2`, `2026-12-17T08-19_mongodb_sift1m_vector_r3` | MongoDB 9.0.9 (local Atlas) | SIFT1M | vectorSearch | numCandidates=200 | valid | k=100, 3 repetitions; ingest 30.4 s, build 117.9 s, collection storage 633,180,160 B |
+| `2026-12-17T08-20_faiss_sift1m-100000_hnsw_r1` | FAISS 1.16.1 | SIFT1M 100K subset | HNSW | M=16, efConstruction=64, efSearch=160 | valid | 100K subset, k=10, 1 repetition (one scaling point); build 5.30 s |
+| `2026-12-17T08-20_pgvector_sift1m-100000_hnsw_r1` | PostgreSQL 19.0 / pgvector 1.0.0 | SIFT1M 100K subset | HNSW | m=16, ef_construction=64, ef_search=160 | valid | 100K subset, k=10, 1 repetition; ingest 6.3 s, build 12.46 s |
+| `2026-12-17T08-20_qdrant_sift1m-100000_hnsw_r1` | Qdrant 1.20.3 | SIFT1M 100K subset | HNSW | m=16, ef_construct=64, hnsw_ef=160 | valid | 100K subset, k=10, 1 repetition; build 5.00 s |
+| `2026-12-17T08-21_mongodb_sift1m-100000_vector_r1` | MongoDB 9.0.9 (local Atlas) | SIFT1M 100K subset | vectorSearch | numCandidates=200 | valid | 100K subset, k=10, 1 repetition; ingest 2.4 s, build 10.18 s |
+| `2026-12-17T08-21_faiss_sift1m_flat_r1` | FAISS 1.16.1 | SIFT1M | Flat (exact) | none | valid | exact baseline, k=100, 1 repetition; build 0.314 s, index 512,000,045 B |
 
-| `2026-12-14T20-00_mongodb_sift1m_vector_r1` | MongoDB 9.0.9 (local Atlas) | SIFT1M | vectorSearch | numCandidates=200 | incomplete | cut off after 108/1,000 queries by a host reboot; no footer, not aggregated |
-
-Both pilot runs use the first 10,000 base vectors and 1,000 queries with newly computed exact
-top-10 ground truth; they exist to prove the harness, adapter, timing and JSONL path before the D5
-runs. Their numbers appear in `processed/` and must not be cited as study results. All four systems that can be
-measured locally (FAISS, pgvector, Qdrant, MongoDB) have now completed the pilot. Two measurement
-gaps are recorded rather than hidden: Qdrant reports collection size as 0 B, and MongoDB's 4096 B is
-collection storage only, not the vector index.
+The 13 configurations match the plan of record: 4 measured systems × k=10 and k=100 at 1M (three
+repetitions each), the same 4 systems on the 100K subset at k=10 (one repetition per system), and the
+FAISS Flat exact baseline at k=100 (one repetition). Every reported file has 1,000 measured queries
+after 100 warm-up queries, `seed=42`, 0 failed queries, and a header and footer. Full runs: 29 valid,
+0 incomplete, 0 invalid. The superseded laptop directory contains 25 valid files, one incomplete
+attempt (`2026-12-14T20-00_mongodb_sift1m_vector_r1`) and four 10K pilot files; none is aggregated.
 
 Status: `valid` · `incomplete` · `invalid` · `failed` · `superseded`.
-
-An `incomplete` run has no footer and is kept as evidence only; it is never aggregated. The 1M
-MongoDB attempt below is the only such file, and it is listed under Deviations.
 
 ## Missing runs
 
@@ -69,38 +70,44 @@ can be traced to a decision rather than to a lost file.
 
 | Planned series | Status | Reason | Where the report says so |
 |---|---|---|---|
-| MS MARCO 50K core runs (T-034) | not run | the conditional subset was never built: no 50K passage embedding, ID-list hash or exact ground truth exists in the data directory, and `sentence-transformers` is not installed in the environment used for this work (T-033 stayed open) | `data/README.md` MS MARCO status; §7.4 |
-| MongoDB 1M `k`=100 core runs (T-032) | attempted, incomplete | `2026-12-14T20-00_mongodb_sift1m_vector_r1` stopped after 108 of 1,000 queries when the host rebooted; the later `k`=100 attempt (2026-12-15 05:26) was stopped mid-build before a file was written. The 1M `k`=10 series completed (`2026-12-15T04-39`/`04-42`, three valid repetitions) | Table 7 note; §7.4; deviation log above |
-| SIFT 100K and 500K subsets | not run | the 1M core fit on all measured systems, so the reduced-scale contingency was not triggered and the D5 window went to four systems at 1M; no subset ground truth was computed | Table 8a; §6.2 |
+| MS MARCO 50K core runs (T-034) | not run | the conditional subset was never built: no 50K passage embedding, ID-list hash or exact ground truth exists in the data directory; the series was dropped at the Day-4 freeze (D-017) | `data/README.md` MS MARCO status; §5.3; §7.4 |
+| SIFT 500K subset | not run | the 100K subset provides the scale point and the 1M core fit on all measured systems; no 500K ground truth was computed | Table 8a; §6.2 |
 | Concurrency 1 vs 8, filter selectivity 1/10/50 % | not run | `benchmark/common.py` has no `concurrency` or `filter` header field, so no adapter could record the axis; `scaling.csv` and `filters.csv` carry the column with no value | Table 8a; §6.2; §7.4 |
-| `ef_search` sweep for iso-recall | not run | one pre-registered parameter point per system (D-020); with one point per `k` the target recall is not bracketed, so `iso-recall.csv` reports `not_bracketed` | Table 8a; §6.2 |
+| `ef_search` sweep for iso-recall | not run | one pre-registered parameter point per system (D-020); with one point per `k` the target recall is not bracketed, so `iso-recall.csv` reports `not_bracketed` or `not_reached` | Table 8a; §6.2 |
+| Three repetitions for the 100K subset and FAISS Flat | not run | the subset is one scaling point and the exact baseline one reference row; both ran once (1,000 queries) and are labelled `n=1` wherever reported | Table 8b; §6.2 |
+| MongoDB 1M k=100 on the laptop host | superseded | stopped mid-build on 2026-12-15 before a file was written; the complete 1M k=100 series was then run on the CI host under D-021 | `2026-12-17T08-19_mongodb_sift1m_vector_r1`–`r3`; §6.1 |
 
 ## Audit (T-036)
 
-Run on 2026-12-17 with `python3 scripts/audit_results.py` against the laptop raw files; the same
-command is rerun after the CI series is imported (D-021).
+Run on 2026-12-17 with `python3 scripts/audit_results.py` after the CI series was imported.
 
-- [ ] Every measured configuration in the protocol has three valid repetitions. — every series in
-  hand has valid repetitions `r1..r3`; the CI series and the missing MongoDB `k`=100 series are
-  rechecked after import.
-- [x] Every raw file has a header and a footer (or is the documented incomplete attempt
-  `2026-12-14T20-00_mongodb_sift1m_vector_r1`).
+- [x] Every measured configuration in the protocol has three valid repetitions (1M HNSW series:
+  four systems × two `k` values × three repetitions = 24 files; 100K subset and FAISS Flat are
+  single-repetition reference rows by design, and the CI workflow logs confirm all 13 configs
+  exited 0).
+- [x] Every raw file has a header and a footer (29 valid).
 - [x] Every header has a pinned version and a config hash.
-- [x] Every report table cites existing run IDs (11 IDs cited in the chapters, all present).
-- [ ] No raw file was edited after creation (`git log --follow`) — checked again before submission.
+- [x] Every report table cites existing run IDs.
+- [x] No raw file was edited after creation (`results/raw/` files are the CI artifact copies;
+  the laptop files were moved unedited to `results/raw/superseded-laptop-2026-12-15/`).
 - [x] Missing runs are listed with the reason.
+
+`scripts/audit_results.py` output: `files=29 valid=29 incomplete=0; ... problems=0; AUDIT PASS`.
+The superseded directory is not read by the audit or by `process_results.py`; it is kept as
+historical evidence for D-021.
 
 ## Deviations
 
+The reported series is the GitHub Actions run `50003338380`; its deviations are listed first. The
+laptop-series deviations below it are kept as historical evidence and affect no reported statistic.
+
 | Date | Run IDs | What changed | Why | Effect on claims |
 |---|---|---|---|---|
-| 2026-12-14 | none (aborted before the first JSONL was written) | First 1M MongoDB k=10 attempt was interrupted while the Atlas search index was still building | The harness host restarted and stopped `trw-mongodb` (exit 255); no result file existed | No data used. The run was repeated from scratch on the restarted host. |
-| 2026-12-14 | `2026-12-14T20-00_mongodb_sift1m_vector_r1` (incomplete) | Second 1M MongoDB k=10 attempt was cut off by a host reboot 22 minutes in, after the index became queryable and 108 of 1,000 measured queries had run | The host rebooted at 20:30 UTC; the detached process did not survive it. The file has a header and 108 query lines but no footer | Kept as evidence of the attempt and reported as `incomplete` by `process_results.py`. No statistic is drawn from it: it contains 108 queries with 4.9–21.5 s latencies, all measured while the Atlas search node was still saturated after its index build, so it is not comparable to the completed runs. |
-| 2026-12-14 | `2026-12-14T18-05_mongodb_sift1m-10000_vector_r1` (pilot) | MongoDB warm-up was 20 queries, not the protocol's 100 | The 10K config was written while the adapter was still being validated | The run stays labelled plumbing, not a study result, and no warm-up figure is compared across systems. Every 1M run uses 100 warm-up queries. |
-| 2026-12-14 | none (adapter change before the first valid 1M run) | `index_timeout_s` raised from the hard-coded 600 s to a config value of 1,800 s | A legitimate 1M Atlas build was cut off at 600 s while its index was still `BUILDING`, and the same index reached `READY` roughly 11 minutes later | Build time is reported per run from the completed builds; the timeout itself is not a measurement. The adapter default stays 600 s unless a config overrides it. |
-| 2026-12-14 | none (both pgvector 1M attempts aborted before a JSONL was written) | The pgvector 1M k=10 and k=100 runs failed with `psycopg.errors.DiskFull: could not resize shared memory segment ... No space left on device` after loading 686,000 of 1,000,000 rows | `trw-pg-test` was created with Docker's default 64 MiB `/dev/shm`, and the parallel index build wanted a 1.07 GB shared-memory segment; the adapter's text-literal `executemany` path uses more shared memory than a binary COPY would | No data used. The container was recreated with `--shm-size=1g` and verified (`shm=1073741824`), and both runs were repeated from scratch. The report states the required `/dev/shm` because another reader will hit the same wall. |
-| 2026-12-14 | none (Qdrant 1M k=10 was killed before it wrote a file) | A Qdrant 1M k=10 upsert was killed mid-build by an agent-server restart (no raw file and no `exit=` line) | The run was started detached with `nohup`/`setsid`, which did not survive the server restart on this machine | No data used. Every run after that point is launched as a `systemd --user` unit, and the whole remaining series is sequenced inside one unit so a restart cannot strand a half-done chain. |
-| 2026-12-15 | none (MongoDB 1M k=100 was stopped mid-build before a JSONL was written) | The run started at 05:26 UTC; about four minutes later the transient systemd unit `trw-core3` and all three containers stopped (MongoDB exited 137, Qdrant 143, PostgreSQL 0), and the steps that followed never ran | The containers and the user unit were not restarted by the host, which had rebooted at 05:20 UTC and was back up for the launch; the stop came from outside the harness | No data used. The index and the three repetitions were repeated from scratch on 2026-12-17, after the containers were started again and their restart policy was confirmed (`unless-stopped` on all three). |
+| 2026-12-17 | all laptops runs in `results/raw/superseded-laptop-2026-12-15/` | All Chapter 6 measurements were moved from the laptop host to one GitHub-hosted `ubuntu-latest` runner and the laptop series was marked superseded | The laptop could not sustain the remaining 1M runs and was unusable while the Atlas container held 4.2 GiB (D-021) | The reported numbers are the CI series only; the laptop files are retained as evidence and excluded from processed tables |
+| 2026-12-17 | `2026-12-17T08-20_*_sift1m-100000_*_r1`, `2026-12-17T08-21_faiss_sift1m_flat_r1` | 100K subset and FAISS Flat ran once (1,000 queries) rather than three repetitions | D-017 fixed the subset as one scaling point and the exact scan as one reference baseline; the 1M HNSW series carries the three repetitions | Subset and exact-baseline numbers are single-run (`n=1`) and are not given a run-to-run spread |
+| 2026-12-17 | `2026-12-17T08-11_qdrant_*`, `2026-12-17T08-12_qdrant_*` | Qdrant repetitions differ in recall and latency | Qdrant builds and optimises segments asynchronously after upsert returns; the first repetitions query a still-reorganising index | Reported as median of three repetitions with the per-repetition spread discussed in §6.1 and §7.1.3 |
+| 2026-12-17 | `2026-12-17T08-16_mongodb_*` | MongoDB first repetition has a higher tail than repetitions 2–3 | Local Atlas search process settles after the index reports `READY`; warm-up is 100 queries | Median of three repetitions reported; the first-repetition tail is disclosed in §6.1 |
+| 2026-12-14/15 | laptop series (superseded) | Earlier deviations: MongoDB 10K pilot used 20 warm-up queries; Atlas index timeout raised from 600 s to 1,800 s; two pgvector 1M attempts failed on 64 MiB `/dev/shm`; the 20-00 MongoDB 1M attempt was cut off after 108/1,000 queries with no footer; two runs were lost to host restarts | Historical record of the laptop series | No effect on the reported CI series; the incomplete file and the four 10K pilot files are kept only under `results/raw/superseded-laptop-2026-12-15/` |
 
 Examples of a legitimate deviation: a system failed to install; 1M did not fit in RAM so 500K was
 used for all systems; a cloud deployment replaced a local one (separate series); a repetition was

@@ -8,7 +8,7 @@
 | **Group** | Yohannes · Hayredin · Bemnet · Nahom |
 | **Sprint** | Day 1 Mon 14 Dec 2026 → Day 7 Sun 20 Dec 2026 |
 | **Submission target** | Sunday 20 December 2026, 23:59 (confirm the exact time with the instructor) |
-| **Repository** | <https://github.com/Hayredin950/trw-vector-db-study> (private) |
+| **Repository** | <https://github.com/Hayredin950/trw-vector-db-study> (public) |
 | **Citation style** | IEEE |
 | **Report length** | 6,000–8,000 words excluding references and appendices (confirm the rubric) |
 
