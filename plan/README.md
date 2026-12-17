@@ -30,6 +30,25 @@ If the tracker and a day file disagree, the **day file is right**; fix the track
 | **D6** | Sat 19 Dec | Analysis, writing, integration | Chapters 6–8 drafted; figures generated; full draft assembled |
 | **D7** | Sun 20 Dec | Review, QA, submit | all 59 required components; references resolve; PDF submitted |
 
+## Deliverable by the end of each day
+
+Every day ends with one visible, committed deliverable, not only a status update. The final compiled
+submission package is built on Day 7 from the assembled draft (T-050, D-022).
+
+| Day | End-of-day deliverable (committed/pushed) | Where it lives |
+|---|---|---|
+| **D1** Mon 14 Dec | Repository foundation with CI green, frozen scope and RQs, source list v1, verification log and evidence map, pinned environment, session tool | `README.md`, `DECISIONS.md`, `plan/`, `sources/`, `benchmark/env.lock`, `scripts/` |
+| **D2** Tue 15 Dec | Working harness and adapters, SIFT1M downloaded and checksummed, exact ground truth, Chapters 1–4 drafts | `benchmark/`, `data/README.md`, `scripts/make_ground_truth.py`, `docs/report/01–04` |
+| **D3** Wed 16 Dec | Four-system 10K pilot results and verified ground truth, MongoDB go/no-go decision, Chapter 5 draft | `results/raw/` pilot run IDs, `results/processed/pilot*.csv`, `DECISIONS.md` D-016, `docs/report/05-methodology.md` |
+| **D4** Thu 17 Dec | Pilot analysis, frozen parameter grid and scope (D-017), functional comparison matrix v1, documented Redis/Milvus, Chapters 4–5 complete | `results/processed/`, `benchmark/configs/grid.yaml`, `DECISIONS.md` D-017, `docs/report/04–05` |
+| **D5** Fri 18 Dec | Complete reported benchmark series from the single CI host, processed tables, raw-results audit, MS MARCO go/no-go recorded | `results/raw/`, `results/processed/`, `results/README.md`, `benchmark/env.lock` |
+| **D6** Sat 19 Dec | Chapters 6–8 with measured numbers, abstract and front matter, figures regenerated, appendices A–E complete, references audited, assembled `full-draft.md` | `docs/report/00–09`, `figures/`, `sources/`, `docs/report/full-draft.md` |
+| **D7** Sun 20 Dec | Independent cross-review notes, final QA checklist green, **final submission PDF + editable DOCX with formal cover page**, submission receipt, tag `v1.0` and raw-results mirror | `deliverables/trw-vector-db-study-report.pdf`, `deliverables/trw-vector-db-study-report.docx`, `docs/report/README.md`, `results/README.md` |
+
+The final PDF is the submitted document; the DOCX beside it is the editable copy; the Markdown in
+`docs/report/` remains the single source of truth. `deliverables/cover.yaml` holds the cover fields,
+and the build script is recorded in `plan/sprint/D7.md` and `plan/TRACKER.md` (T-050).
+
 ## Rules of the sprint
 
 1. **No waiting.** Ownership is accountability; any member may claim, help or take over (D-003).

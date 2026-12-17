@@ -211,7 +211,7 @@ instructor's template or submission.
 - [ ] Limitations and threats to validity honest; no universal ranking claimed — reviewed 2026-12-17; recheck every rewritten paragraph after the CI series.
 - [ ] Figures readable in grayscale, fonts ≥ 8 pt, axes labelled with units — data figures regenerated after the CI series; Figs 1–4 and 8 are not drawn and not referenced in the chapters.
 - [ ] Page numbers, headers, margins, font per template — waits for Q-002.
-- [ ] PDF opens, is searchable and has the required file name — after export.
+- [ ] Compiled deliverable: `deliverables/trw-vector-db-study-report.pdf` (submit) + matching editable `.docx` (T-050), generated from `full-draft.md` with the cover page from `deliverables/cover.yaml`; opens, is searchable and has the required file name.
 - [ ] Plagiarism check complete (if required) — waits for the rubric.
 - [ ] Submission portal accepts the file; confirmation saved — T-048.
 
@@ -219,7 +219,9 @@ instructor's template or submission.
 
 | Item | Value |
 |---|---|
-| PDF file name | ⟦TBD — per instructor rule⟧ |
+| Final PDF (submit) | `deliverables/trw-vector-db-study-report.pdf` (T-050, D-022; compiled after final text) |
+| Editable copy | `deliverables/trw-vector-db-study-report.docx` |
+| PDF file name | ⟦TBD — per instructor rule; rename the compiled PDF if the portal requires a different name⟧ |
 | Submitted at | ⟦TBD⟧ |
 | Portal | ⟦TBD⟧ |
 | Confirmation | ⟦TBD — link or screenshot path outside the repo⟧ |

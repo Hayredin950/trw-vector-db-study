@@ -12,10 +12,10 @@ High-Dimensional Semantic Search**
 |---|---|
 | Course | Technical Report Writing in Computer Science |
 | Course code | ⟦TBD — Q-002⟧ |
-| Group | Yohannes, Hayredin, Bemnet, Nahom |
-| Student IDs | ⟦TBD — Q-005⟧ |
-| Instructor | ⟦TBD⟧ |
-| Department / institution | ⟦TBD⟧ |
+| Group | Yohannes Berhanu · Hayredin Mohammed · Bemnet Tesfaye · Nahom Solomon |
+| Student IDs | UGR/9440/16 · UGR/2361/16 · UGR/3266/16 · UGR/3155/16 |
+| Instructor | Mr. Samuel (confirm for this course) |
+| Department / institution | Addis Ababa University — Department of Computer Science |
 | Submission date | 20 December 2026 |
 | Word count (body) | ⟦TBD⟧ |
 

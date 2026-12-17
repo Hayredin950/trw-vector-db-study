@@ -42,6 +42,7 @@ ALLOWED_ROOT = {
     "benchmark",
     "results",
     "figures",
+    "deliverables",
     "scripts",
     ".github",
     ".git",
@@ -183,7 +184,8 @@ def check_forbidden() -> None:
         if path.name in FORBIDDEN_NAMES:
             fail(f"forbidden file name: {rel}")
         if path.suffix.lower() in FORBIDDEN_SUFFIXES:
-            fail(f"forbidden file type: {rel}")
+            if not (rel.startswith("deliverables/") and path.suffix.lower() == ".docx"):
+                fail(f"forbidden file type: {rel}")
         if path.name in {"final", "new", "old", "misc", "temp", "notes", "backup", "copy"}:
             fail(f"forbidden vague name: {rel}")
 

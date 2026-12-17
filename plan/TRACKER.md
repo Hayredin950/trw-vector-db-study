@@ -59,12 +59,13 @@ log. Update the row in the same pull request as the work. Evidence is a path, co
 | T-047 | D7 | Final QA: numbers match tables, links resolve, PDF check | Y | H | [~] | QA checklist | `docs/report/README.md` §Final QA checklist added with the verifiable-now items checked (`check_repo.py` PASS, references audit, figure/table list generation); the text, numbers and PDF checks wait for the CI rewrite and final assembly |
 | T-048 | D7 | Submit and archive the confirmation | Y | Y | [ ] | submission receipt in `docs/report/README.md` | — |
 | T-049 | D7 | Mirror raw results and tag `v1.0` | H | H | [ ] | tag + checksums | `results/README.md` |
+| T-050 | D7 | Compile the final submission deliverable: PDF + editable DOCX with cover page | Y | H | [ ] | `deliverables/trw-vector-db-study-report.pdf` (submit) + `.docx` (edit) | cover fields in `deliverables/cover.yaml`; source `docs/report/full-draft.md`; generated after the text is frozen (D-022) |
 
 ## Ownership summary
 
 | Person | Primary tasks | Count |
 |---|---|---|
-| **Y** Yohannes | T-002, T-003, T-010, T-015, T-028, T-029, T-039, T-040, T-044, T-045, T-047, T-048 | 12 |
+| **Y** Yohannes | T-002, T-003, T-010, T-015, T-028, T-029, T-039, T-040, T-044, T-045, T-047, T-048, T-050 | 13 |
 | **H** Hayredin | T-001, T-004, T-005, T-007, T-009, T-011, T-012, T-019, T-023, T-026, T-032, T-033, T-042, T-049 | 14 |
 | **B** Bemnet | T-006, T-008, T-013, T-014, T-016, T-017, T-018, T-020, T-021, T-022, T-025, T-030, T-031, T-036, T-043 | 15 |
 | **N** Nahom | T-024, T-027, T-034, T-035, T-037, T-038, T-041 | 7 |
@@ -81,3 +82,4 @@ it; if one person is idle, take a `[ ]` task from the critical path.
 | T-033, T-034 | embedding 50K passages takes longer than expected | H | use 10K passages as a semantic example, or drop to SIFT1M only |
 | T-033 | MS MARCO 50K subset and embeddings were not built; closed as an exclusion in T-034 | H | no semantic series in this sprint; stated in data/README.md and §7.4 |
 | T-002 | instructor has not answered | Y | proceed with stated assumptions, mark them in §5.4 and §7.4 |
+| T-050 | waits for the frozen final text and figures (T-045/T-047); course code Q-002 still open | Y | build the PDF/DOCX from the assembled draft with placeholders clearly marked only where an answer is truly unavailable |
