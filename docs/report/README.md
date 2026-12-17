@@ -102,7 +102,7 @@ first so that trimming is a subtraction, not a rewrite. When Q-001 is answered, 
 | BM-03 | Appendix B: full results and statistics | N | B | `09-appendices.md` §B | scaffold |
 | BM-04 | Appendix C: schema and query examples | H | N | `09-appendices.md` §C | draft |
 | BM-05 | Appendix D: reproducibility package | B | N | `09-appendices.md` §D | draft |
-| BM-06 | Appendix E: contributions and AI use | Y | All | `09-appendices.md` §E | scaffold |
+| BM-06 | Appendix E: contributions and AI use | Y | All | `09-appendices.md` §E | draft (H) |
 | BM-07 | Acknowledgments (optional) | Y | All | `09-appendices.md` §F | optional |
 | BM-08 | Glossary (optional) | H | B | `../../GLOSSARY.md` | draft |
 

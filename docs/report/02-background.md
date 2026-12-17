@@ -139,7 +139,8 @@ non-semantic, hand-engineered feature set.
 products, but independent comparisons *across categories* — a relational extension, a NoSQL document
 store, a native vector database and an in-process library — on the same hardware, data, recall target
 and harness are scarce, and vendor-published comparisons are not independent. This study addresses
-that gap narrowly: one node, CPU only, two datasets, three measured systems plus one conditional
-system, and a reproducible harness with raw logs. It does not claim universal rankings. What it
-contributes is a transparent method, an iso-recall comparison, resource accounting and a functional
-assessment that a reader can reproduce or dispute.
+that gap narrowly: one host, CPU only, one primary dataset (SIFT1M; the semantic series was not
+executed), four measured systems and a reproducible harness with raw logs. It does not claim universal
+rankings. What it contributes is a transparent method, a fixed-parameter comparison that states the
+recall each system reached, resource accounting and a functional assessment that a reader can
+reproduce or dispute.
