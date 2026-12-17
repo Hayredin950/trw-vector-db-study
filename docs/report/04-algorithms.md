@@ -41,7 +41,8 @@ and its links are short. A query enters at the top layer, greedily moves to the 
 can reach, uses that point as the entry for the next layer down, and repeats until it reaches the
 bottom layer, where a bounded best-first search refines the candidate set [3]. The authors report
 logarithmic search behaviour in the number of points, which is the property that makes the structure
-attractive at million scale [3].
+attractive at million scale [3]. Fig. 3(a) shows the layered graph and the descent from the entry
+point.
 
 Three parameters control the structure and the search, and they trade three different resources:
 
@@ -73,7 +74,7 @@ scans that keep pulling candidates until enough matches are found [18], [20]. §
 **IVF** partitions the space instead of linking it. k-means is run on the base vectors to produce
 `nlist` coarse centroids; each vector is assigned to its nearest centroid, forming a list. At query
 time the query is compared with the centroids, the `nprobe` closest lists are selected, and only the
-vectors in those lists are scanned [4]. Recall rises with `nprobe` and so does latency, which makes `nprobe` the accuracy dial, exactly as
+vectors in those lists are scanned [4] (Fig. 3(b)). Recall rises with `nprobe` and so does latency, which makes `nprobe` the accuracy dial, exactly as
 `efSearch` is for HNSW. The index is compact
 compared with a graph, but it requires a training pass over representative data before any vector can
 be indexed, and an update that moves a vector between coarse regions must maintain both the
@@ -83,7 +84,7 @@ assignment and the list.
 `m` sub-vectors of dimension `d/m`; a codebook of `2^nbits` centroids is learned for each sub-vector;
 each sub-vector is then replaced by the identifier of its nearest centroid [4]. A 128-dimensional
 float32 vector of 512 bytes becomes 16 bytes at `m = 16, nbits = 8`, a 32-fold reduction, at the cost
-of reconstructing distances from quantized codes rather than computing them.
+of reconstructing distances from quantized codes rather than computing them (Fig. 3(c)).
 
 **IVF-PQ** combines the two: coarse lists bound the search, quantized codes bound the memory. This is
 the classic billion-scale configuration for a single machine [4], [5]. Approximation enters twice —
@@ -92,6 +93,11 @@ controlled by `nprobe`, `m` and `nbits`. Training data quality matters: codebook
 distribution that does not resemble the base vectors produce codes that do not preserve neighbourhoods.
 SIFT1M ships 100,000 learning vectors for precisely this purpose, which is enough to train a small
 IVF index and is the reason the dataset remains usable as a training set as well as a test set [16].
+
+**Fig. 3.** Index concepts: (a) the layered graph of HNSW, with an entry point at the top and search
+descending layer by layer; (b) IVF, where a query probes the `nprobe` nearest coarse lists;
+(c) PQ, where each sub-vector of `x` is replaced by the identifier of its nearest codebook centroid.
+Conceptual diagram, not a measured result.
 
 ## 4.4 LSH, ScaNN and DiskANN
 

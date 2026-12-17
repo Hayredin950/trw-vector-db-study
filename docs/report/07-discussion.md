@@ -162,6 +162,14 @@ benchmark only orders what is left.
 5. **None of the above, and the working set is RAM-sized?** Redis is the documented candidate, and the
    study did not measure it (§6.0). Treat the category claim as unverified on this host.
 
+Fig. 8 summarises the procedure as a decision tree and annotates each outcome with the measured or
+documented position from this study.
+
+**Fig. 8.** Decision guidance from §7.3.1 and Table 10 for the six systems in this report. The
+measured medians are at `k`=10 on SIFT1M: FAISS 0.33 ms, Qdrant 2.72 ms (first repetition p50
+28.21 ms), MongoDB 8.55 ms and pgvector 18.07 ms. Redis 8.12.2 and Milvus 3.0.7 were documented only,
+not measured. Conceptual diagram; all latencies are host-specific.
+
 ### 7.3.2 Three scenarios
 
 **Retrieval-augmented generation over an application's own documents.** The passages usually already

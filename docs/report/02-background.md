@@ -13,7 +13,12 @@ each unit into a vector with an embedding model, build an index over those vecto
 with the *same* model, and retrieve the nearest indexed vectors, optionally reranking a shortlist with
 a slower model. The index is therefore one component of a chain. The embedding model, the segment
 length and the similarity function decide what "nearest" means before any index is involved, and a
-weakness at any of those stages cannot be repaired by a faster index.
+weakness at any of those stages cannot be repaired by a faster index. Fig. 1 summarises the chain
+and shows the two paths that share the embedding model.
+
+**Fig. 1.** The semantic-search pipeline: the offline index build (top) and the online query path
+(bottom). The same embedding model encodes the source collection and the query, and the index feeds
+the ANN search. Conceptual diagram, not a measured result.
 
 An embedding is a fixed-length vector of real numbers produced by a model trained so that related
 inputs receive nearby vectors. Sentence-BERT, for example, fine-tunes a transformer with a siamese

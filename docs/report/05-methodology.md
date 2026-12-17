@@ -104,7 +104,13 @@ its own index from scratch, measures build and ingest time, performs 100 warm-up
 timed region, and then runs the measured queries in three repetitions. Each repetition is written to
 its own immutable JSONL file with a header (versions, shape, parameters, config hash, start time) and
 a footer (summary statistics, index size, peak RSS); a run without a footer is reported as
-`incomplete` and never used.
+`incomplete` and never used. Fig. 4 summarises the workflow and the points at which time, size and
+memory are measured.
+
+**Fig. 4.** Benchmark workflow and measurement points: SIFT1M is indexed once per system (build time,
+index size, peak RSS and ingest time measured), 100 warm-up queries are excluded, and 3 × 1,000
+measured queries are scored against exact L2 top-100 ground truth. One system runs at a time on one
+host, with the same vectors, query IDs, metric and `k` for every system. Conceptual diagram.
 
 **Table 5.** Parameter grid and tuning budget (pre-registered in `benchmark/configs/grid.yaml`).
 

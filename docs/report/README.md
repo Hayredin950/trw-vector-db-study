@@ -216,6 +216,18 @@ HNSW row in Table 7; it now says "the four systems". No numeric value changed. T
 check by the author of the rewrite, not the independent review of Chapters 6 and 7, which remains
 open.
 
+### Conceptual diagrams and figure references — H, 2026-12-17
+
+The five conceptual figures were drawn by `scripts/make_conceptual_figures.py` and referenced with
+standalone captions: Fig. 1 in §2.1 (semantic-search pipeline), Fig. 2 in §3.5 (technology
+landscape, marked measured versus documented only), Fig. 3 in §4.2–§4.3 (HNSW, IVF and PQ concepts),
+Fig. 4 in §5.4 (benchmark workflow and measurement points) and Fig. 8 in §7.3.1 (decision tree with the
+measured medians at `k`=10). Each PDF was rendered and inspected for overlap before being added. The
+four data figures in Chapter 6 also received prose references ahead of their captions so every figure
+is referred to in the running text. `figures/README.md`, Appendix B.4, the sprint plan and the tracker
+were updated; the assembled draft now lists 9 figures and 15 tables and still has one `⟦TBD⟧` (course
+code Q-002).
+
 ## Final QA checklist (T-047)
 
 From `plan/sprint/D7.md`. Last checked 2026-12-17 after the CI-series rewrite: only the items that
@@ -225,16 +237,16 @@ the instructor's template or submission.
 - [ ] Title page: title, group, student IDs, course, instructor, department, date (per template) — Q-002/Q-005 open.
 - [x] Abstract 204 words (range 150–250), no citations, abbreviations defined at first use — written from the CI series.
 - [x] Keywords: 5–7 (`00-front-matter.md` §3 lists seven).
-- [x] Table of contents, list of figures and list of tables generated from the final text — `scripts/build_draft.py` generates them and lists 4 figures and 13 tables from the CI rewrite.
+- [x] Table of contents, list of figures and list of tables generated from the final text — `scripts/build_draft.py` generates them and lists 9 figures and 15 tables from the CI rewrite plus the conceptual diagrams.
 - [x] References: every entry cited and every citation resolves — `scripts/build_draft.py` fails otherwise (72/72 on 2026-12-17); per-chapter stable IDs audited under T-042.
 - [x] `python scripts/check_repo.py` prints `PASS` and CI `check-repo` is green on the merge commit.
 - [x] RQ1–RQ4 answered explicitly in §8.2 with evidence — all four answers and the H1–H4 assessments are written from the CI series.
 - [x] All 59 required components present; optional items included only if useful — tracked in the status table above; appendix F (optional) is omitted and recorded.
 - [x] Appendices A–E complete and referenced — A and B rewritten for the CI series (29-run index, per-run table, exclusions, figures); C, D and E updated; F is optional and omitted.
-- [x] Contribution table matches `contributions/LOG.csv` — 47 H rows, 8 N, 8 Y, 0 B; 63 ledger rows, 1,575 timed minutes (refreshed after the last entry).
+- [x] Contribution table matches `contributions/LOG.csv` — 48 H rows, 8 N, 8 Y, 0 B; 64 ledger rows, 1,575 timed minutes (refreshed after the last entry).
 - [x] AI-use statement in Appendix E §E.3 accurate as of 2026-12-17 — records AI assistance with the CI-series rewrite and keeps the disclosure truthful.
 - [x] Limitations and threats to validity honest; no universal ranking claimed — §7.4 updated for the CI host, single-repetition rows and Qdrant/MongoDB settling tails.
-- [ ] Figures readable in grayscale, fonts ≥ 8 pt, axes labelled with units — Figs 5, 5b, 6 and 7 regenerated from the CI tables; conceptual Figs 1–4 and 8 are not drawn and not referenced in the chapters.
+- [ ] Figures readable in grayscale, fonts ≥ 8 pt, axes labelled with units — Figs 5, 5b, 6 and 7 regenerated from the CI tables; conceptual Figs 1–4 and 8 added by `scripts/make_conceptual_figures.py` and referenced in their chapters. Grayscale-safe, but several diagram labels are 6.6–7.2 pt at source size, so the ≥ 8 pt check waits for the final print scale at T-050.
 - [ ] Page numbers, headers, margins, font per template — waits for Q-002.
 - [ ] Compiled deliverable: `deliverables/trw-vector-db-study-report.pdf` (submit) + matching editable `.docx` (T-050), generated from `full-draft.md` with the cover page from `deliverables/cover.yaml`; opens, is searchable and has the required file name.
 - [ ] Plagiarism check complete (if required) — waits for the rubric.
