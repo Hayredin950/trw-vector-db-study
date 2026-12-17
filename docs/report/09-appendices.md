@@ -309,6 +309,9 @@ during the MongoDB builds.
 | `scripts/make_ground_truth.py` | exact top-100, subset ground truth, official-file verification |
 | `scripts/process_results.py` | raw JSONL → `results/processed/*.csv` with bootstrap intervals |
 | `scripts/make_figures.py` | processed CSV → `figures/` |
+| `scripts/build_draft.py` | chapters + references → `docs/report/full-draft.md` (TOC, figure/table lists, IEEE renumbering) |
+| `scripts/hdf5_to_fvecs.py` | HTTP mirror fallback converter for SIFT1M when the TEXMEX FTP is unreachable |
+| `.github/workflows/bench-core.yml` | runs the 13-configuration measurement matrix on one GitHub-hosted runner and uploads the artifacts (D-021) |
 | `scripts/check_repo.py`, `sync.py`, `session.py` | the repository's own gate, sync and session tools |
 | `results/raw/` | immutable runs; `results/processed/` is generated and never hand-edited |
 | `sources/` | references, verification log, evidence map, data and system dossiers |

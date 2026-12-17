@@ -136,8 +136,8 @@ container and its memory is reported separately, which is why index-size rows fo
 describe the index rather than the process.
 
 The query sample is fixed before the run: 1,000 queries drawn from the 10,000 with `numpy`'s
-`default_rng(42)` and stored in the header as a config hash, so two runs of the same configuration
-score the same queries. Warm-up queries are the first 100 of that sample and are excluded from every
+`default_rng(42)`; the seed is recorded in every header together with the configuration hash, so
+two runs of the same configuration score the same queries. Warm-up queries are the first 100 of that sample and are excluded from every
 statistic. Repetitions are reported individually in the raw files and aggregated in Chapter 6 with a
 bootstrap interval that resamples queries, not runs.
 

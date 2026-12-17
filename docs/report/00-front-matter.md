@@ -53,8 +53,9 @@ Generate from captions after the final edit. Captions must stand alone:
 
 ## 6. List of abbreviations
 
-ACID · ANN · API · BM25 · CPU · DBMS · FAISS · GPU · HNSW · IVF · JSON · k-NN · LSH · NoSQL · PQ ·
-QPS · RAG · RDBMS · RRF · RSS · ScaNN · SQL · SSD · TCO
+ACID · ANN · API · AOF · BERT · BM25 · BSON · CLIP · CLI · CPU · FAISS · GPU · HNSW · HTTP · IVF · JSON ·
+LDAP · LSH · MRR · nDCG · NoSQL · PITR · PQ · QPS · RAG · RAM · RBAC · RPC · RQ · RRF · RSS · SATA ·
+ScaNN · SCRAM · SDK · SIFT · SQL · SSD · TLS
 
 Define each at first use in the body as well. Do not list an abbreviation that never appears.
 

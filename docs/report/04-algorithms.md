@@ -25,9 +25,8 @@ interactive strategy at million scale.
 Exact search is nevertheless part of every approximate system's definition, because **recall@k** —
 the fraction of the exact top-`k` that an approximate answer contains — is defined against it [10].
 Without exact ground truth the word "recall" has no referent, and an approximate configuration cannot
-be ranked against another. In this study the ground truth for SIFT1M is computed exactly and is
-cross-checked by two independent implementations, a FAISS `IndexFlatL2` scan and a NumPy scan, on a
-sample of queries [22]. §5.3 describes the check.
+be ranked against another. In this study the official SIFT1M ground truth is checked against an independent NumPy exact scan on
+a 200-query sample (§5.3).
 
 Exact search is also a defensible production choice, not merely a pedagogical baseline: for small
 collections, strict correctness, low query volume, or a filter selective enough that a few hundred
@@ -74,8 +73,8 @@ scans that keep pulling candidates until enough matches are found [18], [20]. §
 **IVF** partitions the space instead of linking it. k-means is run on the base vectors to produce
 `nlist` coarse centroids; each vector is assigned to its nearest centroid, forming a list. At query
 time the query is compared with the centroids, the `nprobe` closest lists are selected, and only the
-vectors in those lists are scanned [4]. Recall rises with `nprobe` and latency falls as `nprobe`
-shrinks, so `nprobe` is the accuracy dial, exactly as `efSearch` is for HNSW. The index is compact
+vectors in those lists are scanned [4]. Recall rises with `nprobe` and so does latency, which makes `nprobe` the accuracy dial, exactly as
+`efSearch` is for HNSW. The index is compact
 compared with a graph, but it requires a training pass over representative data before any vector can
 be indexed, and an update that moves a vector between coarse regions must maintain both the
 assignment and the list.
@@ -122,19 +121,21 @@ index on a dataset that never needs the disk would report the wrong thing.
 
 ## 4.5 Which families the compared systems offer
 
-Table 1 in §3.3 lists, per system, the index families that the pinned version documents. Read
-algorithmically, that matrix says something simple: two families are available everywhere (exact
-scan, and a graph index), one family is available in the systems that inherited a classical
-information-retrieval design (IVF, with or without quantization), and the remaining families
-(ScaNN, DiskANN, and Redis's SVS-VAMANA) are differentiators of individual products rather than of
-the category.
+Table 1 in §3.5 lists, per system, the index families that the pinned version documents. Read
+algorithmically, that matrix says something simple: a graph index (HNSW) is documented by five of the
+six systems — pgvector, Redis, Qdrant, Milvus and FAISS — while MongoDB documents its vector index as
+an ANN index without naming the family in that table; an exact or flat scan is a documented index
+type in Redis, Milvus and FAISS; IVF appears in the systems that inherited a classical
+information-retrieval design (pgvector, Milvus and FAISS); and the remaining families (ScaNN,
+DiskANN, and Redis's SVS-VAMANA) are differentiators of individual products rather than of the
+category.
 
 **Table 2.** Index families, their parameters and their role in this study.
 
 | Family | What it optimises | Build parameters | Query parameters | Where it appears here |
 |---|---|---|---|---|
 | Exact / flat | correctness; no build | none | `k` | ground truth; FAISS `IndexFlatL2` [22] |
-| HNSW | latency at high recall | `M`, `efConstruction` | `efSearch` | pgvector [18], Qdrant [20], FAISS [22]; Milvus [24] |
+| HNSW | latency at high recall | `M`, `efConstruction` | `efSearch` | pgvector [18], Qdrant [20], FAISS [22]; Milvus [24]; Redis vector sets [26] |
 | IVF | build cost and memory | `nlist`, training set | `nprobe` | pgvector `IVFFlat` [18]; FAISS [22]; Milvus [24] |
 | IVF-PQ | memory at billion scale | `nlist`, `m`, `nbits` | `nprobe` | FAISS [22]; Milvus [24] |
 | ScaNN | inner-product recall at high compression | partition and quantizer training | candidate budget | Milvus only, documented [24] |
@@ -147,8 +148,8 @@ Milvus documents `M`, `efConstruction` and `ef` [24], and FAISS constructs the s
 "we tuned `efSearch`" is not reproducible if the system calls the knob something else.
 
 Two consequences follow for the design. A fair comparison holds the *design choice* constant rather
-than the knob name: every HNSW run fixes `efConstruction` and sweeps the query-time parameter,
-whatever the product calls it. And a system that does not expose a parameter cannot be tuned as
+than the knob name: every HNSW run fixes `efConstruction` and treats the query-time parameter as the
+accuracy dial, whatever the product calls it. And a system that does not expose a parameter cannot be tuned as
 finely, which is a functional difference reported in Chapter 6, not a defect to be worked around.
 
 ## 4.6 Accuracy, speed and memory
@@ -180,8 +181,9 @@ any measurement (RQ2).
 
 A metadata filter changes the problem statement: the correct answer is the top-`k` **among the
 vectors that pass the filter**, so the ground truth must be recomputed after applying the same filter.
-Evaluating recall against unfiltered ground truth overstates a filter-aware system and understates
-nothing, which is why §5.3 fixes filtered ground truth as a separate artifact.
+Evaluating recall against unfiltered ground truth overstates a filter-aware system, so a filtered
+evaluation must recompute ground truth for the same predicate; the adapters here implement no
+filter, so that comparison remains documented rather than measured (§6.2, §7.4).
 
 Three strategies exist [18], [20], [27]:
 
@@ -197,8 +199,8 @@ set and degrades in latency; filter-aware traversal preserves both and requires 
 cooperate. pgvector 1.0's iterative index scans are an example of the third strategy becoming the
 default behaviour [18], Qdrant exposes payload filtering as a first-class part of the query [20], and
 MongoDB documents pre-filtering inside its `$vectorSearch` stage [27]. The protocol fixes three
-selectivities — 1 %, 10 % and 50 % — so that the three strategies are compared on the same queries
-(T-025).
+selectivities — 1 %, 10 % and 50 % — so that the three strategies would be compared on the same
+queries; the filter axis was not executed in this study, so §6.2 and §7.4 report it as a gap.
 
 Hybrid **retrieval** is a different axis from hybrid **storage** (§3.4). Dense vectors capture
 semantic similarity but lose exact terms, names and numbers; lexical retrieval such as BM25 captures
