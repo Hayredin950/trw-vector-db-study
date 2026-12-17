@@ -191,6 +191,30 @@ CI series was running. Findings and resolution:
 Nothing in either chapter is a measured number of ours; the remaining pending item is the host
 description in §5.4/§5.6, which is replaced from `runner-host.txt` when the CI series lands.
 
+## Final QA checklist (T-047)
+
+From `plan/sprint/D7.md`. Last checked 2026-12-17, before the CI series rewrite: only the items that
+can be verified before the final text exists are ticked; the rest wait for the CI numbers, the
+instructor's template or submission.
+
+- [ ] Title page: title, group, student IDs, course, instructor, department, date (per template) — Q-002/Q-005 open.
+- [ ] Abstract 150–250 words, no citations, no undefined abbreviations — waits for Chapter 6 to be frozen.
+- [x] Keywords: 5–7 (`00-front-matter.md` §3 lists seven).
+- [ ] Table of contents, list of figures and list of tables generated from the final text — `scripts/build_draft.py` generates them and lists 2 figures and 12 tables; regenerate after the CI rewrite.
+- [x] References: every entry cited and every citation resolves — `scripts/build_draft.py` fails otherwise (72/72 on 2026-12-17); per-chapter stable IDs audited under T-042.
+- [x] `python scripts/check_repo.py` prints `PASS` and CI `check-repo` is green on the merge commit.
+- [ ] RQ1–RQ4 answered explicitly in §8.2 with evidence — RQ3 and H4 drafted; RQ1/RQ2/RQ4 wait for the CI series.
+- [ ] All 59 required components present; optional items included only if useful — tracked in the status table above; recheck after final assembly.
+- [ ] Appendices A–E complete and referenced — A/C/D/E drafted, B needs the per-run/exclusion tables from the CI series.
+- [ ] Contribution table matches `contributions/LOG.csv` — refresh after the last ledger entry.
+- [x] AI-use statement in Appendix E §E.3 accurate as of 2026-12-17 — update if further AI-assisted edits are made.
+- [ ] Limitations and threats to validity honest; no universal ranking claimed — reviewed 2026-12-17; recheck every rewritten paragraph after the CI series.
+- [ ] Figures readable in grayscale, fonts ≥ 8 pt, axes labelled with units — data figures regenerated after the CI series; Figs 1–4 and 8 are not drawn and not referenced in the chapters.
+- [ ] Page numbers, headers, margins, font per template — waits for Q-002.
+- [ ] PDF opens, is searchable and has the required file name — after export.
+- [ ] Plagiarism check complete (if required) — waits for the rubric.
+- [ ] Submission portal accepts the file; confirmation saved — T-048.
+
 ## Final submission record
 
 | Item | Value |
