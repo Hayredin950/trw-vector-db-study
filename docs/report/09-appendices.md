@@ -421,7 +421,7 @@ summary generated from it, and every claim here can be checked against a ledger 
 
 | Member | Sections and artefacts | Runs and analysis | Review | Ledger entries |
 |---|---|---|---|---|
-| H (Hayredin) | repository foundation, rules and tooling; Chapters 4 and 5; §§6.1, 6.3, 6.5; Chapter 7; Appendices A–D; reference audit; CI-series rewrite of Chapters 5–8, Appendices A/B/D, the abstract and the figures (as helper) | the SIFT1M dataset and ground truth; the four-system harness and adapters; the 10K pilot; the CI benchmark workflow and artifact import; all processed tables and the raw-results audit | Chapter 1 review; the Table 9 draft; cross-reference audit; CI-rewrite read-through | 46 |
+| H (Hayredin) | repository foundation, rules and tooling; Chapters 4 and 5; §§6.1, 6.3, 6.5; Chapter 7; Appendices A–D; reference audit; CI-series rewrite of Chapters 5–8, Appendices A/B/D, the abstract and the figures (as helper) | the SIFT1M dataset and ground truth; the four-system harness and adapters; the 10K pilot; the CI benchmark workflow and artifact import; all processed tables and the raw-results audit | Chapter 1 review; the Table 9 draft; cross-reference audit; CI-rewrite read-through | 47 |
 | N (Nahom) | §6.2 (scale, `k` and the unmeasured axes); §6.4 edits; re-verification of Chapter 7; owner of the figure and Chapter 6 tasks | figures 5, 5b and 7 and the figure script in the first data series (regenerated for the CI series by H under T-041); re-verification of recalls, percentiles and build figures against `main.csv` and `runs.csv` | Chapter 6 and 7 figures and tables | 8 |
 | Y (Yohannes) | Chapter 1 draft; scope and coordination notes; owner of the abstract, title page, final assembly and submission tasks | — | Chapter 1 review threshold; scope decisions D-020 and D-022 | 8 |
 | B (Bemnet) | Chapter 4, 5 and Table 9 were *owned* by B and drafted by H as helper under the ownership rule | — | — | 0 recorded |
@@ -437,9 +437,9 @@ while Y and N retained ownership of the tasks they own. Both names are recorded 
 ### E.2 Work distribution
 
 The distribution is uneven and the report says so. Of the 1,575 timed minutes in the ledger, H
-accounts for 1,130 (72 %), N for 415 (26 %), Y for 30 (2 %), and B logged none. H also has twelve
+accounts for 1,130 (72 %), N for 415 (26 %), Y for 30 (2 %), and B logged none. H also has thirteen
 untimed entries for the CI import, rewrite and QA pass, which are counted as rows but not as minutes; the
-ledger has 46 H rows, eight N rows, eight Y rows and no B row (62 rows in total). The imbalance is visible in the ledger
+ledger has 47 H rows, eight N rows, eight Y rows and no B row (63 rows in total). The imbalance is visible in the ledger
 rather than normalised away: most of H's time went into building the harness, running the
 measurements, importing the CI series and drafting chapters whose owners were unavailable, while N
 returned on the second day and contributed §6.2, the figures and a re-verification pass, and Y

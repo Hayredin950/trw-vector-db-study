@@ -231,7 +231,7 @@ the instructor's template or submission.
 - [x] RQ1–RQ4 answered explicitly in §8.2 with evidence — all four answers and the H1–H4 assessments are written from the CI series.
 - [x] All 59 required components present; optional items included only if useful — tracked in the status table above; appendix F (optional) is omitted and recorded.
 - [x] Appendices A–E complete and referenced — A and B rewritten for the CI series (29-run index, per-run table, exclusions, figures); C, D and E updated; F is optional and omitted.
-- [x] Contribution table matches `contributions/LOG.csv` — 46 H rows, 8 N, 8 Y, 0 B; 62 ledger rows, 1,575 timed minutes (refreshed after the last entry).
+- [x] Contribution table matches `contributions/LOG.csv` — 47 H rows, 8 N, 8 Y, 0 B; 63 ledger rows, 1,575 timed minutes (refreshed after the last entry).
 - [x] AI-use statement in Appendix E §E.3 accurate as of 2026-12-17 — records AI assistance with the CI-series rewrite and keeps the disclosure truthful.
 - [x] Limitations and threats to validity honest; no universal ranking claimed — §7.4 updated for the CI host, single-repetition rows and Qdrant/MongoDB settling tails.
 - [ ] Figures readable in grayscale, fonts ≥ 8 pt, axes labelled with units — Figs 5, 5b, 6 and 7 regenerated from the CI tables; conceptual Figs 1–4 and 8 are not drawn and not referenced in the chapters.

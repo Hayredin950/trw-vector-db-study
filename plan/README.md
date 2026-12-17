@@ -11,12 +11,12 @@ plan of record (D-001). The report structure is the supplied 61-component list (
 
 | File | What it is |
 |---|---|
-| [`TRACKER.md`](TRACKER.md) | every task, owner, worker, day, status and evidence — the only progress view |
-| [`sprint/D1.md`](sprint/D1.md) … [`D7.md`](sprint/D7.md) | the detail for each day: goal, gate, tasks, risks |
+| [`TRACKER.md`](TRACKER.md) | every task, owner, worker, day, status and evidence — the canonical progress view |
+| [`sprint/D1.md`](sprint/D1.md) … [`D7.md`](sprint/D7.md) | the detail for each day: goal, gate, tasks with live status column, gate checkboxes, risks |
 | [`../sessions/HANDOFF.md`](../sessions/HANDOFF.md) | generated board: where each person stopped |
 | [`../contributions/LOG.csv`](../contributions/LOG.csv) | append-only record of work and evidence |
 
-If the tracker and a day file disagree, the **day file is right**; fix the tracker the same day.
+Each day file's task table and gate checkboxes carry live status synced with `TRACKER.md` (last sync 2026-12-17). If the tracker and a day file disagree, fix both the same day.
 
 ## The shape of the week
 
