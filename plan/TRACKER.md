@@ -1,6 +1,6 @@
 # TRACKER — every task, one view
 
-**Updated:** 2026-12-14 · **Sprint:** 14–20 December 2026 · **Freeze:** end of Day 4
+**Updated:** 2026-12-15 · **Sprint:** 14–20 December 2026 · **Freeze:** end of Day 4
 
 Status marks: `[ ]` free · `[~]` in progress · `[!]` blocked · `[?]` ready for review · `[x]` done · `[-]` dropped.
 
@@ -33,24 +33,24 @@ log. Update the row in the same pull request as the work. Evidence is a path, co
 | T-021 | D3 | Verify exact ground truth against brute force | B | H | [x] | ground-truth check output | `scripts/make_ground_truth.py --verify-sample 200`: 200/200 top-100 sets identical to the official file (helper run by H) |
 | T-022 | D3 | Draft Chapter 5 (six subsections) | B | H | [?] | `docs/report/05-methodology.md` | six subsections + Tables 3–6 written by H as helper; describes the procedure as executed (100 warm-up, 1,000 fixed queries, 3 repetitions, sequential runs, client-side timing) and states what was not executed; owner B reviews |
 | T-023 | D3 | MongoDB go/no-go decision | H | H | [x] | D-016 with reason | `DECISIONS.md` D-016: go, local Atlas MongoDB 9.0.9 |
-| T-024 | D4 | Pilot analysis: recall, latency, failures | N | N | [ ] | pilot tables | `results/processed/pilot.csv` |
+| T-024 | D4 | Pilot analysis: recall, latency, failures | N | N | [x] | pilot tables | `results/processed/pilot.csv` (4 runs) and `pilot-summary.csv`; `scripts/process_results.py` v3 keeps pilot datasets out of the study tables; all four pilots valid, no failed query; Qdrant size 0 B and MongoDB 4096 B are adapter gaps, recorded in `results/README.md` |
 | T-025 | D4 | Freeze the parameter grid and tuning budget | B | B | [ ] | `benchmark/configs/grid.yaml` | — |
 | T-026 | D4 | Functional comparison matrix v1 | H | H | [?] | Table 9 rows | `docs/report/06-results.md` §6.4: Table 9, 12 capabilities × 6 systems; refs [39]–[72]; V-039–V-072; C-056–C-091 |
 | T-027 | D4 | Redis 8 / Milvus documented sections (measure only if free) | N | N | [x] | system sections | `docs/research/systems.md` §4, §6; `docs/report/03-database-technologies.md` §3.2, §3.3, Table 1; [36]–[38]; V-036–V-038; C-052–C-055 |
 | T-028 | D4 | Freeze scope; record any substitution | Y | Y | [ ] | D-017 | `DECISIONS.md` |
-| T-029 | D5 | Core SIFT1M runs: pgvector, three repetitions | Y | Y | [ ] | six run IDs | `results/raw/` |
-| T-030 | D5 | Core SIFT1M runs: Qdrant, three repetitions | B | B | [ ] | six run IDs | `results/raw/` |
-| T-031 | D5 | Core SIFT1M runs: FAISS, three repetitions | B | B | [ ] | six run IDs | `results/raw/` |
+| T-029 | D5 | Core SIFT1M runs: pgvector, three repetitions | Y | Y | [x] | six run IDs | six valid runs: `2026-12-15T03-51_pgvector_sift1m_hnsw_r1..r3` (`k`=10) and `2026-12-15T04-13_pgvector_sift1m_hnsw_r1..r3` (`k`=100); `results/processed/main.csv`; closed by N on 2026-12-15 because the deliverable exists and the row was stale — Y should confirm ownership |
+| T-030 | D5 | Core SIFT1M runs: Qdrant, three repetitions | B | B | [x] | six run IDs | six valid runs: `2026-12-15T04-17_qdrant_sift1m_hnsw_r1..r3` (`k`=10) and `2026-12-15T04-23_qdrant_sift1m_hnsw_r1..r3` (`k`=100); `results/processed/main.csv`; closed by N on 2026-12-15 because the deliverable exists and the row was stale — B should confirm ownership |
+| T-031 | D5 | Core SIFT1M runs: FAISS, three repetitions | B | B | [x] | six run IDs | six valid runs: `2026-12-14T21-00_faiss_sift1m_hnsw_r1..r3` (`k`=10) and `2026-12-14T21-12_faiss_sift1m_hnsw_r1..r3` (`k`=100); `results/processed/main.csv`; closed by N on 2026-12-15 because the deliverable exists and the row was stale — B should confirm ownership |
 | T-032 | D5 | Core SIFT1M runs: MongoDB, if go | H | H | [~] | six run IDs | 10K pilot `2026-12-14T18-05_mongodb_sift1m-10000_vector_r1` valid (plumbing); six 1M repetitions still to run on D5 |
 | T-033 | D5 | MS MARCO 50K embedding and exact ground truth | H | H | [ ] | 384-d vectors + GT | `data/README.md` |
-| T-034 | D5 | MS MARCO core runs, if ready | N | N | [ ] | run IDs or exclusion note | `results/raw/` |
+| T-034 | D5 | MS MARCO core runs, if ready | N | N | [x] | run IDs or exclusion note | exclusion recorded: no MS MARCO run ID in `results/raw/` because the 50K subset was never built (T-033 open); `data/README.md` MS MARCO status; `results/README.md` Missing runs table; §7.4 threat |
 | T-035 | D5 | Results processing pipeline: percentiles, recall, iso-recall | N | N | [x] | `scripts/process_results.py` v2 (pure Python) | synthetic 14-run fixture outside the repo: valid/incomplete/failed/legacy headers, iso-recall and CIs checked; no real `results/raw/` yet |
 | T-036 | D5 | Raw-results audit: no missing config or log | B | B | [ ] | `results/README.md` audit table | — |
-| T-037 | D6 | Draft Chapter 6 with measured results | N | N | [ ] | `docs/report/06-results.md` | — |
-| T-038 | D6 | Draft Chapter 7 (four subsections) | N | N | [ ] | `docs/report/07-discussion.md` | — |
+| T-037 | D6 | Draft Chapter 6 with measured results | N | N | [x] | `docs/report/06-results.md` | §6.1, §6.3, §6.5 from the measured 1M runs (H, commit `5339a65`); §6.2 plus Tables 8a–8b written by N from `results/processed/main.csv` and `runs.csv`, stating the RQ2 axes that were not run; MongoDB 1M rows stay open under T-032 |
+| T-038 | D6 | Draft Chapter 7 (four subsections) | N | N | [x] | `docs/report/07-discussion.md` | §7.1–7.4 drafted from the measured runs (H, commit `57a36fb`); N re-verified §7.1 recalls, percentiles and build figures against `main.csv` and `runs.csv` and added the Table 8b cross-reference; independent review still needed because H authored the draft |
 | T-039 | D6 | Draft Chapter 8 (three subsections) | Y | Y | [ ] | `docs/report/08-conclusion.md` | — |
 | T-040 | D6 | Abstract, keywords, title page, abbreviations | Y | Y | [ ] | `docs/report/00-front-matter.md` | — |
-| T-041 | D6 | Generate Figures 1–8 from processed data | N | N | [~] | `figures/` + `scripts/make_figures.py` | script ready for Figs 5, 5b, 6, 7; blocked until `results/processed/main.csv` has real runs. Figs 1–4, 8 are chapter diagrams |
+| T-041 | D6 | Generate Figures 1–8 from processed data | N | N | [x] | `figures/` + `scripts/make_figures.py` | Figs 5, 5b and 7 generated 2026-12-15 from `main.csv` (6 study aggregates, `process_results.py` v3); Fig 6 skipped because no study header carries `concurrency`, so there is one point and not a trend; Figs 1–4 and 8 are conceptual chapter diagrams, not script output, and `figures/README.md` records both the generation and the gap |
 | T-042 | D6 | Reference check: every citation resolves, every source cited | H | H | [?] | V rows complete | `sources/verification-log.md` | audit 2026-12-14: 72 refs, 64 URLs rechecked (all 200), V-001–V-072 one row per ref, [8] cited in §3.3 so no ref is unused, no undefined citation in any chapter, final periods added to [6], [7], [9], [10], [12], [13], [14]; the method is recorded in the log |
 | T-043 | D6 | Appendices A–D (config, results, queries, code map) | B | B | [ ] | `docs/report/09-appendices.md` | — |
 | T-044 | D6 | Appendix E: contribution table and AI-use statement | Y | Y | [ ] | `docs/report/09-appendices.md` §E | — |

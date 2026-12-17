@@ -446,7 +446,7 @@ def render_board() -> str:
             lines.append(
                 f"- **{PEOPLE.get(front.get('person','?'), front.get('person','?'))}** — "
                 f"{front.get('task','?')} — updated {front.get('updated','?')} — "
-                f"[{path.name}]({path.relative_to(ROOT).as_posix()})"
+                f"[{path.name}]({path.relative_to(SESSIONS).as_posix()})"
             )
     else:
         lines.append("- none")

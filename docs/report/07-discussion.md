@@ -1,7 +1,10 @@
 # 7. Discussion
 
-> **Status:** scaffold. Owner: Nahom. Reviewer: Hayredin. This chapter interprets Chapter 6 and
-> answers RQ4. It may use "consistent with" and "suggests"; it may not use "proves" or "in production".
+> **Status:** §7.1–7.4 drafted from the measured runs (H, commit `57a36fb`); N re-verified every number
+> in §7.1 and the build figures in §7.1.4 against `results/processed/main.csv` and `results/processed/runs.csv`
+> on 2026-12-15 and cross-referenced the `k` axis to Table 8b. Owner: Nahom. Because H authored the
+> draft, an independent reviewer is still needed before the freeze. This chapter interprets Chapter 6
+> and answers RQ4. It may use "consistent with" and "suggests"; it may not use "proves" or "in production".
 
 ## 7.1 Interpretation of findings
 
@@ -39,7 +42,8 @@ enough that the latency gap cannot be bought accuracy, as §6.1 already notes.
 ### 7.1.2 Why recall moves differently with `k`
 
 FAISS's recall falls from 0.9845 at `k`=10 to 0.9431 at `k`=100 while pgvector falls only from 0.9909
-to 0.9683 and Qdrant from 0.9887 to 0.9617 (Table 7). A candidate-list explanation fits: all three
+to 0.9683 and Qdrant from 0.9887 to 0.9617 (Table 7; the paired deltas are Table 8b). A candidate-list
+explanation fits: all three
 search a bounded list of neighbours determined by the query breadth, and then return the best `k` of
 what they found. At `k`=10 the list is long enough that the top ten are almost always inside it; at
 `k`=100 the tail of the answer has to come from further down the list, and any neighbour the traversal
