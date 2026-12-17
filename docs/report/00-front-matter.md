@@ -45,10 +45,11 @@ and that page numbers match the PDF.
 
 Generate from captions after the final edit. Captions must stand alone:
 
-- **Fig. 5.** Recall@10 versus p95 query latency for pgvector, Qdrant and FAISS on SIFT1M (1M ×
-  128-d, k = 10, three repetitions). Higher and further left is better.
-- **Table 7.** Main results on SIFT1M. Recall@10 is the mean over 10,000 queries; latency is
-  client-side p50/p95 in milliseconds.
+- **Fig. 5.** Recall@k against p95 query latency, one point per measured system and `k` on SIFT1M
+  (1M × 128-d, three repetitions of 1,000 queries). Higher and further left is better.
+- **Table 7.** Main results on SIFT1M at the shared parameter point: recall@k is the mean over 3,000
+  measured queries (three repetitions of 1,000), with a 95 % query-level bootstrap interval; latency
+  is client-side p50/p95/p99 in milliseconds.
 
 ## 6. List of abbreviations
 
