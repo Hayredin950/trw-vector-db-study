@@ -26,7 +26,7 @@ is missing or whose axis cannot be plotted is skipped rather than faked.
 
 ## Conceptual figures
 
-Last run of `scripts/make_conceptual_figures.py`: 2026-12-17. The script is deterministic and
+Last run of `scripts/make_conceptual_figures.py`: 2026-12-19. The script is deterministic and
 rewrites the same five vector PDFs:
 
 | Figure | Output | Status |
@@ -39,8 +39,10 @@ rewrites the same five vector PDFs:
 
 ## Generation record
 
-Last run: 2026-12-17, from `results/processed/manifest.json` (`process_results.py` v3, 29 raw files,
-29 valid runs, 13 study aggregates; the four 10K pilot runs are superseded and excluded).
+Last run: 2026-12-19, from `results/processed/manifest.json` (`process_results.py` v3, 29 raw files,
+29 valid runs, 13 study aggregates; the four 10K pilot runs are superseded and excluded). All nine
+figures were regenerated on 2026-12-19 with source labels ≥ 8 pt and native width ≤ 160 mm (the A4
+text width), so they meet the 8 pt rule at final print size (Fig. 3/Fig. 7 layout adjusted).
 
 | Figure | Output | Produced | Note |
 |---|---|---|---|

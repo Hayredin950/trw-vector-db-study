@@ -1,9 +1,10 @@
 # 8. Conclusion and future work
 
-> **Status:** complete draft for review (T-039, T-040). Owner: Yohannes. Worker: Hayredin as helper.
-> Reviewer: Nahom. §8.1 measured findings and the RQ1, RQ2, RQ4 and H1–H3 answers are written from the
-> reported CI series (D-021, Actions run `50003338380`). No new evidence: every sentence here restates
-> a result from Chapter 6 or a documented fact from Chapter 3.
+> **Status:** owner review complete (T-039); reviewer sign-off pending. Owner: Yohannes. Worker:
+> Hayredin as helper. Reviewer: Nahom. §8.1 measured findings and the RQ1, RQ2, RQ4 and H1–H3 answers
+> are written from the reported CI series (D-021, Actions run `50003338380`); Y re-checked every
+> numeric claim against `results/processed/main.csv` and `runs.csv` on 2026-12-19. No new evidence:
+> every sentence here restates a result from Chapter 6 or a documented fact from Chapter 3.
 
 ## 8.1 Summary of contributions and findings
 
@@ -19,8 +20,9 @@ MongoDB 9.0.9 Vector Search on local Atlas, Qdrant 1.20.3 and FAISS 1.16.1 — o
 128-dimensional SIFT1M vectors, the same 10,000 queries, the same exact L2 ground truth and the same
 `k` values of 10 and 100. One pre-registered parameter point is shared across the systems rather than
 tuned per system, so the report states the recall each system reached instead of interpolating to an
-iso-recall point the design never measured. Each configuration is three repetitions of 1,000 measured
-queries after 100 warm-up queries, timed on the client; a documented functional comparison adds Redis
+iso-recall point the design never measured. Each core configuration at `k`=10 and `k`=100 is three
+repetitions of 1,000 measured queries after 100 untimed warm-up calls, timed on the client; the 100K
+subset and the FAISS Flat exact baseline ran once. A documented functional comparison adds Redis
 8.12.2 and Milvus 3.0.7 without measuring them. The harness, configuration files, raw JSONL logs and
 processed tables are in the repository, so every number can be re-derived.
 

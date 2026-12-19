@@ -8,31 +8,25 @@ High-Dimensional Semantic Search**
 | Field | Value |
 |---|---|
 | Course | Technical Report Writing in Computer Science |
-| Course code | ⟦TBD — Q-002⟧ |
+| Course code | ⟦TBD⟧ |
 | Group | Yohannes Berhanu · Hayredin Mohammed · Bemnet Tesfaye · Nahom Solomon |
 | Student IDs | UGR/9440/16 · UGR/2361/16 · UGR/3266/16 · UGR/3155/16 |
-| Instructor | Mr. Samuel (confirm for this course) |
+| Instructor | Mr. Samuel |
 | Department / institution | Addis Ababa University — Department of Computer Science |
 | Submission date | 20 December 2026 |
-| Word count (body) | 19,822 (Chapters 1–8; excludes front matter, references and appendices) |
-
-Follow the instructor's template for order, fonts and margins. If the template omits the page number
-on the title page, omit it.
+| Word count (body) | 20,507 (Chapters 1–8 of the assembled draft; excludes front matter, references and appendices) |
 
 ## 2. Abstract
-
-Target 200–230 words (range 150–250). Structure: problem → gap → method → systems and data → two or
-three measured findings with numbers → conclusion. No citations. No abbreviation that is not defined.
 
 Choosing a data store for high-dimensional semantic search means comparing relational, NoSQL, native
 vector and in-process approximate nearest-neighbour (ANN) approaches, yet existing claims rest on
 different hardware, datasets and parameter settings. This report benchmarks four representative
 systems — PostgreSQL 19.0 with pgvector 1.0.0, MongoDB 9.0.9 Vector Search on local Atlas, Qdrant
 1.20.3 and FAISS 1.16.1 — on the same one million 128-dimensional Scale-Invariant Feature Transform
-(SIFT) descriptors (SIFT1M), exact Euclidean (L2) ground truth, one shared parameter point and 1,000 measured queries after 100 warm-up,
-with three repetitions for k=10 and k=100 returned neighbours on one GitHub-hosted runner. A
-documented functional comparison adds Redis and Milvus, while a 100,000-vector subset and an exact
-FAISS scan bound the scale and accuracy axes.
+(SIFT) descriptors (SIFT1M), exact Euclidean (L2) ground truth, one shared parameter point and 1,000
+measured queries after 100 untimed warm-up calls, with three repetitions for k=10 and k=100 returned
+neighbours on one GitHub-hosted runner. A documented functional comparison adds Redis and Milvus,
+while a 100,000-vector subset and an exact FAISS scan bound the scale and accuracy axes.
 
 At k=10 the median query latency was 0.330 ms for FAISS, 2.722 ms for Qdrant, 8.552 ms for MongoDB
 and 18.068 ms for pgvector, at recalls between 0.9837 and 0.9934. Raising k to 100 cost 0.72 to 4.14
@@ -45,8 +39,6 @@ than a universal ranking for deploying vector search.
 
 `vector databases` · `semantic search` · `approximate nearest neighbour` · `embeddings` ·
 `relational databases` · `NoSQL` · `benchmarking`
-
-Five to seven terms, alphabetical or by importance; match the instructor's template.
 
 ## 4. Table of contents
 
@@ -113,9 +105,6 @@ Five to seven terms, alphabetical or by importance; match the instructor's templ
     - [A.2 Software and images](#a2-software-and-images)
     - [A.3 Index definition per system](#a3-index-definition-per-system)
     - [A.4 Exact commands](#a4-exact-commands)
-- [data and ground truth (once; the workflow performs SHA-256 checks on every file)](#data-and-ground-truth-once-the-workflow-performs-sha-256-checks-on-every-file)
-- [one configuration: warm-up, repetitions, recall, raw JSONL](#one-configuration-warm-up-repetitions-recall-raw-jsonl)
-- [aggregate and plot](#aggregate-and-plot)
     - [A.5 Run index](#a5-run-index)
     - [A.6 Deviations](#a6-deviations)
   - [Appendix B — Full results, additional figures and statistical tests](#appendix-b-full-results-additional-figures-and-statistical-tests)
@@ -128,7 +117,6 @@ Five to seven terms, alphabetical or by importance; match the instructor's templ
     - [C.1 PostgreSQL 19.0 + pgvector 1.0.0](#c1-postgresql-190-pgvector-100)
     - [C.2 MongoDB 9.0.9 (local Atlas)](#c2-mongodb-909-local-atlas)
     - [C.3 Qdrant 1.20.3](#c3-qdrant-1203)
-- [syntax example, not benchmarked](#syntax-example-not-benchmarked)
     - [C.4 FAISS 1.16.1](#c4-faiss-1161)
   - [Appendix D — Reproducibility package and code map](#appendix-d-reproducibility-package-and-code-map)
     - [D.1 From a clone to a run](#d1-from-a-clone-to-a-run)
@@ -139,7 +127,7 @@ Five to seven terms, alphabetical or by importance; match the instructor's templ
     - [E.1 Contributions](#e1-contributions)
     - [E.2 Work distribution](#e2-work-distribution)
     - [E.3 AI use](#e3-ai-use)
-  - [Appendix F — Acknowledgments (optional)](#appendix-f-acknowledgments-optional)
+- [References](#references)
 
 ## 5. List of figures and tables
 
@@ -148,7 +136,7 @@ Five to seven terms, alphabetical or by importance; match the instructor's templ
 - **Fig. 1.** The semantic-search pipeline: the offline index build (top) and the online query path (bottom). The same embedding model encodes the source collection and the query, and the index feeds the ANN search. Conceptual diagram, not a measured result.
 - **Fig. 2.** Technology landscape of the four categories compared in this report, from database extensions on the left to an in-process ANN library on the right. Systems in parentheses were documented only; PostgreSQL 19.0 + pgvector 1.0.0, MongoDB 9.0.9, Qdrant 1.20.3 and FAISS 1.16.1 were measured. Conceptual diagram.
 - **Fig. 3.** Index concepts: (a) the layered graph of HNSW, with an entry point at the top and search descending layer by layer; (b) IVF, where a query probes the `nprobe` nearest coarse lists; (c) PQ, where each sub-vector of `x` is replaced by the identifier of its nearest codebook centroid. Conceptual diagram, not a measured result.
-- **Fig. 4.** Benchmark workflow and measurement points: SIFT1M is indexed once per system (build time, index size, peak RSS and ingest time measured), 100 warm-up queries are excluded, and 3 × 1,000 measured queries are scored against exact L2 top-100 ground truth. One system runs at a time on one host, with the same vectors, query IDs, metric and `k` for every system. Conceptual diagram.
+- **Fig. 4.** Benchmark workflow and measurement points: SIFT1M is indexed once per system (build time, index size, peak RSS and ingest time measured), 100 untimed warm-up calls precede the timed loop, and 3 × 1,000 measured queries (the full 1,000-query sample in each repetition) are scored against exact L2 top-100 ground truth. One system runs at a time on one host, with the same vectors, query IDs, metric and `k` for every system. Conceptual diagram.
 - **Fig. 5.** Recall@k against p95 latency for the four measured systems at `k`=10 and `k`=100 on SIFT1M (eight points), with reference lines at recall 0.90 and 0.95. The FAISS Flat exact baseline is tabulated in the text rather than plotted here, and no Pareto frontier is drawn. Generated by `scripts/make_figures.py` from `results/processed/main.csv`.
 - **Fig. 5b.** (Optional companion to Fig. 5.) The same eight points against achieved QPS on a log axis. Generated by `scripts/make_figures.py` from `results/processed/main.csv`.
 - **Fig. 6.** Median query latency and achieved QPS at 100,000 and 1,000,000 base vectors for the four measured systems at `k`=10. Generated by `scripts/make_figures.py` from `results/processed/main.csv`.
@@ -163,10 +151,10 @@ Five to seven terms, alphabetical or by importance; match the instructor's templ
 - **Table 4.** Datasets, ground truth and licence.
 - **Table 5.** Parameter grid and tuning budget (pre-registered in `benchmark/configs/grid.yaml`).
 - **Table 6.** Metrics, definition and instrument.
-- **Table 7.** Main performance results on SIFT1M: one million 128-dimensional vectors, three repetitions of 1,000 measured queries after 100 warm-up queries, `m=16`, `ef_construction=64`, `ef_search`/`hnsw_ef`=160, `numCandidates`=200.
+- **Table 7.** Main performance results on SIFT1M: one million 128-dimensional vectors, three repetitions of 1,000 measured queries after 100 untimed warm-up calls, `m=16`, `ef_construction=64`, `ef_search`/`hnsw_ef`=160, `numCandidates`=200.
 - **Table 8a.** The RQ2 axes: the points planned in Table 4 and §5.3, and what the raw files contain. The reported series is the 29 CI files; the 10K pilots are superseded and excluded.
 - **Table 8b.** The `k` axis at 1M: the same runs as Table 7, paired by system. `Δ` recall is in percentage points; the p50 ratio is `k`=100 over `k`=10; QPS is the mean of the three per-repetition throughputs.
-- **Table 8c.** The 100K subset point at `k`=10 (one repetition of 1,000 measured queries after 100 warm-up queries), beside the 1M `k`=10 aggregate from Table 7.
+- **Table 8c.** The 100K subset point at `k`=10 (one repetition of 1,000 measured queries after 100 untimed warm-up calls), beside the 1M `k`=10 aggregate from Table 7.
 - **Table 8d.** Resource use per system on SIFT1M at the shared parameter point. Ingest and build are the medians over the available builds (`k`=10 and `k`=100 builds are listed individually where they differ).
 - **Table 9.** Functional and operational comparison. Documented capability as of 14 December 2026 for PostgreSQL 19.0 + pgvector 1.0.0, MongoDB Vector Search, Redis Open Source 8.12.2, Qdrant 1.20.3, Milvus 3.0.7 and FAISS 1.16.1. This is documentation evidence, not measurement.
 - **Table 10.** Priorities → recommended option, with the evidence behind each row. This is guidance under the conditions measured in §6.0–6.3, not a universal ranking.
@@ -178,8 +166,6 @@ Five to seven terms, alphabetical or by importance; match the instructor's templ
 ACID · ANN · API · AOF · BERT · BM25 · BSON · CLIP · CLI · CPU · FAISS · GPU · HNSW · HTTP · IVF · JSON ·
 LDAP · LSH · MRR · nDCG · NoSQL · PITR · PQ · QPS · RAG · RAM · RBAC · RPC · RQ · RRF · RSS · SATA ·
 ScaNN · SCRAM · SDK · SIFT · SQL · SSD · TLS
-
-Define each at first use in the body as well. Do not list an abbreviation that never appears.
 
 # 1. Introduction
 
@@ -272,25 +258,28 @@ superseding decision row; it is not a silent edit.
 
 ## 1.4 Scope and limitations
 
-The measured core is four systems on one CPU node: PostgreSQL 19.0 with pgvector 1.0.0, representing
+The measured core is four systems on one node: PostgreSQL 19.0 with pgvector 1.0.0, representing
 the relational extension; MongoDB 9.0.9 Vector Search in a local Atlas container, representing the
 document store; Qdrant 1.20.3, representing the native vector database; and FAISS 1.16.1, an
 in-process library baseline [7], [8], [9], [17], [11], [18]. MongoDB moved from conditional to
 measured under D-016, once a local Atlas deployment answered `$vectorSearch` without a cloud
-dependency. Redis 8.12.2 and Milvus 3.0.7 stay documented and are measured only if the core is on
-schedule [16], [19].
+dependency. Redis 8.12.2 and Milvus 3.0.7 stay documented and unmeasured, as fixed at the Day-4
+scope freeze (D-017; [16], [19]).
 
 The primary dataset is SIFT1M: 1,000,000 base vectors of 128 dimensions, 10,000 queries and official
-exact L2 ground truth [20]. The semantic dataset is a fixed 50,000-passage MS MARCO subset embedded at
-384 dimensions with `all-MiniLM-L6-v2`, conditional on the embeddings and exact ground truth being
-ready by Day 4 [21], [22]. Both datasets are used within their licences and kept outside Git [20],
-[23].
+exact L2 ground truth [20], with a 100,000-vector subset for one scaling point. The planned
+50,000-passage MS MARCO subset embedded at 384 dimensions with `all-MiniLM-L6-v2` [21], [22] was
+excluded at the Day-4 freeze because its embeddings and exact ground truth were not built (D-017),
+so the report makes no semantic-workload measurement; SIFT1M is used within its licence and kept
+outside Git, and MS MARCO material would have been kept outside Git under its non-commercial
+research licence [20], [23].
 
-The environment is a single node, CPU only, with the servers in Docker and client versions pinned.
-The primary `k` is 10 and the secondary value is 100; each core configuration is repeated three
-times, and the parameter grid is fixed before the runs. GPU acceleration, multi-node deployment,
-production traffic, full cost of ownership and every commercial product are out of scope. The scope
-table in [`STATUS.md`](../../STATUS.md) is the current truth; it is frozen for the sprint by D-020 and
+The reported measurements run on one GitHub-hosted, CPU-only runner (D-021), with the servers in
+Docker and client versions pinned; an earlier laptop series is superseded and excluded. The primary
+`k` is 10 and the secondary value is 100; each core configuration is repeated three times, while the
+100K subset and the FAISS Flat exact baseline ran once (D-017), and the parameter grid is fixed before
+the runs. GPU acceleration, multi-node deployment, production traffic, full cost of ownership and
+every commercial product are out of scope. The scope is frozen for the sprint (D-020) and was
 re-checked at the Day-4 freeze (D-017). Threats to validity are analysed in §7.4.
 
 ## 1.5 Report organization
@@ -317,6 +306,8 @@ length and the similarity function decide what "nearest" means before any index 
 weakness at any of those stages cannot be repaired by a faster index. Fig. 1 summarises the chain
 and shows the two paths that share the embedding model.
 
+![Fig. 1](../../figures/fig-01-semantic-search-pipeline.pdf)
+
 **Fig. 1.** The semantic-search pipeline: the offline index build (top) and the online query path
 (bottom). The same embedding model encodes the source collection and the query, and the index feeds
 the ANN search. Conceptual diagram, not a measured result.
@@ -330,17 +321,18 @@ pieces by default [22], whereas the SIFT descriptors used in this study are 128-
 from a different, hand-engineered feature extractor [24]. Dimension is thus not a quality label;
 128-d and 384-d vectors appear in the same retrieval problem with different provenance.
 
-Three uses frame the rest of the report. Sentence-BERT-style models supply the text embeddings for the
-semantic workload [1], [22]. CLIP maps images and text into a shared space, which is why vector search
+Three uses frame the rest of the report. Sentence-BERT-style models supply the text embeddings
+discussed for the planned semantic workload, which was excluded at the Day-4 freeze (D-017; [1],
+[22]). CLIP maps images and text into a shared space, which is why vector search
 is not restricted to text [3]. Retrieval-augmented generation retrieves passages from an external
 index and conditions a generator on them, so retrieval recall and latency become part of the
 application's behaviour [2]. In each case the operation is the same: given a query vector, return the
 stored vectors closest to it under a chosen metric.
 
-For this report, **high-dimensional** is used precisely and narrowly: 128 dimensions for SIFT1M and
-384 for the MiniLM text embeddings are the two dimensions this study measures; 960 (GIST) is outside
-the measured scope. These are moderate dimensions by the standards of the literature, and the report
-does not describe 384-d data as
+For this report, **high-dimensional** is used precisely and narrowly: the one measured workload is
+128-dimensional SIFT1M. The 384-d MiniLM embeddings of the excluded semantic workload and 960-d GIST
+are outside the measured scope. These are moderate dimensions by the standards of the literature, and
+the report does not describe 128-d data as
 "very high" without qualification. The difficulty of nearest-neighbour search depends on the
 distribution of the data and on the number of points as much as on the nominal dimension, as the next
 section explains.
@@ -401,8 +393,9 @@ Two consequences follow for the implementation. First, a system that reports a *
 better) and one that reports a *similarity* (higher is better) can produce identical rankings while
 their score columns look opposite; the adapter must record which convention it used and the analysis
 must not mix them. Second, the metric must match the embedding model. `all-MiniLM-L6-v2` is fine-tuned
-with a cosine-similarity objective [22], so the semantic workload uses cosine on L2-normalized vectors,
-where cosine and inner product coincide and the vector norm cannot distort the score. SIFT1M, by
+with a contrastive objective computed on cosine similarity [22]; the planned semantic workload would
+therefore have used cosine on L2-normalized vectors, where cosine and inner product coincide and the
+vector norm cannot distort the score, but it was excluded at the Day-4 freeze (D-017). SIFT1M, by
 contrast, is distributed for Euclidean search and its official ground truth is computed with squared
 Euclidean distance [20]; those vectors are used as provided, without normalization.
 
@@ -423,8 +416,8 @@ evidence. The search covered 1998–2026, because the algorithmic foundations pr
 **ANN-Benchmarks** is the closest methodological precedent. It fixes a dataset and a ground truth,
 sweeps each library's parameters, and reports recall as a function of query throughput rather than a
 single latency number, because an operating point without its recall is not comparable [4]. Its scope
-is index implementations: it does not model persistence, filtering semantics, transactions or the
-operational surface of a database. Those omissions are precisely where database products differ.
+is index implementations: it does not model persistence, filtering semantics or transactions. Those
+omissions are precisely where database products differ.
 
 **VectorDBBench** extends benchmarking to vector database systems and is a useful design reference for
 workload generation and metric collection [27]. Its published numbers are not reused here: they were
@@ -603,6 +596,8 @@ configuration, and a result obtained on a different version is a different resul
 four categories on an axis from database features to in-process operation and marks which systems
 were measured and which were documented only.
 
+![Fig. 2](../../figures/fig-02-technology-landscape.pdf)
+
 **Fig. 2.** Technology landscape of the four categories compared in this report, from database
 extensions on the left to an in-process ANN library on the right. Systems in parentheses were
 documented only; PostgreSQL 19.0 + pgvector 1.0.0, MongoDB 9.0.9, Qdrant 1.20.3 and FAISS 1.16.1 were
@@ -699,6 +694,8 @@ controlled by `nprobe`, `m` and `nbits`. Training data quality matters: codebook
 distribution that does not resemble the base vectors produce codes that do not preserve neighbourhoods.
 SIFT1M ships 100,000 learning vectors for precisely this purpose, which is enough to train a small
 IVF index and is the reason the dataset remains usable as a training set as well as a test set [20].
+
+![Fig. 3](../../figures/fig-03-index-concepts.pdf)
 
 **Fig. 3.** Index concepts: (a) the layered graph of HNSW, with an entry point at the top and search
 descending layer by layer; (b) IVF, where a query probes the `nprobe` nearest coarse lists;
@@ -856,8 +853,9 @@ Four systems are measured: three server-based stores and one in-process library.
 baseline that separates "the index is good" from "the database is good": FAISS performs the same HNSW
 search without a network hop, a query planner or a storage engine, so the gap between FAISS and a
 server-based system is the price of everything the server adds. Two further systems, Redis 8.12.2 and
-Milvus 3.0.7, are documented in Chapters 3 and 6 and were not measured, because the core matrix had
-to fit the available host time (D-016, D-009).
+Milvus 3.0.7, are documented in Chapters 3 and 6 and were not measured; they were kept out of the
+measured matrix at the Day-4 scope freeze, as recorded in D-017 and the original no-new-system rule
+D-009.
 
 **Table 3.** Measured systems and what each represents.
 
@@ -884,7 +882,7 @@ cell, which is the honest label rather than an omission (Chapter 6, Table 9).
 | SIFT1M [20] | 1,000,000 | 128 | L2 | 10,000 | official exact top-100, reproduced | primary benchmark | research use, TEXMEX |
 | SIFT 100K subset | 100,000 | 128 | L2 | 1,000 | recomputed exactly on the subset | one smaller-scale point | as above |
 | SIFT 10K / 500K subsets | 10K–500K | 128 | L2 | 1,000 | recomputed exactly per subset | not reported: 10K pilots are superseded, 500K was not built | as above |
-| MS MARCO passages [21] | 50,000 | 384 | cosine | 500 | exact top-100 after embedding | conditional, semantic realism | non-commercial research only [23] |
+| MS MARCO passages [21] | 50,000 | 384 | cosine | 500 | exact top-100 after embedding | excluded at the Day-4 freeze (D-017); planned for semantic realism | non-commercial research only [23] |
 
 SIFT1M is the primary dataset for three reasons: it is the standard benchmark of the ANN literature,
 so its numbers can be compared with published ones [4]; its vectors are already descriptors, so no
@@ -893,8 +891,9 @@ IVF index needs for training [20]. Its limitation is equally clear: 128-dimensio
 are not sentence embeddings, and an ANN result on them says nothing about semantic relevance.
 
 MS MARCO was the planned counterweight — real passages, real queries, 384-dimensional
-`all-MiniLM-L6-v2` embeddings [22], cosine distance — and it is conditional on time (D-008). If it is
-not measured, the report says so and the semantic claim stays untested; what MS MARCO would have
+`all-MiniLM-L6-v2` embeddings [22], cosine distance — conditional on its embeddings and exact ground
+truth being ready by Day 4 (D-008). It was excluded at the Day-4 scope freeze because they were not
+built (D-017); the report says so and the semantic claim stays untested. What MS MARCO would have
 added is *distributional realism*, not more statistical power.
 
 Ground truth is not taken on trust. The exact top-100 for SIFT1M was recomputed by brute force and
@@ -922,17 +921,21 @@ claimed.
 **Sequencing.** Only one configuration is benchmarked at a time, on one runner, because running two
 servers concurrently on four shared vCPUs would make every latency number a function of the other
 system's load. Each run builds
-its own index from scratch, measures build and ingest time, performs 100 warm-up queries outside the
-timed region, and then runs the measured queries in three repetitions. Each repetition is written to
+its own index from scratch, measures build and ingest time, performs 100 untimed warm-up calls on the
+first 100 queries of the sample before the timed loop, and then runs all 1,000 sampled queries in each
+of three repetitions. Each repetition is written to
 its own immutable JSONL file with a header (versions, shape, parameters, config hash, start time) and
 a footer (summary statistics, index size, peak RSS); a run without a footer is reported as
 `incomplete` and never used. Fig. 4 summarises the workflow and the points at which time, size and
 memory are measured.
 
+![Fig. 4](../../figures/fig-04-benchmark-workflow.pdf)
+
 **Fig. 4.** Benchmark workflow and measurement points: SIFT1M is indexed once per system (build time,
-index size, peak RSS and ingest time measured), 100 warm-up queries are excluded, and 3 × 1,000
-measured queries are scored against exact L2 top-100 ground truth. One system runs at a time on one
-host, with the same vectors, query IDs, metric and `k` for every system. Conceptual diagram.
+index size, peak RSS and ingest time measured), 100 untimed warm-up calls precede the timed loop, and
+3 × 1,000 measured queries (the full 1,000-query sample in each repetition) are scored against exact L2
+top-100 ground truth. One system runs at a time on one host, with the same vectors, query IDs, metric
+and `k` for every system. Conceptual diagram.
 
 **Table 5.** Parameter grid and tuning budget (pre-registered in `benchmark/configs/grid.yaml`).
 
@@ -958,7 +961,7 @@ completed, the report says so and does not present an interpolated iso-recall po
 |---|---|---|---|
 | recall@k | \|return \| truth\| / k against exact top-`k` | `recall_at_k` | ratio 0–1 |
 | p50 / p95 / p99 latency | percentiles over measured queries | `perf_counter` around one search call | ms |
-| throughput | 1,000 / (sum of measured latencies) for the single-client loop | derived | queries/s |
+| throughput | measured queries ÷ wall-clock duration of the measured loop (including per-query JSONL writes) | footer `qps` (`queries_ok / wall_clock_s`) | queries/s |
 | build time | wall clock for index construction, excluding ingest | adapter timer | s |
 | ingest time | wall clock for inserting the base vectors | adapter timer | s |
 | index size | system-reported size of the index or collection | adapter metadata | bytes |
@@ -971,11 +974,14 @@ measurement. That is the latency a caller experiences, not the server's internal
 container and its memory is reported separately, which is why index-size rows for those systems
 describe the index rather than the process.
 
-The query sample is fixed before the run: 1,000 queries drawn from the 10,000 with `numpy`'s
-`default_rng(42)`; the seed is recorded in every header together with the configuration hash, so
-two runs of the same configuration score the same queries. Warm-up queries are the first 100 of that sample and are excluded from every
-statistic. Repetitions are reported individually in the raw files and aggregated in Chapter 6 with a
-bootstrap interval that resamples queries, not runs.
+The query sample is fixed before the run: 1,000 query indices drawn without replacement from the
+10,000 with `numpy`'s `default_rng(42)` and sorted; the seed is recorded in every header together
+with the configuration hash, so two runs of the same configuration score the same queries. Before
+the timed repetitions the harness issues one untimed warm-up search for each of the first 100 queries
+of the sample; the measured loop then runs all 1,000 sampled queries in each repetition, including
+those 100, so warm-up calls are additional untimed calls rather than queries removed from the
+measured sample. Repetitions are reported individually in the raw files and aggregated in Chapter 6
+with a bootstrap interval that resamples queries, not runs.
 
 Failures are data. A query that raises is recorded with its error and excluded from the latency
 statistics; a run that cannot build an index is recorded as failed with the reason and appears in the
@@ -1035,8 +1041,8 @@ earlier laptop series is superseded (D-021) and is kept only under
 
 Every number in this section comes from `results/processed/main.csv`, which is generated from the raw
 JSONL files by `scripts/process_results.py`. Each 1M row is three repetitions of 1,000 measured
-queries after 100 warm-up queries, on the same million vectors, with the same exact ground truth and
-the same `k`. Recall is the mean over 3,000 queries with a 95 % bootstrap interval; latency is the
+queries after 100 untimed warm-up calls, on the same million vectors, with the same exact ground
+truth and the same `k`. Recall is the mean over 3,000 queries with a 95 % bootstrap interval; latency is the
 median of the three per-repetition percentiles, so a single slow repetition cannot be hidden by
 pooling.
 
@@ -1047,7 +1053,7 @@ at iso-recall. No latency number below has been interpolated to a target recall 
 measured (§4.5 explains why that would be a fiction here).
 
 **Table 7.** Main performance results on SIFT1M: one million 128-dimensional vectors, three
-repetitions of 1,000 measured queries after 100 warm-up queries, `m=16`, `ef_construction=64`,
+repetitions of 1,000 measured queries after 100 untimed warm-up calls, `m=16`, `ef_construction=64`,
 `ef_search`/`hnsw_ef`=160, `numCandidates`=200.
 
 | System | Index | `k` | Recall@k [95 % CI] | p50 ms | p95 ms | p99 ms | QPS | Runs |
@@ -1109,10 +1115,14 @@ median of the three repetitions (p95 13.45 ms at `k`=10) with that first-repetit
 here rather than averaged away. Fig. 5 plots the eight `k`=10 and `k`=100 points from Table 7 as
 recall against p95 latency, and Fig. 5b shows the same points against achieved QPS.
 
+![Fig. 5](../../figures/fig-05-recall-latency.pdf)
+
 **Fig. 5.** Recall@k against p95 latency for the four measured systems at `k`=10 and `k`=100 on
 SIFT1M (eight points), with reference lines at recall 0.90 and 0.95. The FAISS Flat exact baseline is
 tabulated in the text rather than plotted here, and no Pareto frontier is drawn. Generated by
 `scripts/make_figures.py` from `results/processed/main.csv`.
+
+![Fig. 5b](../../figures/fig-05b-recall-qps.pdf)
 
 **Fig. 5b.** (Optional companion to Fig. 5.) The same eight points against achieved QPS on a log
 axis. Generated by `scripts/make_figures.py` from `results/processed/main.csv`.
@@ -1143,9 +1153,10 @@ reported series uses no 10K run, so the study has two sizes rather than a scalin
 concurrency and filter axes have a different cause: `benchmark/common.py` has no `concurrency` or
 `filter` key, so no adapter could write one, and `process_results.py` prints a note and leaves the
 column empty rather than guessing a value. A number typed into those columns after the runs would be
-an invented measurement, so the columns stay empty and the gap is reported. The conditional MS MARCO
-series is absent for a separate reason — the subset was never built — and its exclusion is recorded
-in `data/README.md` and §7.4; no semantic claim is made anywhere in this chapter.
+an invented measurement, so the columns stay empty and the gap is reported. The planned MS MARCO
+series is absent for a separate reason — the subset was excluded at the Day-4 freeze and never built
+(D-017) — and its exclusion is recorded in `data/README.md` and §7.4; no semantic claim is made
+anywhere in this chapter.
 
 **Table 8b.** The `k` axis at 1M: the same runs as Table 7, paired by system. `Δ` recall is in
 percentage points; the p50 ratio is `k`=100 over `k`=10; QPS is the mean of the three per-repetition
@@ -1176,8 +1187,9 @@ caveat.
 
 *Throughput generally falls with `k`, but not in proportion to p50.* Qdrant drops from 168.9 to
 111.1 queries/s, MongoDB from 99.1 to 84.7, FAISS from 2873.0 to 2370.1 and pgvector only from 56.9
-to 56.2. Because QPS is derived from the sum of per-query latencies, the tail and process state
-affect it more than the median; Table 8b reports it because §6.0 promises it and draws no finer
+to 56.2. Because QPS is measured as queries divided by the wall-clock duration of the measured loop
+(including per-query JSONL writes), the tail and process state affect it more than the median;
+Table 8b reports it because §6.0 promises it and draws no finer
 ranking from the column.
 
 *The 100K subset is one smaller-scale point, not a curve.* At `k`=10 and 1,000 queries (one
@@ -1193,11 +1205,13 @@ consistent with index build and search both scaling with the number of vectors r
 single constant factor across systems. Fig. 6 plots median latency and achieved QPS at the 100K and
 1M points for `k`=10.
 
+![Fig. 6](../../figures/fig-06-scaling.pdf)
+
 **Fig. 6.** Median query latency and achieved QPS at 100,000 and 1,000,000 base vectors for the four
 measured systems at `k`=10. Generated by `scripts/make_figures.py` from `results/processed/main.csv`.
 
 **Table 8c.** The 100K subset point at `k`=10 (one repetition of 1,000 measured queries after 100
-warm-up queries), beside the 1M `k`=10 aggregate from Table 7.
+untimed warm-up calls), beside the 1M `k`=10 aggregate from Table 7.
 
 | System | `n_base` | Recall@10 [95 % CI] | p50 ms | p95 ms | QPS | Build s | Index size B | Runs |
 |---|---|---|---|---|---|---|---|---|
@@ -1275,6 +1289,8 @@ includes dead tuples and index pages; FAISS reports a serialised file; MongoDB r
 comparable as if they were one metric, and the report does not rank systems by them. Fig. 7 shows
 index size, peak client RSS and build time side by side for the 1M rows, with the three panels kept
 separate for that reason.
+
+![Fig. 7](../../figures/fig-07-resources.pdf)
 
 **Fig. 7.** Index size, peak client RSS and build time, one panel per quantity, generated by
 `scripts/make_figures.py` from `main.csv` (1M HNSW rows). The three panels are deliberately not
@@ -1521,6 +1537,8 @@ benchmark only orders what is left.
 Fig. 8 summarises the procedure as a decision tree and annotates each outcome with the measured or
 documented position from this study.
 
+![Fig. 8](../../figures/fig-08-decision-tree.pdf)
+
 **Fig. 8.** Decision guidance from §7.3.1 and Table 10 for the six systems in this report. The
 measured medians are at `k`=10 on SIFT1M: FAISS 0.33 ms, Qdrant 2.72 ms (first repetition p50
 28.21 ms), MongoDB 8.55 ms and pgvector 18.07 ms. Redis 8.12.2 and Milvus 3.0.7 were documented only,
@@ -1612,8 +1630,9 @@ MongoDB 9.0.9 Vector Search on local Atlas, Qdrant 1.20.3 and FAISS 1.16.1 — o
 128-dimensional SIFT1M vectors, the same 10,000 queries, the same exact L2 ground truth and the same
 `k` values of 10 and 100. One pre-registered parameter point is shared across the systems rather than
 tuned per system, so the report states the recall each system reached instead of interpolating to an
-iso-recall point the design never measured. Each configuration is three repetitions of 1,000 measured
-queries after 100 warm-up queries, timed on the client; a documented functional comparison adds Redis
+iso-recall point the design never measured. Each core configuration at `k`=10 and `k`=100 is three
+repetitions of 1,000 measured queries after 100 untimed warm-up calls, timed on the client; the 100K
+subset and the FAISS Flat exact baseline ran once. A documented functional comparison adds Redis
 8.12.2 and Milvus 3.0.7 without measuring them. The harness, configuration files, raw JSONL logs and
 processed tables are in the repository, so every number can be re-derived.
 
@@ -1766,9 +1785,9 @@ candidate list instead of a query breadth.
 | System | Index | Build parameters | Query parameters | Table/collection |
 |---|---|---|---|---|
 | PostgreSQL + pgvector | HNSW, `vector_l2_ops` | `m = 16`, `ef_construction = 64`, `maintenance_work_mem = 1GB` | `hnsw.ef_search = 160` | `trw_items (id bigint, embedding vector(128))`, dropped and recreated per run |
-| MongoDB Atlas | `vectorSearch` index, `euclidean` | default Lucene HNSW; `numDimensions = 128` | `numCandidates = 200`, `limit = k` | `trw_items` dropped and recreated per run |
+| MongoDB Atlas | `vectorSearch` index, `euclidean` | default Lucene HNSW; `numDimensions = 128` | `numCandidates = 200`, `limit = k` | collection `items` in database `trw`, index `vector_index`; dropped and recreated per run |
 | Qdrant | HNSW, `Distance.EUCLID` | `m = 16`, `ef_construct = 64` (built during upsert) | `hnsw_ef = 160` | collection `trw_items`, recreated per run |
-| FAISS | `IndexHNSWFlat(128, 16, METRIC_L2)` | `efConstruction = 64` | `efSearch = 160` | in-process; index written to `results/` for size |
+| FAISS | `IndexHNSWFlat(128, 16, METRIC_L2)` | `efConstruction = 64` | `efSearch = 160` | in-process; index serialized to a temporary directory to measure size |
 
 MongoDB does not expose graph degree or build breadth in the index definition, so the shared point is
 enforced only on the query side (`numCandidates`); the report says so rather than implying the two
@@ -1793,10 +1812,10 @@ The reported series ran the 13 configurations sequentially through
 `.github/workflows/bench-core.yml` (`series=all`, Actions run `50003338380`); the workflow starts the
 three containers once, verifies the data hashes and the 200-query ground-truth sample, invokes the
 same `benchmark/run.py` command per configuration, uploads the raw files and logs as an artifact, and
-never writes to the repository. `run.py` loads the dataset, builds the index once, runs 100 warm-up
-queries, then `repetitions × 1,000` measured queries, and writes one immutable JSONL file per
-repetition into `results/raw/`. A run id is a UTC timestamp, so re-running a config never overwrites
-an earlier result.
+never writes to the repository. `run.py` loads the dataset, builds the index once, runs 100 untimed
+warm-up calls on the first 100 queries of the sample, then runs all 1,000 sampled queries in each
+repetition and writes one immutable JSONL file per repetition into `results/raw/`. A run id is a UTC
+timestamp, so re-running a config never overwrites an earlier result.
 
 ### A.5 Run index
 
@@ -1842,10 +1861,11 @@ The deviations that touch the reported series are recorded in `results/README.md
 the run IDs they affect: the 100K subset and FAISS Flat rows ran once rather than three times (D-017),
 Qdrant repetitions 1–3 differ because segments optimise asynchronously, and MongoDB's first
 repetition carries a settling tail after the Atlas index reports `READY`. There are no incomplete,
-invalid or failed files in the reported raw set; every run exited 0 and every file has a header, 1,000
-measured queries after 100 warm-up queries and a footer. The superseded laptop series, retained for
-audit only, contained one incomplete file (`2026-12-14T20-00_mongodb_sift1m_vector_r1`, 108 of 1,000
-queries) and four 10K pilot files; none is used in any statistic.
+invalid or failed files in the reported raw set; every run exited 0 and every file has a header,
+1,000 measured query records (the first 100 queries of the sample had also been issued during
+untimed warm-up) and a footer. The superseded laptop series, retained for audit only, contained one
+incomplete file (`2026-12-14T20-00_mongodb_sift1m_vector_r1`, 108 of 1,000 queries) and four 10K
+pilot files; none is used in any statistic.
 
 ## Appendix B — Full results, additional figures and statistical tests
 
@@ -1944,7 +1964,7 @@ reported separately and why the Qdrant and MongoDB spreads are discussed in the 
 statistics (the numpy convention). The figure in the main table is the median of the three
 per-repetition percentiles; the per-repetition values are in B.2 and in the raw files.
 
-**No hypothesis test.** No significance test is reported (Q-008 is unanswered). Differences are
+**No hypothesis test.** No significance test is reported. Differences are
 described with their spread, and the text says when a difference is smaller than the noise the study
 can see (for example, the 30 % build-time variation of the same FAISS index).
 
@@ -2082,7 +2102,7 @@ harness refuses to write a file that already exists.
 | Stage | Time | Disk |
 |---|---|---|
 | SIFT1M fetch, SHA-256 check and extract (workflow step) | job setup; all four pinned hashes matched | 0.7 GB outside Git |
-| Exact ground-truth verification, 200 queries (workflow step) | job setup; 200/200 top-100 sets identical (T-021) | — |
+| Exact ground-truth verification, 200 queries (workflow step) | job setup; 200/200 top-100 sets identical | — |
 | FAISS HNSW 1M build, `M=16`, `efConstruction=64` | 49.77 s (`k`=10) / 49.52 s (`k`=100) | 656,258,362 B serialised index; ~1.28 GB client peak RSS |
 | pgvector 1M: ingest + HNSW build | 69.5 s + 556.7 s (`k`=10); 64.3 s + 555.0 s (`k`=100) | 1.43 GB relation; ~1.07 GB client peak RSS |
 | Qdrant 1M: upsert + HNSW build | 60.7 s (`k`=10) / 58.0 s (`k`=100) | size not reported by client; ~1.07 GB client peak RSS |
@@ -2109,6 +2129,7 @@ The whole 13-configuration job, including runner setup and data fetch, took 38 m
 | `scripts/process_results.py` | raw JSONL → `results/processed/*.csv` with bootstrap intervals |
 | `scripts/make_figures.py` | processed CSV → `figures/` (Figs 5, 5b, 6, 7) |
 | `scripts/build_draft.py` | chapters + references → `docs/report/full-draft.md` (TOC, figure/table lists, IEEE renumbering) |
+| `scripts/build_deliverable.py` | `docs/report/full-draft.md` + `deliverables/cover.yaml` → formal PDF and editable DOCX |
 | `scripts/hdf5_to_fvecs.py` | HTTP mirror fallback converter for SIFT1M when the TEXMEX FTP is unreachable |
 | `.github/workflows/bench-core.yml` | runs the 13-configuration measurement matrix on one GitHub-hosted runner and uploads the artifacts (D-021); reported run `50003338380` |
 | `results/ci-50003338380/` | runner host facts, per-configuration logs and run README for the reported series |
@@ -2129,38 +2150,39 @@ The whole 13-configuration job, including runner setup and data fetch, took 38 m
 
 ## Appendix E — Author contributions and AI-use statement
 
-The source of truth is `contributions/LOG.csv`; the table below is a
-summary generated from it, and every claim here can be checked against a ledger row or a commit.
+Y reviewed and updated this appendix on 2026-12-19. The source of
+truth is `contributions/LOG.csv`; the table below is a summary generated from it, and every claim here
+can be checked against a ledger row or a commit.
 
 ### E.1 Contributions
 
 | Member | Sections and artefacts | Runs and analysis | Review | Ledger entries |
 |---|---|---|---|---|
 | H (Hayredin) | repository foundation, rules and tooling; Chapters 4 and 5; §§6.1, 6.3, 6.5; Chapter 7; Appendices A–D; reference audit; CI-series rewrite of Chapters 5–8, Appendices A/B/D, the abstract and the figures (as helper); conceptual Figs 1–4 and 8 (as helper) | the SIFT1M dataset and ground truth; the four-system harness and adapters; the 10K pilot; the CI benchmark workflow and artifact import; all processed tables and the raw-results audit | Chapter 1 review; the Table 9 draft; cross-reference audit; CI-rewrite read-through | 49 |
-| N (Nahom) | §6.2 (scale, `k` and the unmeasured axes); §6.4 edits; re-verification of Chapter 7; owner of the figure and Chapter 6 tasks | figures 5, 5b and 7 and the figure script in the first data series (regenerated for the CI series by H under T-041); re-verification of recalls, percentiles and build figures against `main.csv` and `runs.csv` | Chapter 6 and 7 figures and tables | 8 |
-| Y (Yohannes) | Chapter 1 draft; scope and coordination notes; owner of the abstract, title page, final assembly and submission tasks | — | Chapter 1 review threshold; scope decisions D-020 and D-022 | 8 |
+| N (Nahom) | §6.2 (scale, `k` and the unmeasured axes); §6.4 edits; re-verification of Chapter 7; owner of the figure and Chapter 6 tasks | figures 5, 5b and 7 and the figure script in the first data series (regenerated for the CI series by H as helper); re-verification of recalls, percentiles and build figures against `main.csv` and `runs.csv` | Chapter 6 and 7 figures and tables | 8 |
+| Y (Yohannes) | Chapter 1 draft and §1.4 scope revision; reviewer of Chapter 2, Chapter 5 and Appendix A; owner review of Chapter 8, the front matter, Appendix E, the assembled draft and final QA; scope and deliverable decisions D-020 and D-022; build of the final PDF and DOCX | — (no benchmark runs) | Chapters 2 and 5 and Appendix A (2026-12-19); Chapter 1 was reviewed by H | 9 |
 | B (Bemnet) | Chapter 4, 5 and Table 9 were *owned* by B and drafted by H as helper under the ownership rule | — | — | 0 recorded |
 
 **Takeovers and helpers.** Ownership in this project is accountability, not a lock; the rules allow
-any member to help or take over and require both people to be credited. B owns Tasks T-018, T-022 and
-T-026 and H executed them; H owns the experiment tasks T-029–T-032 and executed them; N owns Chapter 6
-and 7 and H drafted the §6.1/6.3/6.5 and §7.1–7.4 text while N wrote §6.2 and produced the first
-figures. For the CI series, H imported the artifact and rewrote the numeric chapters and appendices
-while Y and N retained ownership of the tasks they own. Both names are recorded on each row of
-`plan/TRACKER.md` and in the ledger.
+any member to help or take over and require both people to be credited. B owns the algorithm,
+methodology and table tasks and H executed them; H owns the experiment tasks and executed them; N
+owns Chapters 6 and 7 and H drafted the §6.1/6.3/6.5 and §7.1–7.4 text while N wrote §6.2 and
+produced the first figures. For the CI series, H imported the artifact and rewrote the numeric
+chapters and appendices while Y and N retained ownership of the tasks they own. Both names are
+recorded in the project tracker and in the ledger.
 
 ### E.2 Work distribution
 
 The distribution is uneven and the report says so. Of the 1,575 timed minutes in the ledger, H
 accounts for 1,130 (72 %), N for 415 (26 %), Y for 30 (2 %), and B logged none. H also has fifteen
 untimed entries for the CI import, rewrite, QA pass and conceptual diagrams, which are counted as rows
-but not as minutes; the ledger has 49 H rows, eight N rows, eight Y rows and no B row (65 rows in total). The imbalance is visible in the ledger
-rather than normalised away: most of H's time went into building the harness, running the
-measurements, importing the CI series and drafting chapters whose owners were unavailable, while N
-returned on the second day and contributed §6.2, the figures and a re-verification pass, and Y
-contributed Chapter 1, the scope work and the deliverable plan. No hours are estimated and no
-contribution is inflated; a member with zero logged entries is not listed as having done work they
-did not log.
+but not as minutes; the ledger has 49 H rows, eight N rows, nine Y rows and no B row (66 rows in
+total). The imbalance is visible in the ledger rather than normalised away: most of H's time went into
+building the harness, running the measurements, importing the CI series and drafting chapters whose
+owners were unavailable, while N returned on the second day and contributed §6.2, the figures and a
+re-verification pass, and Y contributed Chapter 1, the scope work, the final review of Chapters 2 and
+5 and Appendix A, and the deliverable plan and QA. No hours are estimated and no contribution is
+inflated; a member with zero logged entries is not listed as having done work they did not log.
 
 ### E.3 AI use
 
@@ -2172,20 +2194,27 @@ decide scope, and it has no authority to introduce evidence. Every number in the
 by the authors against `results/processed/main.csv` and `results/processed/runs.csv` before it was
 kept.
 
+On 2026-12-19 the final review pass, wording corrections, draft regeneration, deliverable build
+script and QA checks were carried out with the same AI coding assistant working in Yohannes's project
+session (`sessions/Y/2026-12-19-0701-T-047.md`, branch `y/final-review-deliverables`). The corrected
+claims were checked against `benchmark/run.py`, the adapters, `results/processed/main.csv` and
+`results/processed/runs.csv`; the assistant fabricated no evidence or approval and did not submit the
+report. Those edits are recorded against Y in the ledger because they were made in Y's session, and
+this disclosure makes the AI assistance explicit so the attribution is not overstated; human owners
+still hold responsibility for sign-off and submission.
+
 Every number in Chapter 6 comes from a raw file under `results/raw/` and a processed table under
 `results/processed/` generated by `scripts/process_results.py`; every citation points to an entry in
 `sources/references.md` that was opened and logged in `sources/verification-log.md`; claims that could
 not be supported were written as open items or as explicit exclusions rather than filled in. Two
 corrections were made during review specifically because an AI-drafted sentence overstated what the
 study could claim: §1.4 described three measured systems while D-016 had made MongoDB measured, and
-§4.6 promised an iso-recall interpolation that the single-point design never allowed. Both are
-recorded in the review table of `docs/report/README.md` and in the ledger. If the instructor requires
-prompt-level disclosure, the session directory structure (`session.py`) and the commit history record
-the sequence of edits.
-
-## Appendix F — Acknowledgments (optional)
-
-Only if true and permitted. Otherwise omit and mark BM-07 optional in `docs/report/README.md`.
+§4.6 promised an iso-recall interpolation that the single-point design never allowed. The 2026-12-19
+pass corrected the same class of stale-scope wording in §1.4, §2.1, §2.3, §5.2–§5.5 and §8.1
+(conditional MS MARCO, removed dimension and metric claims, the throughput definition and the warm-up
+procedure). These are recorded in the review table of `docs/report/README.md` and in the ledger. If
+the instructor requires prompt-level disclosure, the session directory structure (`session.py`) and
+the commit history record the sequence of edits.
 
 ## References
 

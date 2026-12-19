@@ -1,8 +1,9 @@
 # Appendices
 
-> **Status:** Appendices A–E drafted from the reported CI series (D-021, Actions run
-> `50003338380`) and the ledger. Appendix C was drafted by H; A, B, D and E were rewritten for the CI
-> host by H. Only include what is referenced from the main text. An appendix is evidence, not a dump.
+> **Status:** Appendices A–E reviewed for the reported CI series (D-021, Actions run
+> `50003338380`) and the ledger; Appendix F is omitted as optional. Appendix C was drafted by H; A,
+> B, D and E were rewritten for the CI host by H, and Y reviewed Appendix A and updated Appendix E on
+> 2026-12-19. Only include what is referenced from the main text. An appendix is evidence, not a dump.
 
 ## Appendix A — System configuration and benchmark commands
 
@@ -54,9 +55,9 @@ candidate list instead of a query breadth.
 | System | Index | Build parameters | Query parameters | Table/collection |
 |---|---|---|---|---|
 | PostgreSQL + pgvector | HNSW, `vector_l2_ops` | `m = 16`, `ef_construction = 64`, `maintenance_work_mem = 1GB` | `hnsw.ef_search = 160` | `trw_items (id bigint, embedding vector(128))`, dropped and recreated per run |
-| MongoDB Atlas | `vectorSearch` index, `euclidean` | default Lucene HNSW; `numDimensions = 128` | `numCandidates = 200`, `limit = k` | `trw_items` dropped and recreated per run |
+| MongoDB Atlas | `vectorSearch` index, `euclidean` | default Lucene HNSW; `numDimensions = 128` | `numCandidates = 200`, `limit = k` | collection `items` in database `trw`, index `vector_index`; dropped and recreated per run |
 | Qdrant | HNSW, `Distance.EUCLID` | `m = 16`, `ef_construct = 64` (built during upsert) | `hnsw_ef = 160` | collection `trw_items`, recreated per run |
-| FAISS | `IndexHNSWFlat(128, 16, METRIC_L2)` | `efConstruction = 64` | `efSearch = 160` | in-process; index written to `results/` for size |
+| FAISS | `IndexHNSWFlat(128, 16, METRIC_L2)` | `efConstruction = 64` | `efSearch = 160` | in-process; index serialized to a temporary directory to measure size |
 
 MongoDB does not expose graph degree or build breadth in the index definition, so the shared point is
 enforced only on the query side (`numCandidates`); the report says so rather than implying the two
@@ -81,10 +82,10 @@ The reported series ran the 13 configurations sequentially through
 `.github/workflows/bench-core.yml` (`series=all`, Actions run `50003338380`); the workflow starts the
 three containers once, verifies the data hashes and the 200-query ground-truth sample, invokes the
 same `benchmark/run.py` command per configuration, uploads the raw files and logs as an artifact, and
-never writes to the repository. `run.py` loads the dataset, builds the index once, runs 100 warm-up
-queries, then `repetitions × 1,000` measured queries, and writes one immutable JSONL file per
-repetition into `results/raw/`. A run id is a UTC timestamp, so re-running a config never overwrites
-an earlier result.
+never writes to the repository. `run.py` loads the dataset, builds the index once, runs 100 untimed
+warm-up calls on the first 100 queries of the sample, then runs all 1,000 sampled queries in each
+repetition and writes one immutable JSONL file per repetition into `results/raw/`. A run id is a UTC
+timestamp, so re-running a config never overwrites an earlier result.
 
 ### A.5 Run index
 
@@ -130,10 +131,11 @@ The deviations that touch the reported series are recorded in `results/README.md
 the run IDs they affect: the 100K subset and FAISS Flat rows ran once rather than three times (D-017),
 Qdrant repetitions 1–3 differ because segments optimise asynchronously, and MongoDB's first
 repetition carries a settling tail after the Atlas index reports `READY`. There are no incomplete,
-invalid or failed files in the reported raw set; every run exited 0 and every file has a header, 1,000
-measured queries after 100 warm-up queries and a footer. The superseded laptop series, retained for
-audit only, contained one incomplete file (`2026-12-14T20-00_mongodb_sift1m_vector_r1`, 108 of 1,000
-queries) and four 10K pilot files; none is used in any statistic.
+invalid or failed files in the reported raw set; every run exited 0 and every file has a header,
+1,000 measured query records (the first 100 queries of the sample had also been issued during
+untimed warm-up) and a footer. The superseded laptop series, retained for audit only, contained one
+incomplete file (`2026-12-14T20-00_mongodb_sift1m_vector_r1`, 108 of 1,000 queries) and four 10K
+pilot files; none is used in any statistic.
 
 ## Appendix B — Full results, additional figures and statistical tests
 
@@ -232,7 +234,7 @@ reported separately and why the Qdrant and MongoDB spreads are discussed in the 
 statistics (the numpy convention). The figure in the main table is the median of the three
 per-repetition percentiles; the per-repetition values are in B.2 and in the raw files.
 
-**No hypothesis test.** No significance test is reported (Q-008 is unanswered). Differences are
+**No hypothesis test.** No significance test is reported. Differences are
 described with their spread, and the text says when a difference is smaller than the noise the study
 can see (for example, the 30 % build-time variation of the same FAISS index).
 
@@ -370,7 +372,7 @@ harness refuses to write a file that already exists.
 | Stage | Time | Disk |
 |---|---|---|
 | SIFT1M fetch, SHA-256 check and extract (workflow step) | job setup; all four pinned hashes matched | 0.7 GB outside Git |
-| Exact ground-truth verification, 200 queries (workflow step) | job setup; 200/200 top-100 sets identical (T-021) | — |
+| Exact ground-truth verification, 200 queries (workflow step) | job setup; 200/200 top-100 sets identical | — |
 | FAISS HNSW 1M build, `M=16`, `efConstruction=64` | 49.77 s (`k`=10) / 49.52 s (`k`=100) | 656,258,362 B serialised index; ~1.28 GB client peak RSS |
 | pgvector 1M: ingest + HNSW build | 69.5 s + 556.7 s (`k`=10); 64.3 s + 555.0 s (`k`=100) | 1.43 GB relation; ~1.07 GB client peak RSS |
 | Qdrant 1M: upsert + HNSW build | 60.7 s (`k`=10) / 58.0 s (`k`=100) | size not reported by client; ~1.07 GB client peak RSS |
@@ -397,6 +399,7 @@ The whole 13-configuration job, including runner setup and data fetch, took 38 m
 | `scripts/process_results.py` | raw JSONL → `results/processed/*.csv` with bootstrap intervals |
 | `scripts/make_figures.py` | processed CSV → `figures/` (Figs 5, 5b, 6, 7) |
 | `scripts/build_draft.py` | chapters + references → `docs/report/full-draft.md` (TOC, figure/table lists, IEEE renumbering) |
+| `scripts/build_deliverable.py` | `docs/report/full-draft.md` + `deliverables/cover.yaml` → formal PDF and editable DOCX |
 | `scripts/hdf5_to_fvecs.py` | HTTP mirror fallback converter for SIFT1M when the TEXMEX FTP is unreachable |
 | `.github/workflows/bench-core.yml` | runs the 13-configuration measurement matrix on one GitHub-hosted runner and uploads the artifacts (D-021); reported run `50003338380` |
 | `results/ci-50003338380/` | runner host facts, per-configuration logs and run README for the reported series |
@@ -417,38 +420,39 @@ The whole 13-configuration job, including runner setup and data fetch, took 38 m
 
 ## Appendix E — Author contributions and AI-use statement
 
-Owner: Yohannes. Reviewer: All. The source of truth is `contributions/LOG.csv`; the table below is a
-summary generated from it, and every claim here can be checked against a ledger row or a commit.
+Owner: Yohannes. Reviewer: All. Y reviewed and updated this appendix on 2026-12-19. The source of
+truth is `contributions/LOG.csv`; the table below is a summary generated from it, and every claim here
+can be checked against a ledger row or a commit.
 
 ### E.1 Contributions
 
 | Member | Sections and artefacts | Runs and analysis | Review | Ledger entries |
 |---|---|---|---|---|
 | H (Hayredin) | repository foundation, rules and tooling; Chapters 4 and 5; §§6.1, 6.3, 6.5; Chapter 7; Appendices A–D; reference audit; CI-series rewrite of Chapters 5–8, Appendices A/B/D, the abstract and the figures (as helper); conceptual Figs 1–4 and 8 (as helper) | the SIFT1M dataset and ground truth; the four-system harness and adapters; the 10K pilot; the CI benchmark workflow and artifact import; all processed tables and the raw-results audit | Chapter 1 review; the Table 9 draft; cross-reference audit; CI-rewrite read-through | 49 |
-| N (Nahom) | §6.2 (scale, `k` and the unmeasured axes); §6.4 edits; re-verification of Chapter 7; owner of the figure and Chapter 6 tasks | figures 5, 5b and 7 and the figure script in the first data series (regenerated for the CI series by H under T-041); re-verification of recalls, percentiles and build figures against `main.csv` and `runs.csv` | Chapter 6 and 7 figures and tables | 8 |
-| Y (Yohannes) | Chapter 1 draft; scope and coordination notes; owner of the abstract, title page, final assembly and submission tasks | — | Chapter 1 review threshold; scope decisions D-020 and D-022 | 8 |
+| N (Nahom) | §6.2 (scale, `k` and the unmeasured axes); §6.4 edits; re-verification of Chapter 7; owner of the figure and Chapter 6 tasks | figures 5, 5b and 7 and the figure script in the first data series (regenerated for the CI series by H as helper); re-verification of recalls, percentiles and build figures against `main.csv` and `runs.csv` | Chapter 6 and 7 figures and tables | 8 |
+| Y (Yohannes) | Chapter 1 draft and §1.4 scope revision; reviewer of Chapter 2, Chapter 5 and Appendix A; owner review of Chapter 8, the front matter, Appendix E, the assembled draft and final QA; scope and deliverable decisions D-020 and D-022; build of the final PDF and DOCX | — (no benchmark runs) | Chapters 2 and 5 and Appendix A (2026-12-19); Chapter 1 was reviewed by H | 9 |
 | B (Bemnet) | Chapter 4, 5 and Table 9 were *owned* by B and drafted by H as helper under the ownership rule | — | — | 0 recorded |
 
 **Takeovers and helpers.** Ownership in this project is accountability, not a lock; the rules allow
-any member to help or take over and require both people to be credited. B owns Tasks T-018, T-022 and
-T-026 and H executed them; H owns the experiment tasks T-029–T-032 and executed them; N owns Chapter 6
-and 7 and H drafted the §6.1/6.3/6.5 and §7.1–7.4 text while N wrote §6.2 and produced the first
-figures. For the CI series, H imported the artifact and rewrote the numeric chapters and appendices
-while Y and N retained ownership of the tasks they own. Both names are recorded on each row of
-`plan/TRACKER.md` and in the ledger.
+any member to help or take over and require both people to be credited. B owns the algorithm,
+methodology and table tasks and H executed them; H owns the experiment tasks and executed them; N
+owns Chapters 6 and 7 and H drafted the §6.1/6.3/6.5 and §7.1–7.4 text while N wrote §6.2 and
+produced the first figures. For the CI series, H imported the artifact and rewrote the numeric
+chapters and appendices while Y and N retained ownership of the tasks they own. Both names are
+recorded in the project tracker and in the ledger.
 
 ### E.2 Work distribution
 
 The distribution is uneven and the report says so. Of the 1,575 timed minutes in the ledger, H
 accounts for 1,130 (72 %), N for 415 (26 %), Y for 30 (2 %), and B logged none. H also has fifteen
 untimed entries for the CI import, rewrite, QA pass and conceptual diagrams, which are counted as rows
-but not as minutes; the ledger has 49 H rows, eight N rows, eight Y rows and no B row (65 rows in total). The imbalance is visible in the ledger
-rather than normalised away: most of H's time went into building the harness, running the
-measurements, importing the CI series and drafting chapters whose owners were unavailable, while N
-returned on the second day and contributed §6.2, the figures and a re-verification pass, and Y
-contributed Chapter 1, the scope work and the deliverable plan. No hours are estimated and no
-contribution is inflated; a member with zero logged entries is not listed as having done work they
-did not log.
+but not as minutes; the ledger has 49 H rows, eight N rows, nine Y rows and no B row (66 rows in
+total). The imbalance is visible in the ledger rather than normalised away: most of H's time went into
+building the harness, running the measurements, importing the CI series and drafting chapters whose
+owners were unavailable, while N returned on the second day and contributed §6.2, the figures and a
+re-verification pass, and Y contributed Chapter 1, the scope work, the final review of Chapters 2 and
+5 and Appendix A, and the deliverable plan and QA. No hours are estimated and no contribution is
+inflated; a member with zero logged entries is not listed as having done work they did not log.
 
 ### E.3 AI use
 
@@ -460,17 +464,24 @@ decide scope, and it has no authority to introduce evidence. Every number in the
 by the authors against `results/processed/main.csv` and `results/processed/runs.csv` before it was
 kept.
 
+On 2026-12-19 the final review pass, wording corrections, draft regeneration, deliverable build
+script and QA checks were carried out with the same AI coding assistant working in Yohannes's project
+session (`sessions/Y/2026-12-19-0701-T-047.md`, branch `y/final-review-deliverables`). The corrected
+claims were checked against `benchmark/run.py`, the adapters, `results/processed/main.csv` and
+`results/processed/runs.csv`; the assistant fabricated no evidence or approval and did not submit the
+report. Those edits are recorded against Y in the ledger because they were made in Y's session, and
+this disclosure makes the AI assistance explicit so the attribution is not overstated; human owners
+still hold responsibility for sign-off and submission.
+
 Every number in Chapter 6 comes from a raw file under `results/raw/` and a processed table under
 `results/processed/` generated by `scripts/process_results.py`; every citation points to an entry in
 `sources/references.md` that was opened and logged in `sources/verification-log.md`; claims that could
 not be supported were written as open items or as explicit exclusions rather than filled in. Two
 corrections were made during review specifically because an AI-drafted sentence overstated what the
 study could claim: §1.4 described three measured systems while D-016 had made MongoDB measured, and
-§4.6 promised an iso-recall interpolation that the single-point design never allowed. Both are
-recorded in the review table of `docs/report/README.md` and in the ledger. If the instructor requires
-prompt-level disclosure, the session directory structure (`session.py`) and the commit history record
-the sequence of edits.
-
-## Appendix F — Acknowledgments (optional)
-
-Only if true and permitted. Otherwise omit and mark BM-07 optional in `docs/report/README.md`.
+§4.6 promised an iso-recall interpolation that the single-point design never allowed. The 2026-12-19
+pass corrected the same class of stale-scope wording in §1.4, §2.1, §2.3, §5.2–§5.5 and §8.1
+(conditional MS MARCO, removed dimension and metric claims, the throughput definition and the warm-up
+procedure). These are recorded in the review table of `docs/report/README.md` and in the ledger. If
+the instructor requires prompt-level disclosure, the session directory structure (`session.py`) and
+the commit history record the sequence of edits.

@@ -1,9 +1,10 @@
 # 2. Background and related work
 
-> **Status:** draft, reviewer findings applied (T-011). Owner: Hayredin. Reviewer: Yohannes. Every
+> **Status:** final after reviewer sign-off (T-011). Owner: Hayredin. Reviewer: Yohannes. Every
 > claim is mapped in [`../../sources/evidence-map.md`](../../sources/evidence-map.md); the numbers in
 > this chapter are definitions, arithmetic from stated sizes, or quoted dataset facts — not
-> measurements.
+> measurements. Y re-reviewed on 2026-12-19 and applied three scope corrections for the excluded
+> semantic workload (D-017).
 
 ## 2.1 Semantic search and vector embeddings
 
@@ -15,6 +16,8 @@ a slower model. The index is therefore one component of a chain. The embedding m
 length and the similarity function decide what "nearest" means before any index is involved, and a
 weakness at any of those stages cannot be repaired by a faster index. Fig. 1 summarises the chain
 and shows the two paths that share the embedding model.
+
+![Fig. 1](../../figures/fig-01-semantic-search-pipeline.pdf)
 
 **Fig. 1.** The semantic-search pipeline: the offline index build (top) and the online query path
 (bottom). The same embedding model encodes the source collection and the query, and the index feeds
@@ -29,17 +32,18 @@ pieces by default [31], whereas the SIFT descriptors used in this study are 128-
 from a different, hand-engineered feature extractor [15]. Dimension is thus not a quality label;
 128-d and 384-d vectors appear in the same retrieval problem with different provenance.
 
-Three uses frame the rest of the report. Sentence-BERT-style models supply the text embeddings for the
-semantic workload [11], [31]. CLIP maps images and text into a shared space, which is why vector search
+Three uses frame the rest of the report. Sentence-BERT-style models supply the text embeddings
+discussed for the planned semantic workload, which was excluded at the Day-4 freeze (D-017; [11],
+[31]). CLIP maps images and text into a shared space, which is why vector search
 is not restricted to text [13]. Retrieval-augmented generation retrieves passages from an external
 index and conditions a generator on them, so retrieval recall and latency become part of the
 application's behaviour [12]. In each case the operation is the same: given a query vector, return the
 stored vectors closest to it under a chosen metric.
 
-For this report, **high-dimensional** is used precisely and narrowly: 128 dimensions for SIFT1M and
-384 for the MiniLM text embeddings are the two dimensions this study measures; 960 (GIST) is outside
-the measured scope. These are moderate dimensions by the standards of the literature, and the report
-does not describe 384-d data as
+For this report, **high-dimensional** is used precisely and narrowly: the one measured workload is
+128-dimensional SIFT1M. The 384-d MiniLM embeddings of the excluded semantic workload and 960-d GIST
+are outside the measured scope. These are moderate dimensions by the standards of the literature, and
+the report does not describe 128-d data as
 "very high" without qualification. The difficulty of nearest-neighbour search depends on the
 distribution of the data and on the number of points as much as on the nominal dimension, as the next
 section explains.
@@ -100,8 +104,9 @@ Two consequences follow for the implementation. First, a system that reports a *
 better) and one that reports a *similarity* (higher is better) can produce identical rankings while
 their score columns look opposite; the adapter must record which convention it used and the analysis
 must not mix them. Second, the metric must match the embedding model. `all-MiniLM-L6-v2` is fine-tuned
-with a cosine-similarity objective [31], so the semantic workload uses cosine on L2-normalized vectors,
-where cosine and inner product coincide and the vector norm cannot distort the score. SIFT1M, by
+with a contrastive objective computed on cosine similarity [31]; the planned semantic workload would
+therefore have used cosine on L2-normalized vectors, where cosine and inner product coincide and the
+vector norm cannot distort the score, but it was excluded at the Day-4 freeze (D-017). SIFT1M, by
 contrast, is distributed for Euclidean search and its official ground truth is computed with squared
 Euclidean distance [16]; those vectors are used as provided, without normalization.
 
@@ -122,8 +127,8 @@ evidence. The search covered 1998–2026, because the algorithmic foundations pr
 **ANN-Benchmarks** is the closest methodological precedent. It fixes a dataset and a ground truth,
 sweeps each library's parameters, and reports recall as a function of query throughput rather than a
 single latency number, because an operating point without its recall is not comparable [10]. Its scope
-is index implementations: it does not model persistence, filtering semantics, transactions or the
-operational surface of a database. Those omissions are precisely where database products differ.
+is index implementations: it does not model persistence, filtering semantics or transactions. Those
+omissions are precisely where database products differ.
 
 **VectorDBBench** extends benchmarking to vector database systems and is a useful design reference for
 workload generation and metric collection [30]. Its published numbers are not reused here: they were

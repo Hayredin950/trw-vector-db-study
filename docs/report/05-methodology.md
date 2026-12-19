@@ -1,9 +1,11 @@
 # 5. Comparative framework and methodology
 
-> **Status:** draft for review (T-022). Owner: Bemnet. Worker: Hayredin. Reviewer: Yohannes. The
-> binding protocol is [`../methods/benchmark-protocol.md`](../methods/benchmark-protocol.md); this
-> chapter explains and justifies it and records what was actually executed. Host and version facts
-> are in [`../../benchmark/env.lock`](../../benchmark/env.lock).
+> **Status:** final after reviewer sign-off (T-022). Owner: Bemnet. Worker: Hayredin. Reviewer:
+> Yohannes. The binding protocol is [`../methods/benchmark-protocol.md`](../methods/benchmark-protocol.md);
+> this chapter explains and justifies it and records what was actually executed. Host and version
+> facts are in [`../../benchmark/env.lock`](../../benchmark/env.lock). Y reviewed on 2026-12-19 and
+> corrected the MS MARCO exclusion, the throughput definition and the warm-up procedure against
+> `benchmark/run.py`.
 
 ## 5.1 Research design and evaluation criteria
 
@@ -34,8 +36,9 @@ Four systems are measured: three server-based stores and one in-process library.
 baseline that separates "the index is good" from "the database is good": FAISS performs the same HNSW
 search without a network hop, a query planner or a storage engine, so the gap between FAISS and a
 server-based system is the price of everything the server adds. Two further systems, Redis 8.12.2 and
-Milvus 3.0.7, are documented in Chapters 3 and 6 and were not measured, because the core matrix had
-to fit the available host time (D-016, D-009).
+Milvus 3.0.7, are documented in Chapters 3 and 6 and were not measured; they were kept out of the
+measured matrix at the Day-4 scope freeze, as recorded in D-017 and the original no-new-system rule
+D-009.
 
 **Table 3.** Measured systems and what each represents.
 
@@ -62,7 +65,7 @@ cell, which is the honest label rather than an omission (Chapter 6, Table 9).
 | SIFT1M [16] | 1,000,000 | 128 | L2 | 10,000 | official exact top-100, reproduced | primary benchmark | research use, TEXMEX |
 | SIFT 100K subset | 100,000 | 128 | L2 | 1,000 | recomputed exactly on the subset | one smaller-scale point | as above |
 | SIFT 10K / 500K subsets | 10K–500K | 128 | L2 | 1,000 | recomputed exactly per subset | not reported: 10K pilots are superseded, 500K was not built | as above |
-| MS MARCO passages [14] | 50,000 | 384 | cosine | 500 | exact top-100 after embedding | conditional, semantic realism | non-commercial research only [32] |
+| MS MARCO passages [14] | 50,000 | 384 | cosine | 500 | exact top-100 after embedding | excluded at the Day-4 freeze (D-017); planned for semantic realism | non-commercial research only [32] |
 
 SIFT1M is the primary dataset for three reasons: it is the standard benchmark of the ANN literature,
 so its numbers can be compared with published ones [10]; its vectors are already descriptors, so no
@@ -71,8 +74,9 @@ IVF index needs for training [16]. Its limitation is equally clear: 128-dimensio
 are not sentence embeddings, and an ANN result on them says nothing about semantic relevance.
 
 MS MARCO was the planned counterweight — real passages, real queries, 384-dimensional
-`all-MiniLM-L6-v2` embeddings [31], cosine distance — and it is conditional on time (D-008). If it is
-not measured, the report says so and the semantic claim stays untested; what MS MARCO would have
+`all-MiniLM-L6-v2` embeddings [31], cosine distance — conditional on its embeddings and exact ground
+truth being ready by Day 4 (D-008). It was excluded at the Day-4 scope freeze because they were not
+built (D-017); the report says so and the semantic claim stays untested. What MS MARCO would have
 added is *distributional realism*, not more statistical power.
 
 Ground truth is not taken on trust. The exact top-100 for SIFT1M was recomputed by brute force and
@@ -100,17 +104,21 @@ claimed.
 **Sequencing.** Only one configuration is benchmarked at a time, on one runner, because running two
 servers concurrently on four shared vCPUs would make every latency number a function of the other
 system's load. Each run builds
-its own index from scratch, measures build and ingest time, performs 100 warm-up queries outside the
-timed region, and then runs the measured queries in three repetitions. Each repetition is written to
+its own index from scratch, measures build and ingest time, performs 100 untimed warm-up calls on the
+first 100 queries of the sample before the timed loop, and then runs all 1,000 sampled queries in each
+of three repetitions. Each repetition is written to
 its own immutable JSONL file with a header (versions, shape, parameters, config hash, start time) and
 a footer (summary statistics, index size, peak RSS); a run without a footer is reported as
 `incomplete` and never used. Fig. 4 summarises the workflow and the points at which time, size and
 memory are measured.
 
+![Fig. 4](../../figures/fig-04-benchmark-workflow.pdf)
+
 **Fig. 4.** Benchmark workflow and measurement points: SIFT1M is indexed once per system (build time,
-index size, peak RSS and ingest time measured), 100 warm-up queries are excluded, and 3 × 1,000
-measured queries are scored against exact L2 top-100 ground truth. One system runs at a time on one
-host, with the same vectors, query IDs, metric and `k` for every system. Conceptual diagram.
+index size, peak RSS and ingest time measured), 100 untimed warm-up calls precede the timed loop, and
+3 × 1,000 measured queries (the full 1,000-query sample in each repetition) are scored against exact L2
+top-100 ground truth. One system runs at a time on one host, with the same vectors, query IDs, metric
+and `k` for every system. Conceptual diagram.
 
 **Table 5.** Parameter grid and tuning budget (pre-registered in `benchmark/configs/grid.yaml`).
 
@@ -136,7 +144,7 @@ completed, the report says so and does not present an interpolated iso-recall po
 |---|---|---|---|
 | recall@k | \|return \| truth\| / k against exact top-`k` | `recall_at_k` | ratio 0–1 |
 | p50 / p95 / p99 latency | percentiles over measured queries | `perf_counter` around one search call | ms |
-| throughput | 1,000 / (sum of measured latencies) for the single-client loop | derived | queries/s |
+| throughput | measured queries ÷ wall-clock duration of the measured loop (including per-query JSONL writes) | footer `qps` (`queries_ok / wall_clock_s`) | queries/s |
 | build time | wall clock for index construction, excluding ingest | adapter timer | s |
 | ingest time | wall clock for inserting the base vectors | adapter timer | s |
 | index size | system-reported size of the index or collection | adapter metadata | bytes |
@@ -149,11 +157,14 @@ measurement. That is the latency a caller experiences, not the server's internal
 container and its memory is reported separately, which is why index-size rows for those systems
 describe the index rather than the process.
 
-The query sample is fixed before the run: 1,000 queries drawn from the 10,000 with `numpy`'s
-`default_rng(42)`; the seed is recorded in every header together with the configuration hash, so
-two runs of the same configuration score the same queries. Warm-up queries are the first 100 of that sample and are excluded from every
-statistic. Repetitions are reported individually in the raw files and aggregated in Chapter 6 with a
-bootstrap interval that resamples queries, not runs.
+The query sample is fixed before the run: 1,000 query indices drawn without replacement from the
+10,000 with `numpy`'s `default_rng(42)` and sorted; the seed is recorded in every header together
+with the configuration hash, so two runs of the same configuration score the same queries. Before
+the timed repetitions the harness issues one untimed warm-up search for each of the first 100 queries
+of the sample; the measured loop then runs all 1,000 sampled queries in each repetition, including
+those 100, so warm-up calls are additional untimed calls rather than queries removed from the
+measured sample. Repetitions are reported individually in the raw files and aggregated in Chapter 6
+with a bootstrap interval that resamples queries, not runs.
 
 Failures are data. A query that raises is recorded with its error and excluded from the latency
 statistics; a run that cannot build an index is recorded as failed with the reason and appears in the

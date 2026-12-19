@@ -60,6 +60,8 @@ docs/report/_build/
 *.docx
 *.pdf
 !figures/*.pdf
+!deliverables/trw-vector-db-study-report.pdf
+!deliverables/trw-vector-db-study-report.docx
 
 # Temporary
 *.tmp

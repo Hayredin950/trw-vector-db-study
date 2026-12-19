@@ -59,6 +59,8 @@ def setup_matplotlib():
             "axes.labelsize": 9,
             "axes.titlesize": 10,
             "legend.fontsize": 8,
+            "xtick.labelsize": 9,
+            "ytick.labelsize": 9,
             "figure.dpi": 150,
             "savefig.bbox": "tight",
         }
@@ -90,11 +92,12 @@ def fig_recall_latency(rows: list[dict[str, str]], out: Path, plt) -> bool:
         ax.axhline(target, linestyle="--", linewidth=0.7, color="grey", alpha=0.7)
         ax.annotate(
             f"recall {target:.2f}",
-            xy=(ax.get_xlim()[1], target),
-            xytext=(-2, 3),
+            xy=(0.22, target),
+            xycoords=("axes fraction", "data"),
+            xytext=(0, 3),
             textcoords="offset points",
-            ha="right",
-            fontsize=7,
+            ha="left",
+            fontsize=8,
             color="grey",
         )
     ax.set_xlabel("p95 query latency (ms)")
@@ -110,6 +113,8 @@ def fig_recall_latency(rows: list[dict[str, str]], out: Path, plt) -> bool:
 
 def fig_recall_qps(rows: list[dict[str, str]], out: Path, plt) -> bool:
     """Optional Fig. 5b: recall@k against achieved QPS on SIFT1M."""
+    from matplotlib.ticker import FuncFormatter, NullFormatter
+
     rows = [row for row in rows if row.get("dataset") == "sift1m" and row.get("index") != "flat"]
     points = [
         (number(row.get("qps_mean")), number(row.get("recall_mean")), series_key(row))
@@ -129,6 +134,8 @@ def fig_recall_qps(rows: list[dict[str, str]], out: Path, plt) -> bool:
     ax.set_xlabel("Throughput (queries/s)")
     ax.set_ylabel("Recall@k")
     ax.set_xscale("log")
+    ax.xaxis.set_major_formatter(FuncFormatter(lambda value, _pos: f"{value:,.0f}"))
+    ax.xaxis.set_minor_formatter(NullFormatter())
     ax.set_ylim(0, 1.02)
     ax.grid(True, alpha=0.3)
     if ax.get_legend_handles_labels()[0]:
@@ -140,6 +147,8 @@ def fig_recall_qps(rows: list[dict[str, str]], out: Path, plt) -> bool:
 
 def fig_scaling(rows: list[dict[str, str]], out: Path, plt) -> bool:
     """Fig. 6: median latency and QPS at the 100K subset and 1M, k=10."""
+    from matplotlib.ticker import FuncFormatter, NullFormatter
+
     usable = [
         row
         for row in rows
@@ -171,9 +180,11 @@ def fig_scaling(rows: list[dict[str, str]], out: Path, plt) -> bool:
     top.set_ylabel("Throughput (queries/s)")
     bottom.set_ylabel("Median query latency (ms)")
     bottom.set_xlabel("Base vectors")
+    bottom.set_xscale("log")
     bottom.set_xticks(sizes)
     bottom.set_xticklabels([f"{size:,}" for size in sizes])
-    bottom.set_xscale("log")
+    bottom.xaxis.set_major_formatter(FuncFormatter(lambda value, _pos: f"{value:,.0f}"))
+    bottom.xaxis.set_minor_formatter(NullFormatter())
     top.grid(True, alpha=0.3)
     bottom.grid(True, alpha=0.3)
     if top.get_legend_handles_labels()[0]:
@@ -192,7 +203,7 @@ def fig_resources(rows: list[dict[str, str]], out: Path, plt) -> bool:
         ("index_build_s", "Index build time (s)", 1.0),
     ]
     drawn = 0
-    fig, axes = plt.subplots(1, 3, figsize=(9, 3.6))
+    fig, axes = plt.subplots(1, 3, figsize=(6.3, 4.5))
     for axis, (field, label, divisor) in zip(axes, panels):
         items = [(row, number(row.get(field))) for row in rows]
         # A client that reports 0 for a size has not measured it; a zero bar would
@@ -206,16 +217,17 @@ def fig_resources(rows: list[dict[str, str]], out: Path, plt) -> bool:
         axis.set_ylabel(label)
         axis.set_xticks(list(positions))
         axis.set_xticklabels(
-            [f"{row['system']}\n{row['index']} k={row.get('k', '?')}" for row, _ in items],
-            rotation=30,
-            ha="right",
-            fontsize=7,
+            [f"{row['system']} {row['index']} k={row.get('k', '?')}" for row, _ in items],
+            rotation=90,
+            ha="center",
+            fontsize=8,
         )
         axis.grid(True, axis="y", alpha=0.3)
         drawn += 1
     if not drawn:
         plt.close(fig)
         return False
+    fig.tight_layout()
     fig.savefig(out / "fig-07-resources.pdf")
     plt.close(fig)
     return True

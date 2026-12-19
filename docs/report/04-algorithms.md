@@ -94,6 +94,8 @@ distribution that does not resemble the base vectors produce codes that do not p
 SIFT1M ships 100,000 learning vectors for precisely this purpose, which is enough to train a small
 IVF index and is the reason the dataset remains usable as a training set as well as a test set [16].
 
+![Fig. 3](../../figures/fig-03-index-concepts.pdf)
+
 **Fig. 3.** Index concepts: (a) the layered graph of HNSW, with an entry point at the top and search
 descending layer by layer; (b) IVF, where a query probes the `nprobe` nearest coarse lists;
 (c) PQ, where each sub-vector of `x` is replaced by the identifier of its nearest codebook centroid.

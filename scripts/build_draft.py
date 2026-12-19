@@ -84,6 +84,8 @@ def strip_scaffolding(text: str, *, is_appendix: bool = False) -> str:
             text,
             flags=re.M,
         )
+        # Appendix F is optional and omitted (BM-07); never export its placeholder note.
+        text = re.sub(r"\n## Appendix F\b.*\Z", "\n", text, flags=re.S)
     return text.strip() + "\n"
 
 
@@ -173,7 +175,13 @@ def slug(text: str) -> str:
 
 def build_toc(body: str) -> str:
     lines = ["## 4. Table of contents", ""]
+    in_fence = False
     for line in body.splitlines():
+        if line.lstrip().startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
         match = re.match(r"^(#{1,3}) (.+)$", line)
         if not match:
             continue
@@ -181,6 +189,7 @@ def build_toc(body: str) -> str:
         level = len(match.group(1)) - 1
         indent = "  " * level
         lines.append(f"{indent}- [{heading}](#{slug(heading)})")
+    lines.append("- [References](#references)")
     lines.append("")
     return "\n".join(lines)
 
@@ -281,10 +290,13 @@ def main() -> int:
     OUTPUT.write_text(draft, encoding="utf-8")
 
     tbd = draft.count("⟦TBD")
+    body_words = sum(
+        len(text.split()) for name, text in renumbered if name != "00-front-matter.md" and not name.startswith("09-")
+    )
     print(
         f"wrote {OUTPUT.relative_to(ROOT)}: {len(draft.splitlines())} lines, "
-        f"{len(draft.split())} words, {len(refs)} references renumbered, "
-        f"{tbd} TBD marker(s)"
+        f"{len(draft.split())} words, {body_words} body words (Chapters 1–8), "
+        f"{len(refs)} references renumbered, {tbd} TBD marker(s)"
     )
     return 0
 

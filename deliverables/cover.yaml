@@ -4,9 +4,10 @@ title: "Vector Databases vs. Traditional Relational and NoSQL Databases: A Compa
 institution: "Addis Ababa University"
 department: "Department of Computer Science"
 course: "Technical Report Writing in Computer Science"
-course_code: "TBD (Q-002)"          # instructor answer still open; replace before submission
-instructor: "Mr. Samuel"             # taken from the group's other project README; confirm for this course
+course_code: "⟦TBD⟧"                 # instructor answer still open; replace before submission
+instructor: "Mr. Samuel"
 submission_date: "20 December 2026"
+word_count_body: "20,507"
 group:
   - name: "Yohannes Berhanu"
     student_id: "UGR/9440/16"

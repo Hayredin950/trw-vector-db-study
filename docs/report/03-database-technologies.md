@@ -154,6 +154,8 @@ configuration, and a result obtained on a different version is a different resul
 four categories on an axis from database features to in-process operation and marks which systems
 were measured and which were documented only.
 
+![Fig. 2](../../figures/fig-02-technology-landscape.pdf)
+
 **Fig. 2.** Technology landscape of the four categories compared in this report, from database
 extensions on the left to an in-process ANN library on the right. Systems in parentheses were
 documented only; PostgreSQL 19.0 + pgvector 1.0.0, MongoDB 9.0.9, Qdrant 1.20.3 and FAISS 1.16.1 were

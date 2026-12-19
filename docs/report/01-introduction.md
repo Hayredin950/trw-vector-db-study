@@ -94,25 +94,28 @@ superseding decision row; it is not a silent edit.
 
 ## 1.4 Scope and limitations
 
-The measured core is four systems on one CPU node: PostgreSQL 19.0 with pgvector 1.0.0, representing
+The measured core is four systems on one node: PostgreSQL 19.0 with pgvector 1.0.0, representing
 the relational extension; MongoDB 9.0.9 Vector Search in a local Atlas container, representing the
 document store; Qdrant 1.20.3, representing the native vector database; and FAISS 1.16.1, an
 in-process library baseline [17], [18], [19], [21], [27], [28]. MongoDB moved from conditional to
 measured under D-016, once a local Atlas deployment answered `$vectorSearch` without a cloud
-dependency. Redis 8.12.2 and Milvus 3.0.7 stay documented and are measured only if the core is on
-schedule [23], [25].
+dependency. Redis 8.12.2 and Milvus 3.0.7 stay documented and unmeasured, as fixed at the Day-4
+scope freeze (D-017; [23], [25]).
 
 The primary dataset is SIFT1M: 1,000,000 base vectors of 128 dimensions, 10,000 queries and official
-exact L2 ground truth [16]. The semantic dataset is a fixed 50,000-passage MS MARCO subset embedded at
-384 dimensions with `all-MiniLM-L6-v2`, conditional on the embeddings and exact ground truth being
-ready by Day 4 [14], [31]. Both datasets are used within their licences and kept outside Git [16],
-[32].
+exact L2 ground truth [16], with a 100,000-vector subset for one scaling point. The planned
+50,000-passage MS MARCO subset embedded at 384 dimensions with `all-MiniLM-L6-v2` [14], [31] was
+excluded at the Day-4 freeze because its embeddings and exact ground truth were not built (D-017),
+so the report makes no semantic-workload measurement; SIFT1M is used within its licence and kept
+outside Git, and MS MARCO material would have been kept outside Git under its non-commercial
+research licence [16], [32].
 
-The environment is a single node, CPU only, with the servers in Docker and client versions pinned.
-The primary `k` is 10 and the secondary value is 100; each core configuration is repeated three
-times, and the parameter grid is fixed before the runs. GPU acceleration, multi-node deployment,
-production traffic, full cost of ownership and every commercial product are out of scope. The scope
-table in [`STATUS.md`](../../STATUS.md) is the current truth; it is frozen for the sprint by D-020 and
+The reported measurements run on one GitHub-hosted, CPU-only runner (D-021), with the servers in
+Docker and client versions pinned; an earlier laptop series is superseded and excluded. The primary
+`k` is 10 and the secondary value is 100; each core configuration is repeated three times, while the
+100K subset and the FAISS Flat exact baseline ran once (D-017), and the parameter grid is fixed before
+the runs. GPU acceleration, multi-node deployment, production traffic, full cost of ownership and
+every commercial product are out of scope. The scope is frozen for the sprint (D-020) and was
 re-checked at the Day-4 freeze (D-017). Threats to validity are analysed in §7.4.
 
 ## 1.5 Report organization
